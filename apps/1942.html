@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>1942 - 캡콤 클래식 아케이드 태평양 공중전 (모바일 에디션)</title>
+<style>
+        :root {
+            --bg-dark: #060a14;
+            --cabinet-border: #2c3d63;
+            --neon-cyan: #00f0ff;
+            --neon-yellow: #ffe600;
+            --neon-red: #ff2e55;
+            --neon-green: #00e676;
+            --text-light: #f4f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: Pretendard, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            padding-bottom: env(safe-area-inset-bottom);
+            overscroll-behavior-y: none;
+            background-image: radial-gradient(circle at center, #13223d 0%, #05080f 100%);
+        }
+
+        /* 아케이드 기체 프레임 */
+        #arcade-cabinet {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 540px;
+            height: calc(100vh - env(safe-area-inset-bottom));
+            height: calc(100dvh - env(safe-area-inset-bottom));
+            max-height: calc(880px - env(safe-area-inset-bottom));
+            background: #101522;
+            border: 3px solid var(--cabinet-border);
+            border-radius: 16px;
+            padding: 6px;
+            box-shadow: 0 0 45px rgba(0, 140, 255, 0.2), inset 0 0 24px rgba(0, 0, 0, 0.85);
+        }
+
+        /* 상단 HUD */
+        #top-hud {
+            width: 100%;
+            background: #000;
+            border-bottom: 2px solid #1f2b47;
+            border-radius: 10px 10px 0 0;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .hud-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .hud-lbl {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .lbl-1up { color: var(--neon-red); animation: blink 1.1s infinite; }
+        .lbl-hi { color: var(--neon-cyan); }
+        .hud-val { font-family: 'Press Start 2P', 'Courier New', monospace; font-size: 13px; color: #fff; }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.35; }
+        }
+
+        .sys-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .sys-btn {
+            background: #1a243b;
+            border: 2px solid #3a4f7a;
+            color: #fff;
+            font-family: Pretendard, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .sys-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .sys-btn.active {
+            background: #0a3b5c;
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        /* 메인 게임 캔버스 */
+        #canvas-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            background: #003875;
+            overflow: hidden;
+            border-left: 2px solid #1f2b47;
+            border-right: 2px solid #1f2b47;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* CRT 스캔라인 필터 */
+        .crt-scanlines {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* 하단 상태 HUD (잔기, 루프 횟수, 폭탄, 스테이지) */
+        #bottom-hud {
+            width: 100%;
+            height: 36px;
+            background: #000;
+            border-top: 2px solid #1f2b47;
+            border-radius: 0 0 10px 10px;
+            padding: 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: Pretendard, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .hud-icons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-pill {
+            background: #131c30;
+            border: 1px solid #2c3e66;
+            padding: 3px 7px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #e2e8f0;
+        }
+
+        /* 오버레이 모달 */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 10, 22, 0.86);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px;
+            z-index: 20;
+            backdrop-filter: blur(3px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .game-logo {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 42px;
+            color: var(--neon-yellow);
+            text-shadow: 0 4px 0 #b35900, 0 0 25px rgba(255, 230, 0, 0.6);
+            margin-bottom: 6px;
+            letter-spacing: 4px;
+        }
+
+        .game-sub {
+            font-family: Pretendard, sans-serif;
+            font-size: 14px;
+            color: var(--neon-cyan);
+            margin-bottom: 18px;
+            font-weight: 700;
+        }
+
+        .info-card {
+            background: rgba(13, 22, 42, 0.92);
+            border: 2px solid #2e4370;
+            border-radius: 12px;
+            padding: 14px 16px;
+            width: 94%;
+            max-width: 380px;
+            margin-bottom: 20px;
+            font-family: Pretendard, sans-serif;
+        }
+
+        .info-card h3 {
+            font-size: 13px;
+            color: var(--neon-yellow);
+            margin-bottom: 10px;
+            border-bottom: 1px solid #26385e;
+            padding-bottom: 6px;
+        }
+
+        .key-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            text-align: left;
+            font-size: 11.5px;
+        }
+
+        .key-item {
+            background: #091021;
+            border: 1px solid #1f3054;
+            padding: 6px 8px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .kbd {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 9px;
+            background: #233459;
+            color: #fff;
+            padding: 3px 5px;
+            border-radius: 4px;
+            border-bottom: 2px solid #0f172a;
+        }
+
+        .pow-tip {
+            margin-top: 10px;
+            font-size: 11px;
+            color: #93c5fd;
+            line-height: 1.5;
+            background: rgba(255, 46, 85, 0.12);
+            border: 1px solid rgba(255, 46, 85, 0.35);
+            padding: 6px 8px;
+            border-radius: 6px;
+        }
+
+        .start-btn {
+            font-family: Pretendard, sans-serif;
+            font-weight: 900;
+            font-size: 18px;
+            color: #060a14;
+            background: linear-gradient(180deg, #ffe600 0%, #ff9900 100%);
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 13px 32px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #995200, 0 0 22px rgba(255, 230, 0, 0.5);
+            transition: transform 0.1s;
+        }
+
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #995200;
+        }
+
+        /* 하단 보조 터치 컨트롤러 (모바일 전용 트랙패드 + 액션 버튼) */
+        #touch-pad {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            padding: 8px 4px 2px 4px;
+            gap: 8px;
+        }
+
+        #touch-trackpad {
+            position: relative;
+            flex: 1;
+            min-height: 66px;
+            background: linear-gradient(180deg, #0c162b 0%, #162647 50%, #0c162b 100%);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 14px;
+            box-shadow: inset 0 0 16px rgba(0, 240, 255, 0.22), 0 3px 0 #0b0f19;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: none;
+            cursor: move;
+        }
+
+        #touch-trackpad.active-touch {
+            border-color: var(--neon-yellow);
+            box-shadow: inset 0 0 22px rgba(255, 230, 0, 0.35), 0 3px 0 #0b0f19;
+        }
+
+        .trackpad-crosshair {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 240, 255, 0.45);
+            pointer-events: none;
+        }
+
+        .trackpad-label {
+            font-family: Pretendard, sans-serif;
+            font-size: 11px;
+            font-weight: 900;
+            color: #e0f2fe;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .trackpad-sub {
+            font-family: Pretendard, sans-serif;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #7dd3fc;
+            pointer-events: none;
+            z-index: 2;
+            margin-top: 2px;
+        }
+
+        .t-btn {
+            background: linear-gradient(180deg, #27334f 0%, #161d2e 100%);
+            border: 2px solid #445887;
+            border-radius: 12px;
+            color: #fff;
+            font-family: Pretendard, sans-serif;
+            font-weight: 900;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 0 #0b0f19;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .t-btn:active, .t-btn.pressed {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0b0f19;
+            border-color: var(--neon-cyan);
+            background: #1f3b5c;
+        }
+
+        .action-box {
+            display: flex;
+            gap: 6px;
+        }
+
+        .act-btn {
+            height: 66px;
+            min-width: 56px;
+            padding: 0 8px;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 12px;
+        }
+
+        .act-btn span.sub-k {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 8.5px;
+            color: var(--neon-yellow);
+        }
+
+        .btn-fire {
+            background: linear-gradient(180deg, #ff3859 0%, #b3122d 100%);
+            border-color: #ff8599;
+            min-width: 68px;
+        }
+
+        .btn-roll {
+            background: linear-gradient(180deg, #00b4d8 0%, #006494 100%);
+            border-color: #90e0ef;
+        }
+
+        .btn-bomb {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            border-color: #fde68a;
+        }
+
+        /* 결과창 통계 */
+        .stats-panel {
+            background: rgba(10, 18, 36, 0.95);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 10px;
+            padding: 14px 20px;
+            width: 88%;
+            max-width: 330px;
+            margin: 14px 0 22px 0;
+            font-family: Pretendard, sans-serif;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 9px 0;
+            font-size: 13.5px;
+        }
+
+        .stat-num {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 11px;
+            color: var(--neon-yellow);
+        }
+        /* --- 전단계(타이틀) 버튼 · 뒤로가기 안내 토스트 --- */
+        .nav-secondary-btn {
+            margin-top: 10px;
+            font-family: Pretendard, sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            color: #e2e8f0;
+            background: #131c30;
+            border: 2px solid #3a4f7a;
+            border-radius: 10px;
+            padding: 10px 22px;
+            min-height: 44px;
+            cursor: pointer;
+        }
+        .nav-secondary-btn:active { transform: translateY(2px); }
+        #nav-toast {
+            position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
+            transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 32px);
+            background: rgba(10, 16, 30, 0.96); color: #fff;
+            font-family: Pretendard, sans-serif; font-weight: 800; font-size: 14.5px; line-height: 1.3;
+            padding: 12px 18px; border-radius: 12px; border: 2px solid #3a4f7a;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+            opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+            z-index: 9999; text-align: center;
+        }
+        #nav-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    </style>
+</head>
+<body>
+
+<div id="arcade-cabinet">
+    <!-- 상단 HUD -->
+    <div id="top-hud">
+        <div class="hud-group">
+            <span class="hud-lbl lbl-1up">1UP</span>
+            <span id="ui-score" class="hud-val">00</span>
+        </div>
+        <div class="hud-group">
+            <span class="hud-lbl lbl-hi">HIGH SCORE</span>
+            <span id="ui-highscore" class="hud-val">30000</span>
+        </div>
+        <div class="sys-btns">
+            <button id="btn-sound" class="sys-btn active" title="사운드 켜기/끄기">🔊 소리</button>
+            <button id="btn-pause" class="sys-btn" title="일시정지 (P)">⏸ 정지</button>
+        </div>
+    </div>
+
+    <!-- 메인 게임 스크린 -->
+    <div id="canvas-wrapper">
+        <canvas id="gameCanvas"></canvas>
+        <div class="crt-scanlines"></div>
+
+        <!-- 시작 화면 -->
+        <div id="start-overlay" class="overlay">
+            <div class="game-logo">1942</div>
+            <div class="game-sub">CAPCOM 1984 클래식 태평양 공중전</div>
+
+            <div class="info-card">
+                <h3>✈️ 조종석 조작법 (모바일 터치 + PC)</h3>
+                <div class="key-grid">
+                    <div class="key-item"><span class="kbd">터치 슬라이드</span><span>상대 위치 이동</span></div>
+                    <div class="key-item"><span class="kbd">발사 / A</span><span>기관총 자동사격</span></div>
+                    <div class="key-item"><span class="kbd">회전 / S</span><span>공중제비 회피</span></div>
+                    <div class="key-item"><span class="kbd">폭탄 / Q</span><span>전술 폭탄 투하</span></div>
+                </div>
+                <div style="font-size: 11px; color: var(--neon-cyan); margin-top: 8px; line-height: 1.45;">
+                    💡 화면 또는 하단 <strong>전용 터치 패드</strong> 어디를 터치해도 비행기가 순간이동하지 않고, 손가락을 미는 만큼만 정밀 이동합니다!
+                </div>
+                <div class="pow-tip">
+                    🔥 <strong>빨간색 편대</strong>를 모두 격추하면 <strong>[POW]</strong> 아이템이 등장합니다!<br>
+                    화력 업그레이드 및 <strong>호위 전투기(윙맨) 2기 합체</strong>를 노려보세요!
+                </div>
+            </div>
+
+            <button id="btn-start" class="start-btn">출격하기 (ENTER / A)</button>
+        </div>
+
+        <!-- 일시정지 화면 -->
+        <div id="pause-overlay" class="overlay hidden">
+            <div class="game-logo" style="font-size: 28px;">PAUSED</div>
+            <div class="game-sub">작전 일시 중지 (P키로 재개)</div>
+            <button id="btn-resume" class="start-btn">작전 재개</button>
+            <button id="btn-to-title-pause" class="nav-secondary-btn">🏠 타이틀로</button>
+        </div>
+
+        <!-- 게임 오버 화면 -->
+        <div id="gameover-overlay" class="overlay hidden">
+            <div class="game-logo" style="font-size: 28px; color: var(--neon-red);">GAME OVER</div>
+            <div id="new-record-tag" class="game-sub hidden" style="color: var(--neon-green); margin-bottom: 4px;">★ 최고 점수 갱신! ★</div>
+
+            <div class="stats-panel">
+                <div class="stat-row"><span>최종 점수</span><span id="res-score" class="stat-num">0</span></div>
+                <div class="stat-row"><span>도달 스테이지</span><span id="res-stage" class="stat-num">STAGE 1</span></div>
+                <div class="stat-row"><span>격추한 적기</span><span id="res-kills" class="stat-num">0</span></div>
+                <div class="stat-row"><span>명중률</span><span id="res-acc" class="stat-num">0%</span></div>
+            </div>
+
+            <button id="btn-restart" class="start-btn">재출격하기 (ENTER / A)</button>
+            <button id="btn-to-title-over" class="nav-secondary-btn">🏠 타이틀로</button>
+        </div>
+    </div>
+
+    <!-- 하단 상태 HUD -->
+    <div id="bottom-hud">
+        <div class="hud-icons">
+            <div id="ui-lives" class="badge-pill" title="남은 잔기">✈️ × 3</div>
+            <div id="ui-rolls" class="badge-pill" style="color: #38bdf8;" title="공중제비 회피 (S)">🔄 R × 3</div>
+            <div id="ui-bombs" class="badge-pill" style="color: #fbbf24;" title="전술 폭탄 (Q)">💣 B × 2</div>
+        </div>
+        <div id="ui-stage" class="badge-pill" style="color: var(--neon-green); border-color: #15803d;">STAGE 1</div>
+    </div>
+
+    <!-- 모바일/마우스 보조 터치 패드 -->
+    <div id="touch-pad">
+        <div id="touch-trackpad" title="손가락으로 상하좌우 스크롤하여 기체를 조종합니다">
+            <div class="trackpad-crosshair"></div>
+            <div class="trackpad-label">🕹️ 터치 스크롤 조종 패드</div>
+            <div class="trackpad-sub">터치 위치 무관 · 상하좌우 상대 이동</div>
+        </div>
+        <div class="action-box">
+            <button id="t-bomb" class="t-btn act-btn btn-bomb"><span>폭탄</span><span class="sub-k">[Q]</span></button>
+            <button id="t-roll" class="t-btn act-btn btn-roll"><span>회전</span><span class="sub-k">[S]</span></button>
+            <button id="t-fire" class="t-btn act-btn btn-fire"><span>발사</span><span class="sub-k">[A]</span></button>
+        </div>
+    </div>
+</div>
+
+<div id="nav-toast" role="status" aria-live="polite"></div>
+
+<script>
+const __SHARE_ASSETS = {"explode.mp3": "data:audio/mpeg;base64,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", "gameover.mp3": "data:audio/mpeg;base64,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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjEgKGFscGhhIDApVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tyxG0DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3DEbYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjEgKGFscGhhIDApVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tyxG0DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3DEbYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjEgKGFscGhhIDApVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tyxG0DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=", "powerup.mp3": "data:audio/mpeg;base64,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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//twxG2DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csRtA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//twxG2DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjEgKGFscGhhIDApVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cMRtg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=", "roll.mp3": "data:audio/mpeg;base64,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", "shoot.mp3": "data:audio/mpeg;base64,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"};
+function __shareAsset(p){ return Object.prototype.hasOwnProperty.call(__SHARE_ASSETS, p) ? __SHARE_ASSETS[p] : p; }
+
+/**
+ * ============================================================================
+ * 1. 1942 레트로 아케이드 신디사이저 사운드 (Web Audio API)
+ *    - 원작 특유의 경쾌한 휘파람/모스부호 스타일 배경 리듬 + 효과음 구현
+ * ============================================================================
+ */
+
+const SFX_1942_FILES = {
+    shoot:    { file: 'shoot.mp3',    volume: 0.32, voices: 3 },
+    roll:     { file: 'roll.mp3',     volume: 0.56, voices: 2 },
+    explode:  { file: 'explode.mp3',  volume: 0.62, voices: 2 },
+    powerup:  { file: 'powerup.mp3',  volume: 0.62, voices: 2 },
+    gameover: { file: 'gameover.mp3', volume: 0.60, voices: 1 }
+};
+
+class Retro1942Audio {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmInterval = null;
+        this.bgmStep = 0;
+        this.mp3Pool = {};
+        this.mp3Unlocked = false;
+        this.initMp3Pool();
+    }
+
+    initMp3Pool() {
+        if (typeof Audio === 'undefined') return;
+        Object.keys(SFX_1942_FILES).forEach(name => {
+            const cfg = SFX_1942_FILES[name];
+            const entry = { idx: 0, els: [] };
+            for (let i = 0; i < cfg.voices; i++) {
+                try {
+                    const el = new Audio(__shareAsset(cfg.file));
+                    el.preload = 'auto';
+                    el.volume = cfg.volume;
+                    entry.els.push(el);
+                } catch (_) {}
+            }
+            this.mp3Pool[name] = entry;
+        });
+    }
+
+    // 터치/클릭 같은 사용자 입력 안에서 <audio> 를 무음으로 한 번 재생해 잠금을 푼다 (iOS·Android)
+    unlock() {
+        this.init();
+        if (this.mp3Unlocked) return;
+        this.mp3Unlocked = true;
+        Object.keys(this.mp3Pool).forEach(name => {
+            const cfg = SFX_1942_FILES[name];
+            const els = this.mp3Pool[name].els;
+            for (let i = 0; i < els.length; i++) {
+                const el = els[i];
+                try {
+                    const restore = () => {
+                        try { el.pause(); el.currentTime = 0; el.volume = cfg.volume; } catch (_) {}
+                    };
+                    el.volume = 0;
+                    const p = el.play();
+                    if (p && typeof p.then === 'function') {
+                        try { p.then(restore, restore); } catch (_) { restore(); }
+                    } else {
+                        restore();
+                    }
+                } catch (_) {
+                    try { el.volume = cfg.volume; } catch (_) {}
+                }
+            }
+        });
+    }
+
+    playMp3(name) {
+        if (!this.enabled) return false;
+        const entry = this.mp3Pool && this.mp3Pool[name];
+        if (!entry || !entry.els.length) return false;
+        try {
+            const el = entry.els[entry.idx];
+            entry.idx = (entry.idx + 1) % entry.els.length;
+            try { el.currentTime = 0; } catch (_) {}
+            el.volume = SFX_1942_FILES[name].volume;
+            const p = el.play();
+            if (p && p.catch) p.catch(() => {});
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            try { this.ctx = new AudioCtx(); } catch (_) { this.ctx = null; return; }
+        }
+        if (this.ctx.state === 'suspended') {
+            try { this.ctx.resume(); } catch (_) {}
+        }
+    }
+
+    playTone(freq, type, duration, delay = 0, vol = 0.09, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    shoot(isQuad = false) {
+        if (!this.enabled) return;
+        if (this.playMp3('shoot')) return;
+        this.playTone(isQuad ? 1050 : 880, 'square', 0.065, 0, 0.07, 240);
+    }
+
+    loopRoll() {
+        if (!this.enabled) return;
+        if (this.playMp3('roll')) return;
+        // S키 공중제비 회피 사운드
+        this.playTone(340, 'triangle', 0.14, 0, 0.11, 780);
+        this.playTone(780, 'triangle', 0.18, 0.14, 0.11, 380);
+    }
+
+    bombDrop() {
+        if (!this.enabled) return;
+        if (this.playMp3('explode')) return;
+        // Q키 폭탄 투하 및 대폭발 사운드
+        this.playTone(900, 'sawtooth', 0.25, 0, 0.1, 140);
+        setTimeout(() => this.explosion(true), 240);
+    }
+
+    powCollect() {
+        if (!this.enabled) return;
+        if (this.playMp3('powerup')) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((f, idx) => this.playTone(f, 'square', 0.08, idx * 0.06, 0.11));
+    }
+
+    explosion(isLarge = false) {
+        if (!this.enabled) return;
+        if (this.playMp3('explode')) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const dur = isLarge ? 0.55 : 0.22;
+        const bufferSize = Math.floor(this.ctx.sampleRate * dur);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(isLarge ? 650 : 950, now);
+        filter.frequency.exponentialRampToValueAtTime(75, now + dur);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(isLarge ? 0.24 : 0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+    }
+
+    gameOver() {
+        if (!this.enabled) return;
+        if (this.playMp3('gameover')) return;
+        const seq = [440, 392, 329.63, 261.63];
+        seq.forEach((f, idx) => this.playTone(f, 'triangle', 0.24, idx * 0.2, 0.12));
+    }
+
+    startMarchBgm() {
+        this.stopMarchBgm();
+        this.init();
+        if (!this.ctx) return;
+        // 1942 원작 오마주 모스부호/행진 리듬 시퀀스
+        const pattern = [
+            587.33, 0, 587.33, 587.33, 783.99, 0, 659.25, 0,
+            587.33, 0, 493.88, 0, 587.33, 0, 0, 0,
+            659.25, 0, 659.25, 659.25, 880.00, 0, 783.99, 0,
+            659.25, 0, 587.33, 0, 783.99, 0, 0, 0
+        ];
+        this.bgmStep = 0;
+        this.bgmInterval = setInterval(() => {
+            if (!this.enabled || gameState !== STATE.PLAYING) return;
+            const freq = pattern[this.bgmStep % pattern.length];
+            if (freq > 0) {
+                this.playTone(freq, 'square', 0.08, 0, 0.045);
+            }
+            this.bgmStep++;
+        }, 145);
+    }
+
+    stopMarchBgm() {
+        if (this.bgmInterval) {
+            clearInterval(this.bgmInterval);
+            this.bgmInterval = null;
+        }
+    }
+}
+
+const audio = new Retro1942Audio();
+
+// 첫 터치·클릭에서 MP3 잠금을 풀어 둔다 (아이폰·안드로이드 자동재생 정책 대응)
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+    document.addEventListener(ev, () => audio.unlock(), { passive: true });
+});
+
+/**
+ * ============================================================================
+ * 2. 게임 기본 설정 및 상태 변수
+ * ============================================================================
+ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const W = 450;
+const H = 640;
+canvas.width = W;
+canvas.height = H;
+
+const STATE = {
+    MENU: 'MENU',
+    CARRIER_TAKEOFF: 'CARRIER_TAKEOFF',
+    PLAYING: 'PLAYING',
+    STAGE_CLEAR: 'STAGE_CLEAR',
+    PAUSED: 'PAUSED',
+    GAME_OVER: 'GAME_OVER'
+};
+
+let gameState = STATE.MENU;
+let score = 0;
+let highScore = parseInt(localStorage.getItem('1942_highscore_kr') || '30000', 10);
+let stage = 1;
+let lives = 3;
+let rollsLeft = 3; // 공중제비 회피 잔여 횟수 (S키)
+let bombsLeft = 2; // 전술 폭탄 잔여 횟수 (Q키)
+
+let totalKills = 0;
+let totalShots = 0;
+let totalHits = 0;
+let stageEnemiesSpawned = 0;
+let stageEnemiesDefeated = 0;
+
+let globalTick = 0;
+let stateTimer = 0;
+let screenFlash = 0;
+let screenShake = 0;
+let carrierY = H - 180;
+const GAME_SPEED_SCALE = 0.8; // 전체 게임 플레이 속도 비율 (80%)
+
+// 키보드 & 마우스/터치 입력 상태
+const input = {
+    fire: false,
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    mouseActive: false,
+    mouseX: W / 2,
+    mouseY: H - 80
+};
+
+// 바다 위 남태평양 섬 & 구름 배경 오브젝트
+const islands = [];
+const clouds = [];
+
+function initScenery() {
+    islands.length = 0;
+    clouds.length = 0;
+    for (let i = 0; i < 4; i++) {
+        islands.push({
+            x: 50 + Math.random() * (W - 100),
+            y: Math.random() * H,
+            r: 36 + Math.random() * 44,
+            seed: Math.random() * 10
+        });
+    }
+    for (let i = 0; i < 7; i++) {
+        clouds.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            w: 60 + Math.random() * 70,
+            h: 28 + Math.random() * 24,
+            speed: (1.6 + Math.random() * 1.1) * GAME_SPEED_SCALE
+        });
+    }
+}
+
+/**
+ * ============================================================================
+ * 3. 플레이어 전투기 (P-38 라이트닝 쌍동체) 클래스
+ * ============================================================================
+ */
+class PlayerPlane {
+    constructor() {
+        this.x = W / 2;
+        this.y = H - 80;
+        this.speed = 4.6 * GAME_SPEED_SCALE;
+        this.weaponLevel = 1; // 1: 기본 2연장, 2: 강화 4연장
+        this.wingmen = 0;     // 호위 전투기(윙맨) 수: 0 ~ 2기
+        this.rollTimer = 0;   // 공중제비(루프) 회피 남은 프레임 (0보다 크면 무적!)
+        this.invulnTimer = 120;
+        this.respawnTimer = 0;
+        this.shootCooldown = 0;
+    }
+
+    triggerRoll() {
+        if (this.rollTimer > 0 || this.respawnTimer > 0) return;
+        if (rollsLeft <= 0) {
+            addFloatText(this.x, this.y - 25, "회피 잔여 횟수 없음!", "#ff2e55");
+            return;
+        }
+        rollsLeft--;
+        this.rollTimer = 54; // 약 0.9초간 공중제비 무적 회피
+        audio.loopRoll();
+        updateBottomHUD();
+    }
+
+    triggerBomb() {
+        if (this.respawnTimer > 0) return;
+        if (bombsLeft <= 0) {
+            addFloatText(this.x, this.y - 25, "전술 폭탄 소진!", "#ff2e55");
+            return;
+        }
+        bombsLeft--;
+        updateBottomHUD();
+        audio.bombDrop();
+
+        // 화면 전체 섬광 및 진동 + 모든 적 탄환 소거 + 적 기체 대량 타격
+        screenFlash = 18;
+        screenShake = 16;
+        enemyBullets.length = 0;
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            e.hp -= 12;
+            createExplosion(e.x, e.y, '#ffe600', 12);
+            if (e.hp <= 0) {
+                destroyEnemy(e, i);
+            }
+        }
+        addFloatText(W / 2, H / 2, "전술 폭탄 투하! 적 편대 초토화!", "#ffe600");
+    }
+
+    update() {
+        if (this.respawnTimer > 0) {
+            this.respawnTimer--;
+            if (this.respawnTimer === 0) {
+                if (lives > 0) {
+                    this.x = W / 2;
+                    this.y = H - 80;
+                    this.invulnTimer = 140;
+                    this.weaponLevel = 1;
+                    this.wingmen = 0;
+                } else {
+                    triggerGameOver();
+                }
+            }
+            return;
+        }
+
+        if (this.invulnTimer > 0) this.invulnTimer--;
+        if (this.shootCooldown > 0) this.shootCooldown--;
+        if (this.rollTimer > 0) this.rollTimer--;
+
+        // 방향키 이동 지원
+        if (input.left) { input.mouseActive = false; this.x -= this.speed; }
+        if (input.right) { input.mouseActive = false; this.x += this.speed; }
+        if (input.up) { input.mouseActive = false; this.y -= this.speed; }
+        if (input.down) { input.mouseActive = false; this.y += this.speed; }
+
+        // PC 마우스 커서 위치 추적 이동
+        if (input.mouseActive && !input.left && !input.right && !input.up && !input.down) {
+            const dx = input.mouseX - this.x;
+            const dy = input.mouseY - this.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 0.5) {
+                const moveStep = Math.min(dist, this.speed);
+                this.x += (dx / dist) * moveStep;
+                this.y += (dy / dist) * moveStep;
+            }
+        }
+
+        // 화면 경계 제한
+        const marginX = this.wingmen > 0 ? 42 : 22;
+        this.x = Math.max(marginX, Math.min(W - marginX, this.x));
+        this.y = Math.max(40, Math.min(H - 32, this.y));
+
+        // A키 또는 마우스/터치 발사
+        if (input.fire && this.shootCooldown === 0 && this.rollTimer === 0) {
+            this.fire();
+        }
+    }
+
+    fire() {
+        this.shootCooldown = 8;
+        audio.shoot(this.weaponLevel >= 2);
+
+        if (this.weaponLevel === 1) {
+            playerBullets.push({ x: this.x - 6, y: this.y - 18, vx: 0, vy: -11, dmg: 1 });
+            playerBullets.push({ x: this.x + 6, y: this.y - 18, vx: 0, vy: -11, dmg: 1 });
+            totalShots += 2;
+        } else {
+            // 4연장 강화 기관포
+            playerBullets.push({ x: this.x - 10, y: this.y - 16, vx: -0.4, vy: -11.5, dmg: 1 });
+            playerBullets.push({ x: this.x - 4,  y: this.y - 20, vx: 0,    vy: -11.5, dmg: 1 });
+            playerBullets.push({ x: this.x + 4,  y: this.y - 20, vx: 0,    vy: -11.5, dmg: 1 });
+            playerBullets.push({ x: this.x + 10, y: this.y - 16, vx: 0.4,  vy: -11.5, dmg: 1 });
+            totalShots += 4;
+        }
+
+        // 호위 전투기(윙맨) 동시 사격
+        if (this.wingmen >= 1) {
+            playerBullets.push({ x: this.x - 28, y: this.y - 8, vx: 0, vy: -11, dmg: 1 });
+            totalShots += 1;
+        }
+        if (this.wingmen >= 2) {
+            playerBullets.push({ x: this.x + 28, y: this.y - 8, vx: 0, vy: -11, dmg: 1 });
+            totalShots += 1;
+        }
+    }
+
+    takeDamage() {
+        // 공중제비 회피 중이거나 무적 시간에는 피격 무시
+        if (this.rollTimer > 0 || this.invulnTimer > 0 || this.respawnTimer > 0) return;
+
+        // 호위 전투기가 있다면 본체 대신 호위기가 먼저 파괴되며 방어!
+        if (this.wingmen > 0) {
+            const side = this.wingmen === 2 ? 28 : -28;
+            createExplosion(this.x + side, this.y + 4, '#ff9900', 22);
+            audio.explosion(false);
+            this.wingmen--;
+            this.invulnTimer = 80;
+            addFloatText(this.x, this.y - 24, "호위 전투기 피격!", "#ff9900");
+            return;
+        }
+
+        audio.explosion(true);
+        createExplosion(this.x, this.y, '#ff2e55', 40);
+        screenShake = 14;
+        lives--;
+        updateBottomHUD();
+        this.respawnTimer = 90;
+    }
+
+    draw() {
+        if (this.respawnTimer > 0) return;
+        if (this.invulnTimer > 0 && Math.floor(this.invulnTimer / 4) % 2 === 0) return;
+
+        // 공중제비(루프) 회전 스케일 애니메이션 계산
+        let scale = 1.0;
+        let flipY = 1;
+        if (this.rollTimer > 0) {
+            const progress = 1 - (this.rollTimer / 54); // 0 -> 1
+            scale = 1 + Math.sin(progress * Math.PI) * 0.65; // 솟아오르며 커짐
+            if (progress > 0.3 && progress < 0.7) {
+                flipY = -1; // 공중에서 뒤집힘 표현
+            }
+        }
+
+        // 호위 전투기(윙맨) 렌더링
+        if (this.wingmen >= 1) {
+            drawP38Sprite(this.x - 28, this.y + 6, 0.58 * scale, flipY, '#38bdf8');
+        }
+        if (this.wingmen >= 2) {
+            drawP38Sprite(this.x + 28, this.y + 6, 0.58 * scale, flipY, '#38bdf8');
+        }
+
+        // 플레이어 주력 P-38 라이트닝 전투기 렌더링
+        drawP38Sprite(this.x, this.y, 1.0 * scale, flipY, '#e2e8f0');
+
+        // 공중제비 회피 중일 때 무적 오라 링 표시
+        if (this.rollTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 26 * scale, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+}
+
+// P-38 라이트닝 쌍동체 전투기 스프라이트 렌더러
+function drawP38Sprite(cx, cy, scale = 1.0, flipY = 1, bodyColor = '#e2e8f0') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale * flipY);
+
+    // 그림자
+    ctx.fillStyle = 'rgba(0, 15, 35, 0.35)';
+    ctx.fillRect(-16, 8, 32, 18);
+
+    // 주 날개 (은색 금속 질감)
+    ctx.fillStyle = bodyColor;
+    ctx.beginPath();
+    ctx.moveTo(-22, 2);
+    ctx.lineTo(-4, -5);
+    ctx.lineTo(4, -5);
+    ctx.lineTo(22, 2);
+    ctx.lineTo(20, 8);
+    ctx.lineTo(-20, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // 쌍동체 붐(좌우 2개의 동체)
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(-11, -12, 4, 26);
+    ctx.fillRect(7, -12, 4, 26);
+
+    // 수평 꼬리날개
+    ctx.fillStyle = bodyColor;
+    ctx.fillRect(-13, 12, 26, 4);
+
+    // 중앙 조종석 포드
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.ellipse(0, -3, 4.5, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 파란색 캐노피 유리창
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.ellipse(0, -3, 2.5, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 미군 공군 별/줄무늬 데칼
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-18, 3, 4, 3);
+    ctx.fillRect(14, 3, 4, 3);
+
+    // 회전하는 프로펠러 블러 효과
+    const propWidth = (globalTick % 2 === 0) ? 10 : 4;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fillRect(-9 - propWidth / 2, -14, propWidth, 2);
+    ctx.fillRect(9 - propWidth / 2, -14, propWidth, 2);
+
+    ctx.restore();
+}
+
+/**
+ * ============================================================================
+ * 4. 적기 편대 & 중형/대형 폭격기 클래스
+ * ============================================================================
+ */
+let enemies = [];
+let playerBullets = [];
+let enemyBullets = [];
+let powItems = [];
+let particles = [];
+let floatTexts = [];
+let redSquadronTracker = {}; // 빨간 편대 전멸 여부 추적용
+
+class EnemyPlane {
+    constructor(type, x, y, pattern, squadId = null) {
+        this.type = type; // 'green' | 'red' | 'medium' | 'boss'
+        this.x = x;
+        this.y = y;
+        this.pattern = pattern; // 'straight' | 'sine' | 'swoop' | 'boss_patrol'
+        this.squadId = squadId;
+        this.timer = 0;
+        this.angle = Math.PI; // 기본 아래쪽 방향
+
+        if (type === 'green') {
+            this.hp = 1;
+            this.score = 100;
+            this.speed = (3.2 + stage * 0.15) * GAME_SPEED_SCALE;
+            this.radius = 14;
+        } else if (type === 'red') {
+            this.hp = 1;
+            this.score = 150;
+            this.speed = (3.6 + stage * 0.15) * GAME_SPEED_SCALE;
+            this.radius = 14;
+        } else if (type === 'medium') {
+            this.hp = 8 + stage * 2;
+            this.score = 800;
+            this.speed = 1.6 * GAME_SPEED_SCALE;
+            this.radius = 28;
+        } else if (type === 'boss') {
+            // 1942의 상징 거대 쌍발 폭격기 '아야코 (Ayako)'
+            this.hp = 48 + stage * 12;
+            this.maxHp = this.hp;
+            this.score = 5000;
+            this.speed = 1.2 * GAME_SPEED_SCALE;
+            this.radius = 52;
+        }
+    }
+
+    update() {
+        this.timer += GAME_SPEED_SCALE;
+
+        if (this.pattern === 'straight') {
+            this.y += this.speed;
+            if (Math.abs(this.timer - 35) < GAME_SPEED_SCALE && Math.random() < 0.45) this.shootAtPlayer();
+        } else if (this.pattern === 'sine') {
+            this.y += this.speed;
+            this.x += Math.sin(this.timer * 0.06) * 3.2 * GAME_SPEED_SCALE;
+            if (Math.abs(this.timer - 45) < GAME_SPEED_SCALE && Math.random() < 0.55) this.shootAtPlayer();
+        } else if (this.pattern === 'swoop') {
+            // 화면 중단까지 내려왔다가 U턴하며 위로 되돌아가는 편대 기동
+            if (this.timer < 65) {
+                this.y += this.speed * 1.1;
+            } else if (this.timer < 105) {
+                const turnProgress = (this.timer - 65) / 40;
+                this.x += Math.sin(turnProgress * Math.PI) * (this.x < W / 2 ? 3.5 : -3.5) * GAME_SPEED_SCALE;
+                this.y += Math.cos(turnProgress * Math.PI) * 2.5 * GAME_SPEED_SCALE;
+                this.angle = Math.PI - turnProgress * Math.PI;
+                if (Math.abs(this.timer - 80) < GAME_SPEED_SCALE) this.shootAtPlayer();
+            } else {
+                this.y -= this.speed * 1.2;
+            }
+        } else if (this.pattern === 'boss_patrol') {
+            // 대형 보스 폭격기 상단 좌우 왕복 + 부채꼴 탄막 발사
+            if (this.y < 125) {
+                this.y += 1.4 * GAME_SPEED_SCALE;
+            } else {
+                this.x = W / 2 + Math.sin(this.timer * 0.022) * (W / 2 - 80);
+                if (Math.floor(this.timer) % 55 === 0 && Math.floor(this.timer - GAME_SPEED_SCALE) % 55 !== 0) {
+                    this.fireSpread(5, 3.6 * GAME_SPEED_SCALE);
+                }
+                if (Math.floor(this.timer) % 95 === 0 && Math.floor(this.timer - GAME_SPEED_SCALE) % 95 !== 0) {
+                    this.shootAtPlayer();
+                }
+            }
+        }
+
+        // 중형기 사격
+        if (this.type === 'medium' && Math.floor(this.timer) % 60 === 0 && Math.floor(this.timer - GAME_SPEED_SCALE) % 60 !== 0 && this.y < H - 180) {
+            this.fireSpread(3, 3.3 * GAME_SPEED_SCALE);
+        }
+    }
+
+    shootAtPlayer() {
+        if (!player || player.respawnTimer > 0 || gameState !== STATE.PLAYING) return;
+        const dx = player.x - this.x;
+        const dy = player.y - this.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const spd = (3.5 + Math.min(stage * 0.25, 2.0)) * GAME_SPEED_SCALE;
+        enemyBullets.push({
+            x: this.x,
+            y: this.y + 10,
+            vx: (dx / dist) * spd,
+            vy: (dy / dist) * spd
+        });
+    }
+
+    fireSpread(count, spd) {
+        if (!player || player.respawnTimer > 0) return;
+        const baseAngle = Math.atan2(player.y - this.y, player.x - this.x);
+        const step = 0.24;
+        const start = baseAngle - ((count - 1) * step) / 2;
+        for (let i = 0; i < count; i++) {
+            const a = start + i * step;
+            enemyBullets.push({
+                x: this.x,
+                y: this.y + 16,
+                vx: Math.cos(a) * spd,
+                vy: Math.sin(a) * spd
+            });
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        if (this.type === 'green' || this.type === 'red') {
+            ctx.rotate(this.angle);
+            const mainCol = this.type === 'red' ? '#ef4444' : '#22c55e';
+            const subCol = this.type === 'red' ? '#fca5a5' : '#86efac';
+
+            // 날개
+            ctx.fillStyle = mainCol;
+            ctx.beginPath();
+            ctx.moveTo(-16, -2);
+            ctx.lineTo(0, -7);
+            ctx.lineTo(16, -2);
+            ctx.lineTo(14, 4);
+            ctx.lineTo(-14, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // 동체
+            ctx.fillStyle = subCol;
+            ctx.fillRect(-3, -12, 6, 22);
+
+            // 일장기 원형 마크
+            ctx.fillStyle = this.type === 'red' ? '#ffe600' : '#ef4444';
+            ctx.beginPath();
+            ctx.arc(-9, 1, 2.5, 0, Math.PI * 2);
+            ctx.arc(9, 1, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+        } else if (this.type === 'medium') {
+            // 중형 쌍발 폭격기
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(-34, -6, 68, 12);
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(-6, -22, 12, 42);
+            // 엔진 나셀
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-20, -12, 6, 18);
+            ctx.fillRect(14, -12, 6, 18);
+            // 붉은 마크
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(-25, 0, 4, 0, Math.PI * 2);
+            ctx.arc(25, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+        } else if (this.type === 'boss') {
+            // 거대 초중폭격기 아야코 (Ayako)
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath();
+            ctx.moveTo(-76, -8);
+            ctx.lineTo(0, -22);
+            ctx.lineTo(76, -8);
+            ctx.lineTo(70, 14);
+            ctx.lineTo(-70, 14);
+            ctx.closePath();
+            ctx.fill();
+
+            // 중앙 거대 동체 & 꼬리날개
+            ctx.fillStyle = '#166534';
+            ctx.fillRect(-12, -42, 24, 80);
+            ctx.fillRect(-28, -38, 56, 8);
+
+            // 4발 엔진
+            ctx.fillStyle = '#0f172a';
+            [-46, -24, 24, 46].forEach(ex => {
+                ctx.fillRect(ex - 4, -2, 8, 22);
+                ctx.fillStyle = '#ffe600';
+                ctx.fillRect(ex - 6, 20, 12, 2);
+                ctx.fillStyle = '#0f172a';
+            });
+
+            // 선명한 붉은 식별 원
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(-56, 2, 7, 0, Math.PI * 2);
+            ctx.arc(56, 2, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 보스 체력 게이지 바
+            const hpRatio = Math.max(0, this.hp / this.maxHp);
+            ctx.fillStyle = 'rgba(0,0,0,0.7)';
+            ctx.fillRect(-45, -52, 90, 6);
+            ctx.fillStyle = hpRatio > 0.35 ? '#00e676' : '#ff2e55';
+            ctx.fillRect(-44, -51, 88 * hpRatio, 4);
+        }
+
+        ctx.restore();
+    }
+}
+
+/**
+ * ============================================================================
+ * 5. 파워업(POW) 아이템 & 웨이브 스폰 매니저
+ * ============================================================================
+ */
+const POW_TYPES = [
+    { code: 'W', label: '4연장 기관포!', color: '#ff2e55' },
+    { code: 'F', label: '호위기 합체!', color: '#38bdf8' },
+    { code: 'R', label: '공중회피 +1', color: '#00e676' },
+    { code: 'B', label: '전술폭탄 +1', color: '#f59e0b' },
+    { code: 'P', label: '보너스 +1000점', color: '#ffe600' }
+];
+
+function spawnPowItem(x, y) {
+    const info = POW_TYPES[Math.floor(Math.random() * POW_TYPES.length)];
+    powItems.push({
+        x, y,
+        vy: 1.8 * GAME_SPEED_SCALE,
+        info
+    });
+}
+
+function applyPowEffect(info) {
+    audio.powCollect();
+    addScore(500);
+    addFloatText(player.x, player.y - 26, info.label, info.color);
+
+    if (info.code === 'W') {
+        player.weaponLevel = 2;
+    } else if (info.code === 'F') {
+        player.wingmen = Math.min(2, player.wingmen + 1);
+    } else if (info.code === 'R') {
+        rollsLeft++;
+        updateBottomHUD();
+    } else if (info.code === 'B') {
+        bombsLeft++;
+        updateBottomHUD();
+    } else if (info.code === 'P') {
+        addScore(1000);
+    }
+}
+
+let waveTimer = 0;
+let waveCount = 0;
+let bossSpawnedInStage = false;
+const WAVES_PER_STAGE = 7;
+
+function spawnNextWave() {
+    if (bossSpawnedInStage) return;
+
+    waveCount++;
+    if (waveCount > WAVES_PER_STAGE) {
+        // 스테이지 마지막 보스 대형 폭격기 출현!
+        bossSpawnedInStage = true;
+        enemies.push(new EnemyPlane('boss', W / 2, -60, 'boss_patrol'));
+        stageEnemiesSpawned++;
+        addFloatText(W / 2, H / 2 - 40, "경고! 초대형 폭격기 접근 중!", "#ff2e55");
+        return;
+    }
+
+    const roll = Math.random();
+    if (roll < 0.38) {
+        // 빨간색 보너스 편대 4기 (전부 격추 시 POW 드롭!)
+        const squadId = 'red_' + globalTick;
+        redSquadronTracker[squadId] = 4;
+        const startX = Math.random() < 0.5 ? 90 : W - 90;
+        for (let i = 0; i < 4; i++) {
+            setTimeout(() => {
+                if (gameState === STATE.PLAYING) {
+                    enemies.push(new EnemyPlane('red', startX, -20 - i * 32, 'swoop', squadId));
+                    stageEnemiesSpawned++;
+                }
+            }, i * 240);
+        }
+    } else if (roll < 0.78) {
+        // 녹색 전투기 편대 5기
+        const baseX = 70 + Math.random() * (W - 140);
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                if (gameState === STATE.PLAYING) {
+                    enemies.push(new EnemyPlane('green', baseX + (i % 2 === 0 ? -18 : 18), -20, 'sine'));
+                    stageEnemiesSpawned++;
+                }
+            }, i * 220);
+        }
+    } else {
+        // 중형 폭격기 1~2기
+        enemies.push(new EnemyPlane('medium', 120, -30, 'straight'));
+        stageEnemiesSpawned++;
+        if (stage >= 2) {
+            enemies.push(new EnemyPlane('medium', W - 120, -60, 'straight'));
+            stageEnemiesSpawned++;
+        }
+    }
+}
+
+function destroyEnemy(e, idx) {
+    audio.explosion(e.type === 'boss' || e.type === 'medium');
+    const expColor = e.type === 'red' ? '#ff2e55' : (e.type === 'boss' ? '#ffe600' : '#ff9900');
+    createExplosion(e.x, e.y, expColor, e.type === 'boss' ? 50 : 18);
+
+    addScore(e.score);
+    totalKills++;
+    stageEnemiesDefeated++;
+
+    if (e.type === 'boss' || e.type === 'medium') {
+        addFloatText(e.x, e.y, `+${e.score}`, '#ffe600');
+        screenShake = e.type === 'boss' ? 18 : 6;
+    }
+
+    // 빨간 편대 전멸 체크 -> POW 아이템 생성!
+    if (e.squadId && redSquadronTracker[e.squadId] !== undefined) {
+        redSquadronTracker[e.squadId]--;
+        if (redSquadronTracker[e.squadId] <= 0) {
+            delete redSquadronTracker[e.squadId];
+            spawnPowItem(e.x, e.y);
+            addFloatText(e.x, e.y - 16, "편대 전멸! POW 출현!", "#00f0ff");
+        }
+    }
+
+    enemies.splice(idx, 1);
+
+    // 보스 격추 시 스테이지 클리어 처리
+    if (e.type === 'boss') {
+        setTimeout(() => {
+            if (gameState === STATE.PLAYING) {
+                gameState = STATE.STAGE_CLEAR;
+                stateTimer = 150;
+                const shootDownRatio = stageEnemiesSpawned > 0
+                    ? Math.min(100, Math.round((stageEnemiesDefeated / stageEnemiesSpawned) * 100))
+                    : 100;
+                const stageBonus = shootDownRatio * 50;
+                addScore(stageBonus);
+                audio.powCollect();
+            }
+        }, 700);
+    }
+}
+
+/**
+ * ============================================================================
+ * 6. 게임 흐름 제어 (출격, 일시정지, 게임오버)
+ * ============================================================================
+ */
+let player = null;
+
+function startNewGame() {
+    audio.init();
+    score = 0;
+    stage = 1;
+    lives = 3;
+    rollsLeft = 3;
+    bombsLeft = 2;
+    totalKills = 0;
+    totalShots = 0;
+    totalHits = 0;
+
+    initScenery();
+    player = new PlayerPlane();
+
+    document.getElementById('start-overlay').classList.add('hidden');
+    document.getElementById('gameover-overlay').classList.add('hidden');
+    document.getElementById('pause-overlay').classList.add('hidden');
+
+    beginStage(1);
+    audio.startMarchBgm();
+    navOnStart();
+}
+
+function beginStage(stgNum) {
+    stage = stgNum;
+    enemies = [];
+    playerBullets = [];
+    enemyBullets = [];
+    powItems = [];
+    particles = [];
+    floatTexts = [];
+    redSquadronTracker = {};
+
+    waveTimer = 0;
+    waveCount = 0;
+    bossSpawnedInStage = false;
+    stageEnemiesSpawned = 0;
+    stageEnemiesDefeated = 0;
+
+    carrierY = H - 150;
+    player.x = W / 2;
+    player.y = carrierY + 25;
+    player.invulnTimer = 120;
+
+    gameState = STATE.CARRIER_TAKEOFF;
+    stateTimer = 95;
+    updateTopHUD();
+    updateBottomHUD();
+}
+
+function triggerGameOver() {
+    gameState = STATE.GAME_OVER;
+    audio.stopMarchBgm();
+    audio.gameOver();
+
+    document.getElementById('res-score').textContent = score;
+    document.getElementById('res-stage').textContent = `STAGE ${stage}`;
+    document.getElementById('res-kills').textContent = totalKills;
+    const acc = totalShots > 0 ? Math.round((totalHits / totalShots) * 100) : 0;
+    document.getElementById('res-acc').textContent = `${acc}%`;
+
+    const badge = document.getElementById('new-record-tag');
+    if (score >= highScore && score > 0) {
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
+
+    document.getElementById('gameover-overlay').classList.remove('hidden');
+    navOnOver();
+}
+
+/**
+ * ============================================================================
+ * 7. 메인 업데이트 및 충돌 판정 루프
+ * ============================================================================
+ */
+function update() {
+    globalTick++;
+    if (screenFlash > 0) screenFlash--;
+    if (screenShake > 0) screenShake--;
+
+    // 구름 및 섬 배경 스크롤 (모든 상태에서 연속 이동)
+    for (const isl of islands) {
+        isl.y += 1.1 * GAME_SPEED_SCALE;
+        if (isl.y - isl.r > H + 40) {
+            isl.y = -isl.r - 40;
+            isl.x = 50 + Math.random() * (W - 100);
+        }
+    }
+    for (const cl of clouds) {
+        cl.y += cl.speed;
+        if (cl.y - cl.h > H + 20) {
+            cl.y = -cl.h - 20;
+            cl.x = Math.random() * W;
+        }
+    }
+
+    if (gameState === STATE.MENU || gameState === STATE.PAUSED || gameState === STATE.GAME_OVER) {
+        return;
+    }
+
+    // 1. 항공모함 출격 연출 단계
+    if (gameState === STATE.CARRIER_TAKEOFF) {
+        stateTimer -= GAME_SPEED_SCALE;
+        carrierY += 1.6 * GAME_SPEED_SCALE;
+        player.y -= 1.8 * GAME_SPEED_SCALE;
+        if (stateTimer <= 0) {
+            gameState = STATE.PLAYING;
+        }
+        return;
+    }
+
+    // 2. 스테이지 클리어 착함 및 보너스 정산 단계
+    if (gameState === STATE.STAGE_CLEAR) {
+        stateTimer -= GAME_SPEED_SCALE;
+        if (stateTimer <= 0) {
+            beginStage(stage + 1);
+        }
+        return;
+    }
+
+    // 3. 메인 공중전 PLAYING 루프
+    player.update();
+
+    waveTimer += GAME_SPEED_SCALE;
+    if (waveTimer >= 135) {
+        waveTimer = 0;
+        spawnNextWave();
+    }
+
+    // 적 기체 이동 및 화면 이탈 제거
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.update();
+        if (e.y > H + 70 || e.y < -120) {
+            enemies.splice(i, 1);
+        }
+    }
+
+    // 플레이어 총알 이동 & 적 충돌 검사
+    for (let i = playerBullets.length - 1; i >= 0; i--) {
+        const b = playerBullets[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.y < -20) {
+            playerBullets.splice(i, 1);
+            continue;
+        }
+
+        for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            if (Math.hypot(b.x - e.x, b.y - e.y) < e.radius + 5) {
+                playerBullets.splice(i, 1);
+                totalHits++;
+                e.hp -= b.dmg;
+                createExplosion(b.x, b.y, '#ffffff', 4);
+                if (e.hp <= 0) {
+                    destroyEnemy(e, j);
+                }
+                break;
+            }
+        }
+    }
+
+    // 적 탄환 이동 & 플레이어 피격 검사
+    for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        const eb = enemyBullets[i];
+        eb.x += eb.vx;
+        eb.y += eb.vy;
+        if (eb.y > H + 20 || eb.y < -20 || eb.x < -20 || eb.x > W + 20) {
+            enemyBullets.splice(i, 1);
+            continue;
+        }
+
+        if (player.respawnTimer === 0 && player.rollTimer === 0) {
+            if (Math.hypot(eb.x - player.x, eb.y - player.y) < 11) {
+                enemyBullets.splice(i, 1);
+                player.takeDamage();
+            }
+        }
+    }
+
+    // 적 기체와 플레이어 직접 충돌 검사
+    if (player.respawnTimer === 0 && player.rollTimer === 0) {
+        for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            if (Math.hypot(e.x - player.x, e.y - player.y) < e.radius + 10) {
+                if (e.type !== 'boss') {
+                    destroyEnemy(e, j);
+                }
+                player.takeDamage();
+                break;
+            }
+        }
+    }
+
+    // POW 아이템 낙하 & 획득 검사
+    for (let i = powItems.length - 1; i >= 0; i--) {
+        const p = powItems[i];
+        p.y += p.vy;
+        if (p.y > H + 25) {
+            powItems.splice(i, 1);
+            continue;
+        }
+        if (player.respawnTimer === 0 && Math.hypot(p.x - player.x, p.y - player.y) < 26) {
+            powItems.splice(i, 1);
+            applyPowEffect(p.info);
+        }
+    }
+
+    // 폭발 파티클 & 플로팅 텍스트
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y -= 0.7;
+        ft.life--;
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+    }
+}
+
+/**
+ * ============================================================================
+ * 8. 태평양 바다·섬·구름·항공모함 캔버스 렌더링
+ * ============================================================================
+ */
+function drawOceanAndIslands() {
+    // 깊은 태평양 코발트 블루 바다
+    ctx.fillStyle = '#004799';
+    ctx.fillRect(0, 0, W, H);
+
+    // 물결 하이라이트 라인
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+    const waveShift = (globalTick * 1.4) % 48;
+    for (let y = waveShift - 48; y < H; y += 48) {
+        for (let x = 20; x < W; x += 64) {
+            ctx.fillRect(x + ((y / 48) % 2) * 24, y, 18, 2);
+        }
+    }
+
+    // 남태평양 산호섬 렌더링
+    for (const isl of islands) {
+        // 얕은 에메랄드 해안선
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.arc(isl.x, isl.y, isl.r + 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 모래사장
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(isl.x, isl.y, isl.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 밀림 녹지
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(isl.x - 4, isl.y - 3, isl.r * 0.76, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+function drawCarrier(cy) {
+    ctx.save();
+    ctx.translate(W / 2, cy);
+
+    // 항공모함 선체
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(-42, -90);
+    ctx.lineTo(42, -90);
+    ctx.lineTo(48, 120);
+    ctx.lineTo(-48, 120);
+    ctx.closePath();
+    ctx.fill();
+
+    // 비행갑판 활주로 라인
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(-34, -85, 68, 200);
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.setLineDash([10, 8]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -80);
+    ctx.lineTo(0, 110);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 함교(아일랜드)
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(26, -20, 14, 48);
+
+    ctx.restore();
+}
+
+function render() {
+    ctx.save();
+    if (screenShake > 0) {
+        const sx = (Math.random() - 0.5) * 8;
+        const sy = (Math.random() - 0.5) * 8;
+        ctx.translate(sx, sy);
+    }
+
+    drawOceanAndIslands();
+
+    if (gameState === STATE.MENU) {
+        ctx.restore();
+        return;
+    }
+
+    // 항공모함 출격 연출 중이면 모함 렌더링
+    if (gameState === STATE.CARRIER_TAKEOFF) {
+        drawCarrier(carrierY);
+    }
+
+    // POW 아이템 렌더링
+    for (const p of powItems) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.fillStyle = p.info.color;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-16, -11, 32, 22, 6) : ctx.fillRect(-16, -11, 32, 22);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px "Press Start 2P", "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('POW', 0, 3.5);
+        ctx.restore();
+    }
+
+    // 적 기체 렌더링
+    for (const e of enemies) {
+        e.draw();
+    }
+
+    // 플레이어 전투기 렌더링
+    if (player) {
+        player.draw();
+    }
+
+    // 플레이어 기관포 탄환
+    for (const b of playerBullets) {
+        ctx.fillStyle = '#ffe600';
+        ctx.fillRect(b.x - 2, b.y - 8, 4, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(b.x - 1, b.y - 6, 2, 10);
+    }
+
+    // 적 탄환 (주황/빨강 발광탄)
+    for (const eb of enemyBullets) {
+        ctx.fillStyle = '#ff2e55';
+        ctx.beginPath();
+        ctx.arc(eb.x, eb.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(eb.x - 1, eb.y - 1, 2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // 상층 구름 렌더링 (전투기 위를 스쳐 지나가는 입체감)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    for (const cl of clouds) {
+        ctx.beginPath();
+        ctx.ellipse(cl.x, cl.y, cl.w / 2, cl.h / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // 폭발 파티클
+    for (const pt of particles) {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1.0;
+
+    // 플로팅 텍스트
+    ctx.textAlign = 'center';
+    for (const ft of floatTexts) {
+        ctx.font = '900 13px Pretendard, sans-serif';
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.lineWidth = 3;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+    }
+
+    // 출격 배너 & 스테이지 클리어 배너
+    if (gameState === STATE.CARRIER_TAKEOFF) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillRect(0, H / 2 - 38, W, 76);
+        ctx.textAlign = 'center';
+        ctx.font = '900 18px "Press Start 2P", "Courier New", monospace, sans-serif';
+        ctx.fillStyle = '#ffe600';
+        ctx.fillText(`PLAYER 1 READY`, W / 2, H / 2 - 4);
+        ctx.font = '700 13px Pretendard, sans-serif';
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillText(`STAGE ${stage} - 항공모함 발진!`, W / 2, H / 2 + 20);
+    } else if (gameState === STATE.STAGE_CLEAR) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fillRect(0, H / 2 - 50, W, 100);
+        ctx.textAlign = 'center';
+        ctx.font = '900 20px "Press Start 2P", "Courier New", monospace, sans-serif';
+        ctx.fillStyle = '#00e676';
+        ctx.fillText(`STAGE ${stage} CLEAR!`, W / 2, H / 2 - 10);
+        const ratio = stageEnemiesSpawned > 0
+            ? Math.min(100, Math.round((stageEnemiesDefeated / stageEnemiesSpawned) * 100))
+            : 100;
+        ctx.font = '700 14px Pretendard, sans-serif';
+        ctx.fillStyle = '#ffe600';
+        ctx.fillText(`격추율 ${ratio}% 달성! 보너스 +${ratio * 50}점`, W / 2, H / 2 + 20);
+    }
+
+    // 전술 폭탄 섬광 이펙트
+    if (screenFlash > 0) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${(screenFlash / 18) * 0.75})`;
+        ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+}
+
+function gameLoop() {
+    update();
+    render();
+    requestAnimationFrame(gameLoop);
+}
+
+/**
+ * ============================================================================
+ * 9. 점수, HUD 및 키보드(A 발사, S 회전, Q 폭탄) · 마우스 · 터치 이벤트 바인딩
+ * ============================================================================
+ */
+function addScore(pts) {
+    score += pts;
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('1942_highscore_kr', highScore.toString());
+    }
+    updateTopHUD();
+}
+
+function createExplosion(x, y, mainColor, count) {
+    const colors = [mainColor, '#ffffff', '#ffe600', '#ff6600'];
+    for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.2 + Math.random() * 4.5;
+        particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 20 + Math.random() * 18,
+            maxLife: 38,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: 2.5 + Math.random() * 3.5
+        });
+    }
+}
+
+function addFloatText(x, y, text, color) {
+    floatTexts.push({
+        x: Math.max(85, Math.min(W - 85, x)),
+        y,
+        text,
+        color,
+        life: 55
+    });
+}
+
+function updateTopHUD() {
+    document.getElementById('ui-score').textContent = score === 0 ? '00' : score;
+    document.getElementById('ui-highscore').textContent = highScore;
+}
+
+function updateBottomHUD() {
+    document.getElementById('ui-lives').textContent = `✈️ × ${Math.max(0, lives)}`;
+    document.getElementById('ui-rolls').textContent = `🔄 R × ${rollsLeft}`;
+    document.getElementById('ui-bombs').textContent = `💣 B × ${bombsLeft}`;
+    document.getElementById('ui-stage').textContent = `STAGE ${stage}`;
+}
+
+function togglePause() {
+    if (gameState === STATE.PLAYING) {
+        gameState = STATE.PAUSED;
+        document.getElementById('pause-overlay').classList.remove('hidden');
+    } else if (gameState === STATE.PAUSED) {
+        gameState = STATE.PLAYING;
+        document.getElementById('pause-overlay').classList.add('hidden');
+    }
+    navOnPauseState();
+}
+
+// PC 마우스 이동 및 좌클릭 발사 이벤트 (터치 기기 합성 마우스 이벤트는 무시)
+function updateMouseTarget(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const scaleX = W / rect.width;
+    const scaleY = H / rect.height;
+    input.mouseX = (clientX - rect.left) * scaleX;
+    input.mouseY = (clientY - rect.top) * scaleY;
+    input.mouseActive = true;
+}
+
+let isTouchDeviceActive = false;
+
+canvas.addEventListener('mousemove', (e) => {
+    if (isTouchDeviceActive) return;
+    updateMouseTarget(e.clientX, e.clientY);
+});
+
+canvas.addEventListener('mousedown', (e) => {
+    if (isTouchDeviceActive) return;
+    if (e.button === 0) {
+        updateMouseTarget(e.clientX, e.clientY);
+        input.fire = true;
+    }
+});
+
+window.addEventListener('mouseup', (e) => {
+    if (isTouchDeviceActive) return;
+    if (e.button === 0) {
+        input.fire = false;
+    }
+});
+
+// 모바일/태블릿 상대 드래그(Relative Scroll) 이동 헬퍼
+// 터치한 위치로 비행기가 순간이동하지 않고, 기존 비행기 위치를 유지한 채 드래그 변화량(Delta)만큼만 이동
+function bindRelativeTouchArea(el, autoFireOnTouch = false) {
+    if (!el) return;
+    let activeTouchId = null;
+    let lastX = null;
+    let lastY = null;
+
+    el.addEventListener('touchstart', (e) => {
+        if (e.changedTouches.length === 0) return;
+        e.preventDefault();
+        isTouchDeviceActive = true;
+        input.mouseActive = false;
+
+        if (activeTouchId === null) {
+            const t = e.changedTouches[0];
+            activeTouchId = t.identifier;
+            lastX = t.clientX;
+            lastY = t.clientY;
+            el.classList.add('active-touch');
+        }
+        if (autoFireOnTouch) {
+            input.fire = true;
+        }
+    }, { passive: false });
+
+    el.addEventListener('touchmove', (e) => {
+        if (activeTouchId === null) return;
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.identifier === activeTouchId) {
+                const canvasRect = canvas.getBoundingClientRect();
+                const refW = canvasRect.width || 360;
+                const refH = canvasRect.height || 520;
+                const scaleX = (W / refW) * 1.25;
+                const scaleY = (H / refH) * 1.25;
+
+                const dx = (t.clientX - lastX) * scaleX;
+                const dy = (t.clientY - lastY) * scaleY;
+                lastX = t.clientX;
+                lastY = t.clientY;
+
+                if (player && gameState === STATE.PLAYING) {
+                    const marginX = player.wingmen > 0 ? 42 : 22;
+                    player.x = Math.max(marginX, Math.min(W - marginX, player.x + dx));
+                    player.y = Math.max(40, Math.min(H - 32, player.y + dy));
+                }
+                break;
+            }
+        }
+    }, { passive: false });
+
+    const releaseTouch = (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === activeTouchId) {
+                activeTouchId = null;
+                lastX = null;
+                lastY = null;
+                el.classList.remove('active-touch');
+                if (autoFireOnTouch) {
+                    input.fire = false;
+                }
+                break;
+            }
+        }
+    };
+
+    el.addEventListener('touchend', releaseTouch, { passive: false });
+    el.addEventListener('touchcancel', releaseTouch, { passive: false });
+}
+
+// 메인 화면과 하단 전용 트랙패드 모두 상대 스크롤 이동 지원 (화면 터치 시에는 자동 사격 동시 지원)
+bindRelativeTouchArea(canvas, true);
+bindRelativeTouchArea(document.getElementById('touch-trackpad'), false);
+
+// 키보드 이벤트 (방향키 이동 + A 발사 + S 회전 + Q 폭탄 + P 일시정지)
+window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+        e.preventDefault();
+    }
+    if (e.code === 'ArrowLeft') input.left = true;
+    if (e.code === 'ArrowRight') input.right = true;
+    if (e.code === 'ArrowUp') input.up = true;
+    if (e.code === 'ArrowDown') input.down = true;
+
+    // A 키: 기관총 발사 (메뉴/게임오버 상태에서는 게임 시작)
+    if (e.code === 'KeyA' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        if (gameState === STATE.MENU || gameState === STATE.GAME_OVER) {
+            startNewGame();
+            return;
+        }
+        input.fire = true;
+    }
+
+    // S 키: 공중제비 회피 (루프)
+    if (e.code === 'KeyS' || e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        if (gameState === STATE.PLAYING && player && !e.repeat) {
+            player.triggerRoll();
+        }
+    }
+
+    // Q 키: 화면 전체 폭탄 투하
+    if (e.code === 'KeyQ' || e.key === 'q' || e.key === 'Q') {
+        e.preventDefault();
+        if (gameState === STATE.PLAYING && player && !e.repeat) {
+            player.triggerBomb();
+        }
+    }
+
+    // Enter 키: 시작/재시작
+    if (e.code === 'Enter') {
+        if (gameState === STATE.MENU || gameState === STATE.GAME_OVER) {
+            e.preventDefault();
+            startNewGame();
+        }
+    }
+
+    // P 키: 일시정지 토글
+    if (e.code === 'KeyP' || e.key === 'p' || e.key === 'P') {
+        togglePause();
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft') input.left = false;
+    if (e.code === 'ArrowRight') input.right = false;
+    if (e.code === 'ArrowUp') input.up = false;
+    if (e.code === 'ArrowDown') input.down = false;
+    if (e.code === 'KeyA' || e.key === 'a' || e.key === 'A') input.fire = false;
+});
+
+const fireBtnEl = document.getElementById('t-fire');
+fireBtnEl.addEventListener('mousedown', (e) => { e.preventDefault(); input.fire = true; fireBtnEl.classList.add('pressed'); });
+fireBtnEl.addEventListener('mouseup', (e) => { e.preventDefault(); input.fire = false; fireBtnEl.classList.remove('pressed'); });
+fireBtnEl.addEventListener('mouseleave', (e) => { e.preventDefault(); input.fire = false; fireBtnEl.classList.remove('pressed'); });
+fireBtnEl.addEventListener('touchstart', (e) => { e.preventDefault(); input.fire = true; fireBtnEl.classList.add('pressed'); }, { passive: false });
+fireBtnEl.addEventListener('touchend', (e) => { e.preventDefault(); input.fire = false; fireBtnEl.classList.remove('pressed'); }, { passive: false });
+fireBtnEl.addEventListener('touchcancel', (e) => { e.preventDefault(); input.fire = false; fireBtnEl.classList.remove('pressed'); }, { passive: false });
+
+document.getElementById('t-roll').addEventListener('click', () => {
+    if (gameState === STATE.PLAYING && player) player.triggerRoll();
+});
+document.getElementById('t-bomb').addEventListener('click', () => {
+    if (gameState === STATE.PLAYING && player) player.triggerBomb();
+});
+
+// UI 버튼
+document.getElementById('btn-start').addEventListener('click', startNewGame);
+document.getElementById('btn-restart').addEventListener('click', startNewGame);
+document.getElementById('btn-pause').addEventListener('click', togglePause);
+document.getElementById('btn-resume').addEventListener('click', togglePause);
+
+const btnSound = document.getElementById('btn-sound');
+btnSound.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    btnSound.classList.toggle('active', audio.enabled);
+    btnSound.textContent = audio.enabled ? '🔊 소리' : '🔇 음소거';
+});
+
+// 초기 배경 세팅 및 애니메이션 시작
+initScenery();
+updateTopHUD();
+updateBottomHUD();
+
+window.onload = function () {
+    requestAnimationFrame(gameLoop);
+};
+
+/* ============================================================================
+ * 전단계 이동 · 웹 히스토리(popstate) 뒤로가기 방어
+ *  - 히스토리 항목: 타이틀(루트) ↔ 게임(플레이 / 일시정지 / 게임오버)
+ *  - 게임 중 뒤로가기 1회 → 일시정지, 일시정지에서 뒤로가기 → 타이틀
+ *  - 타이틀(루트)에서 뒤로가기 → "한 번 더 누르면 앱을 나갑니다" 안내
+ * ============================================================================ */
+const navK = { idx: 1, sub: 'title', lock: false, toastTimer: 0 }; // sub: title | play | pause | over
+
+function navToast(msg) {
+    const el = document.getElementById('nav-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(navK.toastTimer);
+    navK.toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function navReplace(sub) {
+    if (navK.lock) return;
+    navK.sub = sub;
+    try { history.replaceState({ ac1942: 1, i: navK.idx, sub: sub }, ''); } catch (e) {}
+}
+
+function navPush(sub) {
+    if (navK.lock) return;
+    navK.idx += 1;
+    navK.sub = sub;
+    try { history.pushState({ ac1942: 1, i: navK.idx, sub: sub }, ''); } catch (e) {}
+}
+
+function navInit() {
+    try {
+        history.replaceState({ ac1942: 1, i: 0, sub: 'title' }, '');
+        history.pushState({ ac1942: 1, i: 1, sub: 'title' }, ''); // 루트 가드 한 겹
+    } catch (e) {}
+    navK.idx = 1; navK.sub = 'title';
+}
+
+function navApplyTitle() {
+    navK.sub = 'title';
+    document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('gameover-overlay').classList.add('hidden');
+    document.getElementById('start-overlay').classList.remove('hidden');
+    if (gameState !== STATE.MENU) {
+        gameState = STATE.MENU;
+        try { audio.stopMarchBgm(); } catch (e) {}
+    }
+    input.fire = false; input.left = false; input.right = false; input.up = false; input.down = false;
+}
+
+function navGoTitle() {
+    if (navK.idx > 1) { try { history.go(1 - navK.idx); return; } catch (e) {} }
+    if (navK.idx === 1) { try { history.go(-1); return; } catch (e) {} }
+    navApplyTitle();
+}
+
+function navOnStart() { // startNewGame() 끝에서 호출
+    if (navK.lock) return;
+    if (navK.sub === 'title') navPush('play');
+    else navReplace('play'); // 일시정지/게임오버에서 다시 시작 → 같은 히스토리 항목 유지
+    navK.sub = 'play';
+}
+
+function navOnPauseState() { // togglePause() 끝에서 호출
+    if (navK.lock) return;
+    if (gameState === STATE.PAUSED) navReplace('pause');
+    else if (gameState === STATE.PLAYING) navReplace('play');
+}
+
+function navOnOver() { // triggerGameOver() 끝에서 호출
+    if (navK.lock) return;
+    navReplace('over');
+}
+
+function navOnPop(ev) {
+    const st = ev && ev.state;
+    if (!st || !st.ac1942) return;
+    const i = (typeof st.i === 'number') ? st.i : 0;
+    if (i === navK.idx) return;
+
+    // 1) 게임 플레이 중 뒤로가기 → 바로 나가지 않고 일시정지
+    if (navK.sub === 'play' && i < navK.idx && gameState === STATE.PLAYING) {
+        navK.idx = i + 1;
+        navK.sub = 'pause';
+        try { history.pushState({ ac1942: 1, i: navK.idx, sub: 'pause' }, ''); } catch (e) {}
+        navK.lock = true;
+        try { togglePause(); } finally { navK.lock = false; }
+        navK.sub = 'pause';
+        return;
+    }
+
+    // 2) 해당 히스토리 항목의 화면으로 복원
+    navK.idx = i;
+    const sub = st.sub || 'title';
+    if (i === 0 || sub === 'title') {
+        navApplyTitle();
+        if (i === 0) navToast('한 번 더 누르면 앱을 나갑니다');
+        return;
+    }
+    if (sub === 'play') { // 일시정지 화면에서 뒤로가기 → 게임 재개
+        navK.lock = true;
+        try { if (gameState === STATE.PAUSED) togglePause(); } finally { navK.lock = false; }
+        navK.sub = 'play';
+        return;
+    }
+    if (sub === 'pause') {
+        navK.lock = true;
+        try { if (gameState === STATE.PLAYING) togglePause(); } finally { navK.lock = false; }
+        navK.sub = 'pause';
+        return;
+    }
+    if (sub === 'over') {
+        navK.sub = 'over';
+        if (gameState !== STATE.GAME_OVER) {
+            navK.lock = true;
+            try { triggerGameOver(); } finally { navK.lock = false; }
+        }
+        return;
+    }
+}
+
+document.getElementById('btn-to-title-pause').addEventListener('click', navGoTitle);
+document.getElementById('btn-to-title-over').addEventListener('click', navGoTitle);
+window.addEventListener('popstate', navOnPop);
+navInit();
+
+</script>
+
+<!-- PWA_HOME_BEGIN -->
+<style id="pwa-home-style">
+#pwa-home-tab{position:fixed !important;left:0 !important;top:50% !important;transform:translateY(-50%) !important;z-index:2147483646 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;width:46px !important;min-width:46px !important;height:54px !important;min-height:54px !important;padding:4px 0 !important;margin:0 !important;box-sizing:border-box !important;background:rgba(15,23,42,.72) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.45) !important;border-left:0 !important;border-radius:0 14px 14px 0 !important;text-decoration:none !important;font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif !important;font-size:12px !important;font-weight:700 !important;line-height:1 !important;text-align:center !important;box-shadow:0 2px 10px rgba(0,0,0,.35) !important;touch-action:manipulation !important;-webkit-tap-highlight-color:transparent !important;opacity:.82 !important;transition:opacity .15s ease,background .15s ease !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;}
+#pwa-home-tab:hover,#pwa-home-tab:focus-visible,#pwa-home-tab:active{opacity:1 !important;background:rgba(15,23,42,.94) !important;}
+#pwa-home-tab:focus-visible{outline:2px solid #ffb020 !important;outline-offset:1px !important;}
+#pwa-home-tab .pwa-home-ico{font-size:20px !important;line-height:1 !important;display:block !important;}
+#pwa-home-tab .pwa-home-lbl{font-size:12px !important;line-height:1 !important;letter-spacing:.2px !important;display:block !important;}
+</style>
+<a id="pwa-home-tab" href="../index.html" aria-label="미니앱 허브 홈으로 돌아가기" title="홈으로 돌아가기" onclick="event.stopPropagation();"><span class="pwa-home-ico" aria-hidden="true">🏠</span><span class="pwa-home-lbl">홈</span></a>
+<!-- PWA_HOME_END -->
+</body>
+</html>

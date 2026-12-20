@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>종열 미니앱 허브</title>
+  <meta name="description" content="요리·퍼즐·아케이드 14종 미니앱을 한 곳에서. 홈 화면에 설치하면 오프라인에서도 열려요.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="미니앱 허브">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --card: #141c33;
+      --card-hi: #1b2646;
+      --line: rgba(255, 255, 255, .13);
+      --text: #f6f8fc;
+      --muted: #bcc7dc;
+      --accent: #ffb020;
+      --accent-hi: #ffd166;
+      --accent-ink: #1c1400;
+      --ok-bg: rgba(34, 197, 94, .16);
+      --ok-line: rgba(74, 222, 128, .55);
+      --ok-text: #bbf7d0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(900px 520px at 50% -12%, #1d2b5c 0%, rgba(13, 18, 36, 0) 62%) fixed,
+        var(--bg);
+      color: var(--text);
+      font-family: Pretendard, "Noto Sans KR", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+      font-size: 18px;
+      line-height: 1.45;
+      padding: 0 16px calc(30px + env(safe-area-inset-bottom));
+    }
+    a { color: inherit; }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding-top: calc(22px + env(safe-area-inset-top));
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 31px;
+      line-height: 1.2;
+      letter-spacing: -.5px;
+      font-weight: 800;
+    }
+    .lead { margin: 0; color: var(--muted); font-size: 19px; }
+    .status-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill {
+      display: inline-flex; align-items: center;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-line);
+      color: var(--ok-text);
+      font-size: 18px; font-weight: 700; line-height: 1.3;
+    }
+
+    /* ── 설치 배너 ─────────────────────────────── */
+    .install {
+      margin-top: 18px;
+      padding: 16px 16px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 176, 32, .5);
+      background: linear-gradient(160deg, rgba(255, 176, 32, .16), rgba(255, 176, 32, .04) 55%, rgba(147, 197, 253, .08));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+    }
+    .install h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+    .install p { margin: 0; color: var(--text); font-size: 18px; }
+    .install-btn {
+      display: block; width: 100%;
+      min-height: 58px;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border: 0; border-radius: 16px;
+      background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+      color: var(--accent-ink);
+      font-family: inherit; font-size: 21px; font-weight: 800; letter-spacing: -.2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 #c2810a, 0 10px 20px rgba(255, 176, 32, .22);
+      transition: transform .1s ease, filter .12s ease;
+    }
+    .install-btn:hover { filter: brightness(1.04); }
+    .install-btn:active { transform: translateY(2px); }
+    .install-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .install-btn[disabled] { opacity: .6; cursor: default; }
+    .install-result {
+      margin-top: 10px !important;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid var(--line);
+      font-size: 18px;
+    }
+    .install-result.ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-text); }
+    .guide { margin-top: 10px; }
+    .guide summary {
+      display: flex; align-items: center;
+      min-height: 48px;
+      padding: 8px 2px;
+      font-size: 18px; font-weight: 700;
+      color: var(--accent-hi);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+    .guide ul { margin: 4px 0 6px; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .guide li {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid var(--line);
+      font-size: 18px; line-height: 1.5;
+    }
+    .guide b { color: #fff; }
+    .guide-note { color: var(--muted); font-size: 18px; margin-top: 6px !important; }
+
+    /* ── 카테고리 / 카드 ───────────────────────── */
+    .cat { margin-top: 28px; }
+    .cat-title {
+      display: flex; align-items: center; gap: 8px;
+      margin: 0 0 10px;
+      font-size: 22px; font-weight: 800; line-height: 1.3;
+    }
+    .cat-count {
+      margin-left: 2px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 18px; font-weight: 700;
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .app-card {
+      display: flex; align-items: center; gap: 13px;
+      min-height: 88px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .1s ease, background .12s ease, border-color .12s ease;
+    }
+    .app-card:hover { background: var(--card-hi); border-color: rgba(255, 176, 32, .55); }
+    .app-card:active { transform: scale(.985); background: var(--card-hi); }
+    .app-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .app-icon {
+      flex: 0 0 50px;
+      width: 50px; height: 50px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .09);
+      border: 1px solid rgba(255, 255, 255, .08);
+      font-size: 27px; line-height: 1;
+    }
+    .app-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .app-name { font-size: 20px; font-weight: 800; line-height: 1.25; word-break: keep-all; }
+    .app-desc { font-size: 18px; color: var(--muted); line-height: 1.3; word-break: keep-all; }
+    .chev { flex: 0 0 auto; color: var(--muted); font-size: 30px; line-height: 1; }
+
+    .foot { margin-top: 30px; color: var(--muted); font-size: 18px; }
+    .foot p { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>종열 미니앱 허브</h1>
+      <p class="lead">요리부터 아케이드까지, 14가지 미니앱을 한 곳에서 열어요.</p>
+      <div class="status-row">
+        <span class="pill" id="sw-status" hidden>✅ 오프라인에서도 열려요</span>
+        <span class="pill" id="standalone-status" hidden>📲 앱으로 실행 중</span>
+      </div>
+    </header>
+
+    <section id="install-banner" class="install" aria-labelledby="install-title">
+      <h2 id="install-title">📲 홈 화면에 앱으로 설치하기</h2>
+      <p id="install-desc">한 번 설치하면 일반 앱처럼 바로 열리고, 인터넷이 없어도 14개 모두 동작해요.</p>
+      <button id="install-btn" class="install-btn" type="button" hidden>지금 설치하기</button>
+      <p id="install-result" class="install-result" role="status" aria-live="polite" hidden></p>
+      <details id="install-guide" class="guide">
+        <summary>수동 설치 방법 보기 (아이폰 · 삼성 인터넷 · 크롬)</summary>
+        <ul>
+          <li><strong>아이폰(사파리)</strong> — 아래 공유 버튼 <b>⬆️</b> → <b>홈 화면에 추가</b> → <b>추가</b></li>
+          <li><strong>삼성 인터넷</strong> — 메뉴 <b>☰</b> → <b>홈 화면에 추가</b> → <b>추가</b></li>
+          <li><strong>크롬(안드로이드)</strong> — 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b></li>
+        </ul>
+        <p class="guide-note">이미 앱으로 열고 있다면 설치할 필요가 없어요.</p>
+      </details>
+    </section>
+
+    <main id="apps">
+      <section class="cat" aria-labelledby="cat-cook">
+        <h2 class="cat-title" id="cat-cook"><span aria-hidden="true">🍳</span> 요리<span class="cat-count">2</span></h2>
+        <div class="grid">
+        <a class="app-card" href="apps/recipe-180.html" data-slug="recipe-180">
+          <span class="app-icon" aria-hidden="true">📖</span>
+          <span class="app-text">
+            <span class="app-name">요리 초보 실력 완성 180 (큰 글씨)</span>
+            <span class="app-desc">180가지 초보자 레시피 검색 · 즐겨찾기</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/kitchen-2d.html" data-slug="kitchen-2d">
+          <span class="app-icon" aria-hidden="true">🥘</span>
+          <span class="app-text">
+            <span class="app-name">오늘의 주방 2D (큰 글씨)</span>
+            <span class="app-desc">주문대로 재료를 골라 요리하는 2D 게임</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        </div>
+      </section>
+      <section class="cat" aria-labelledby="cat-puzzle">
+        <h2 class="cat-title" id="cat-puzzle"><span aria-hidden="true">🧩</span> 퍼즐<span class="cat-count">3</span></h2>
+        <div class="grid">
+        <a class="app-card" href="apps/era-resonance.html" data-slug="era-resonance">
+          <span class="app-icon" aria-hidden="true">🧩</span>
+          <span class="app-text">
+            <span class="app-name">시대의 공명</span>
+            <span class="app-desc">시대를 넘어 퍼즐을 맞히는 공명 퍼즐</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/anipang.html" data-slug="anipang">
+          <span class="app-icon" aria-hidden="true">🐾</span>
+          <span class="app-text">
+            <span class="app-name">애니팡 클래식</span>
+            <span class="app-desc">같은 동물 3개를 맞추는 퍼즐</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/pushpush.html" data-slug="pushpush">
+          <span class="app-icon" aria-hidden="true">📦</span>
+          <span class="app-text">
+            <span class="app-name">푸쉬푸쉬</span>
+            <span class="app-desc">상자를 밀어 별 위치에 넣는 퍼즐</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        </div>
+      </section>
+      <section class="cat" aria-labelledby="cat-arcade3d">
+        <h2 class="cat-title" id="cat-arcade3d"><span aria-hidden="true">🎮</span> 3D 아케이드<span class="cat-count">3</span></h2>
+        <div class="grid">
+        <a class="app-card" href="apps/galaga-3d.html" data-slug="galaga-3d">
+          <span class="app-icon" aria-hidden="true">👾</span>
+          <span class="app-text">
+            <span class="app-name">갤러그 3D: 리얼 에이스</span>
+            <span class="app-desc">3D 우주 슈팅 아케이드 · 40스테이지</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/1942-3d.html" data-slug="1942-3d">
+          <span class="app-icon" aria-hidden="true">✈️</span>
+          <span class="app-text">
+            <span class="app-name">1942 3D: 태평양 에이스</span>
+            <span class="app-desc">3D 태평양 전투기 슈팅 아케이드</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/arkanoid-3d.html" data-slug="arkanoid-3d">
+          <span class="app-icon" aria-hidden="true">💥</span>
+          <span class="app-text">
+            <span class="app-name">벽돌깨기 3D: 네온 아레나</span>
+            <span class="app-desc">3D 네온 벽돌깨기 아케이드</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        </div>
+      </section>
+      <section class="cat" aria-labelledby="cat-retro">
+        <h2 class="cat-title" id="cat-retro"><span aria-hidden="true">🕹️</span> 2D 레트로/보드<span class="cat-count">6</span></h2>
+        <div class="grid">
+        <a class="app-card" href="apps/gostop.html" data-slug="gostop">
+          <span class="app-icon" aria-hidden="true">🎴</span>
+          <span class="app-text">
+            <span class="app-name">한게임 클래식 고스톱</span>
+            <span class="app-desc">한게임 클래식 화투 고스톱 · 섯다</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/seven-poker.html" data-slug="seven-poker">
+          <span class="app-icon" aria-hidden="true">🃏</span>
+          <span class="app-text">
+            <span class="app-name">한게임 클래식 세븐포커</span>
+            <span class="app-desc">한게임 클래식 세븐포커</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/arkanoid.html" data-slug="arkanoid">
+          <span class="app-icon" aria-hidden="true">🧱</span>
+          <span class="app-text">
+            <span class="app-name">벽돌깨기 (ARKANOID)</span>
+            <span class="app-desc">80년대 감성 클래식 벽돌깨기</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/tetris.html" data-slug="tetris">
+          <span class="app-icon" aria-hidden="true">🟦</span>
+          <span class="app-text">
+            <span class="app-name">TETRIS</span>
+            <span class="app-desc">80년대 감성 클래식 테트리스</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/galaga.html" data-slug="galaga">
+          <span class="app-icon" aria-hidden="true">🛸</span>
+          <span class="app-text">
+            <span class="app-name">갤러그 (GALAGA)</span>
+            <span class="app-desc">80년대 감성 클래식 은하 슈팅</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <a class="app-card" href="apps/1942.html" data-slug="1942">
+          <span class="app-icon" aria-hidden="true">🛩️</span>
+          <span class="app-text">
+            <span class="app-name">1942</span>
+            <span class="app-desc">80년대 감성 클래식 태평양 슈팅</span>
+          </span>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>게임 점수·레시피 기록은 이 기기의 브라우저에 저장돼요.</p>
+      <p>미니앱 허브 · pwa-hub-v1.0.0-20261220</p>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    var installBtn = document.getElementById('install-btn');
+    var installResult = document.getElementById('install-result');
+    var installDesc = document.getElementById('install-desc');
+    var guide = document.getElementById('install-guide');
+    var standaloneStatus = document.getElementById('standalone-status');
+    var swStatus = document.getElementById('sw-status');
+    var deferredPrompt = null;
+
+    function setResult(msg, ok) {
+      installResult.textContent = msg;
+      installResult.hidden = false;
+      installResult.classList.toggle('ok', !!ok);
+    }
+
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (standalone) {
+      standaloneStatus.hidden = false;
+      installDesc.textContent = '이미 홈 화면에 설치된 앱으로 실행 중이에요. 인터넷이 없어도 바로 열려요.';
+    }
+
+    // 원터치 설치 (Chrome/Edge/삼성 인터넷 등 beforeinstallprompt 지원 브라우저)
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+      setResult('이 브라우저는 원터치 설치를 지원해요. 아래 버튼을 누르면 바로 설치돼요.', true);
+    });
+
+    installBtn.addEventListener('click', async function () {
+      if (!deferredPrompt) { guide.open = true; return; }
+      var promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      installBtn.disabled = true;
+      try {
+        promptEvent.prompt();
+        var choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          installBtn.hidden = true;
+          setResult('✅ 홈 화면에 설치를 시작했어요. 잠시 뒤 홈 화면의 “미니앱 허브” 아이콘을 눌러 열어 보세요.', true);
+        } else {
+          installBtn.disabled = false;
+          setResult('설치를 취소했어요. 나중에 언제든 다시 설치할 수 있어요.', false);
+        }
+      } catch (err) {
+        installBtn.disabled = false;
+        guide.open = true;
+        setResult('설치 창을 열지 못했어요. 아래 수동 설치 방법을 따라 해 주세요.', false);
+      }
+    });
+
+    window.addEventListener('appinstalled', function () {
+      installBtn.hidden = true;
+      setResult('✅ 홈 화면에 설치되었어요. 이제 홈 화면의 “미니앱 허브” 아이콘으로 열 수 있어요.', true);
+    });
+
+    // iOS는 원터치 설치 이벤트가 없으므로 수동 안내를 펼쳐 둔다
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) guide.open = true;
+
+    // Service Worker 등록 → 오프라인 준비 완료 표시
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function () {
+          return navigator.serviceWorker.ready;
+        }).then(function () {
+          swStatus.hidden = false;
+        }).catch(function (err) {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

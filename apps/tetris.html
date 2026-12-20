@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TETRIS - 80s 클래식 아케이드 테트리스</title>
+<style>
+        :root {
+            --bg-dark: #060812;
+            --cabinet-bg: #111629;
+            --panel-bg: #0a0e1a;
+            --border-glow: #2f3e6e;
+            --neon-cyan: #00f0ff;
+            --neon-yellow: #ffe600;
+            --neon-red: #ff2e55;
+            --neon-green: #00e676;
+            --neon-purple: #b84dff;
+            --text-light: #f4f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: Pretendard, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            padding-bottom: env(safe-area-inset-bottom);
+            overscroll-behavior-y: none;
+            background-image: radial-gradient(circle at center, #182242 0%, #05070f 100%);
+        }
+
+        /* 아케이드 캐비닛 컨테이너 */
+        #arcade-cabinet {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 520px;
+            height: calc(100vh - env(safe-area-inset-bottom));
+            height: calc(100dvh - env(safe-area-inset-bottom));
+            max-height: calc(880px - env(safe-area-inset-bottom));
+            background: var(--cabinet-bg);
+            border: 3px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 6px;
+            box-shadow: 0 0 45px rgba(0, 240, 255, 0.18), inset 0 0 24px rgba(0, 0, 0, 0.85);
+        }
+
+        /* 상단 점수 및 시스템 제어 바 */
+        #top-hud {
+            width: 100%;
+            background: #000;
+            border-bottom: 2px solid #222c4a;
+            border-radius: 10px 10px 0 0;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .hud-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .hud-label {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .lbl-1up { color: var(--neon-red); animation: blink 1.2s infinite; }
+        .lbl-hi { color: var(--neon-cyan); }
+        .hud-num { font-family: 'Press Start 2P', 'Courier New', monospace; font-size: 13px; color: #fff; }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.35; }
+        }
+
+        .sys-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .sys-btn {
+            background: #1a233d;
+            border: 2px solid #3c4e80;
+            color: #fff;
+            font-family: Pretendard, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .sys-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .sys-btn.active {
+            background: #0c3b5e;
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        /* 메인 게임 스크린 영역 (좌측 HOLD/통계 + 중앙 보드 + 우측 NEXT/레벨) */
+        #play-stage {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            background: #070a14;
+            border-left: 2px solid #222c4a;
+            border-right: 2px solid #222c4a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px;
+            overflow: hidden;
+        }
+
+        /* CRT 스캔라인 필터 */
+        .crt-scanlines {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.18) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* 좌우 사이드 패널 */
+        .side-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            max-height: 600px;
+            width: 74px;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .panel-box {
+            background: var(--panel-bg);
+            border: 2px solid #2b3a66;
+            border-radius: 10px;
+            padding: 6px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .panel-title {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 8.5px;
+            color: var(--neon-yellow);
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .mini-canvas {
+            width: 60px;
+            height: 48px;
+            background: #05070e;
+            border-radius: 6px;
+            border: 1px solid #1c2642;
+        }
+
+        .stat-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .stat-item {
+            background: var(--panel-bg);
+            border: 2px solid #2b3a66;
+            border-radius: 10px;
+            padding: 6px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .stat-label {
+            font-family: Pretendard, sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            color: #8fa4d4;
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--neon-cyan);
+        }
+
+        /* 중앙 테트리스 보드 캔버스 컨테이너 (최대 확장) */
+        #board-wrapper {
+            position: relative;
+            flex: 1;
+            height: 100%;
+            max-height: 640px;
+            max-width: 340px;
+            background: #04060c;
+            border: 3px solid #415899;
+            border-radius: 10px;
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.2);
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #tetrisCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* 키보드 단축키 하단 요약 바 */
+        #key-hint-bar {
+            width: 100%;
+            background: #000;
+            border-top: 2px solid #222c4a;
+            border-radius: 0 0 10px 10px;
+            padding: 6px 8px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-family: Pretendard, sans-serif;
+            font-size: 10.5px;
+            color: #a3b5db;
+        }
+
+        .k-badge {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 8.5px;
+            background: #232f52;
+            color: var(--neon-yellow);
+            padding: 2px 4px;
+            border-radius: 3px;
+            margin-right: 3px;
+        }
+
+        /* 오버레이 화면 (시작, 일시정지, 게임오버) */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.88);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px;
+            z-index: 20;
+            backdrop-filter: blur(3px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .tetris-logo {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 36px;
+            letter-spacing: 3px;
+            margin-bottom: 6px;
+            background: linear-gradient(90deg, #ff2e55, #ffe600, #00e676, #00f0ff, #b84dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 0px rgba(255, 255, 255, 0.2));
+        }
+
+        .sub-title {
+            font-family: Pretendard, sans-serif;
+            font-size: 13.5px;
+            color: var(--neon-cyan);
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .guide-card {
+            background: rgba(14, 21, 41, 0.95);
+            border: 2px solid #354980;
+            border-radius: 12px;
+            padding: 12px 14px;
+            width: 94%;
+            max-width: 360px;
+            margin-bottom: 18px;
+            font-family: Pretendard, sans-serif;
+        }
+
+        .guide-card h3 {
+            font-size: 12.5px;
+            color: var(--neon-yellow);
+            margin-bottom: 10px;
+            border-bottom: 1px solid #293863;
+            padding-bottom: 5px;
+        }
+
+        .key-table {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            font-size: 11.5px;
+            text-align: left;
+        }
+
+        .key-cell {
+            background: #0a1021;
+            border: 1px solid #223057;
+            border-radius: 6px;
+            padding: 5px 7px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .kbd {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 9px;
+            background: #283761;
+            color: #fff;
+            padding: 3px 5px;
+            border-radius: 4px;
+            border-bottom: 2px solid #12192e;
+            white-space: nowrap;
+        }
+
+        .score-rule {
+            margin-top: 9px;
+            font-size: 11px;
+            color: #9cb0db;
+            background: rgba(0, 240, 255, 0.08);
+            padding: 6px;
+            border-radius: 6px;
+            line-height: 1.45;
+        }
+
+        .arcade-btn {
+            font-family: Pretendard, sans-serif;
+            font-weight: 900;
+            font-size: 17px;
+            color: #050812;
+            background: linear-gradient(180deg, #ffe600 0%, #ff9d00 100%);
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 12px 28px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #995c00, 0 0 20px rgba(255, 230, 0, 0.45);
+            transition: transform 0.1s;
+        }
+
+        .arcade-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #995c00;
+        }
+
+        /* 하단 터치 컨트롤 패드 (모바일/마우스 겸용) */
+        #touch-pad {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 4px 4px 4px;
+            gap: 6px;
+        }
+
+        .touch-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .t-btn {
+            background: linear-gradient(180deg, #273354 0%, #161d33 100%);
+            border: 2px solid #43578c;
+            border-radius: 12px;
+            color: #fff;
+            font-family: Pretendard, sans-serif;
+            font-weight: 900;
+            font-size: 14px;
+            height: 56px;
+            min-width: 50px;
+            padding: 0 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 0 #0b0f1c;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .t-btn:active, .t-btn.pressed {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0b0f1c;
+            border-color: var(--neon-cyan);
+            background: #1f3c61;
+        }
+
+        .t-btn span.sub {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 8px;
+            color: var(--neon-yellow);
+            margin-top: 2px;
+        }
+
+        .btn-drop {
+            background: linear-gradient(180deg, #ff335c 0%, #b31232 100%);
+            border-color: #ff859d;
+            min-width: 64px;
+        }
+
+        .btn-rot {
+            background: linear-gradient(180deg, #00b4d8 0%, #006494 100%);
+            border-color: #90e0ef;
+            min-width: 60px;
+        }
+
+        /* 결과 정산 박스 */
+        .result-box {
+            background: rgba(12, 20, 40, 0.95);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 10px;
+            padding: 14px 20px;
+            width: 86%;
+            max-width: 310px;
+            margin: 14px 0 20px 0;
+            font-family: Pretendard, sans-serif;
+        }
+
+        .res-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 9px 0;
+            font-size: 13.5px;
+        }
+
+        .res-num {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 11px;
+            color: var(--neon-yellow);
+        }
+
+        @media (max-width: 420px) {
+            .side-col {
+                width: 66px;
+            }
+            .mini-canvas {
+                width: 54px;
+                height: 44px;
+            }
+            .t-btn {
+                min-width: 44px;
+                height: 54px;
+                font-size: 13px;
+                padding: 0 6px;
+            }
+            .btn-drop {
+                min-width: 58px;
+            }
+            .btn-rot {
+                min-width: 56px;
+            }
+        }
+        /* --- 전단계(타이틀) 버튼 · 뒤로가기 안내 토스트 --- */
+        .nav-secondary-btn {
+            margin-top: 10px;
+            font-family: Pretendard, sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            color: #e2e8f0;
+            background: #131c30;
+            border: 2px solid #3a4f7a;
+            border-radius: 10px;
+            padding: 10px 22px;
+            min-height: 44px;
+            cursor: pointer;
+        }
+        .nav-secondary-btn:active { transform: translateY(2px); }
+        #nav-toast {
+            position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
+            transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 32px);
+            background: rgba(10, 16, 30, 0.96); color: #fff;
+            font-family: Pretendard, sans-serif; font-weight: 800; font-size: 14.5px; line-height: 1.3;
+            padding: 12px 18px; border-radius: 12px; border: 2px solid #3a4f7a;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+            opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+            z-index: 9999; text-align: center;
+        }
+        #nav-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    </style>
+</head>
+<body>
+
+<div id="arcade-cabinet">
+    <!-- 상단 HUD -->
+    <div id="top-hud">
+        <div class="hud-block">
+            <span class="hud-label lbl-1up">SCORE</span>
+            <span id="ui-score" class="hud-num">00</span>
+        </div>
+        <div class="hud-block">
+            <span class="hud-label lbl-hi">HIGH SCORE</span>
+            <span id="ui-highscore" class="hud-num">10000</span>
+        </div>
+        <div class="sys-controls">
+            <button id="btn-bgm" class="sys-btn active" title="코로베이니키 BGM 켜기/끄기">🎵 BGM</button>
+            <button id="btn-sfx" class="sys-btn active" title="효과음 켜기/끄기">🔊 효과음</button>
+            <button id="btn-pause" class="sys-btn" title="일시정지 (P)">⏸</button>
+        </div>
+    </div>
+
+    <!-- 메인 플레이 스테이지 (우측 패널 제거 및 중앙 보드 확장) -->
+    <div id="play-stage">
+        <div class="crt-scanlines"></div>
+
+        <!-- 좌측 통합 슬림 패널: NEXT, HOLD, 레벨, 지운 줄 -->
+        <div class="side-col">
+            <div class="panel-box">
+                <div class="panel-title">NEXT</div>
+                <canvas id="nextCanvas" class="mini-canvas" width="96" height="80"></canvas>
+            </div>
+
+            <div class="panel-box">
+                <div class="panel-title">HOLD [C]</div>
+                <canvas id="holdCanvas" class="mini-canvas" width="96" height="80"></canvas>
+            </div>
+
+            <div class="stat-group">
+                <div class="stat-item">
+                    <span class="stat-label">레벨</span>
+                    <span id="ui-level" class="stat-val" style="color: var(--neon-green);">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">지운 줄</span>
+                    <span id="ui-lines" class="stat-val">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 넓어진 중앙 테트리스 메인 보드 -->
+        <div id="board-wrapper">
+            <canvas id="tetrisCanvas"></canvas>
+        </div>
+
+        <!-- 시작 오버레이 -->
+        <div id="start-overlay" class="overlay">
+            <div class="tetris-logo">TETRIS</div>
+            <div class="sub-title">모바일 터치 & 80s 클래식 아케이드</div>
+
+            <div class="guide-card">
+                <h3>📱 모바일 제스처 & 키보드 조작</h3>
+                <div class="key-table">
+                    <div class="key-cell"><span class="kbd">화면 탭</span><span>시계 방향 회전</span></div>
+                    <div class="key-cell"><span class="kbd">좌우 드래그</span><span>블록 좌우 이동</span></div>
+                    <div class="key-cell"><span class="kbd">아래 드래그</span><span>빠른 내리기</span></div>
+                    <div class="key-cell"><span class="kbd">빠른 스와이프</span><span>즉시 낙하(드롭)</span></div>
+                    <div class="key-cell"><span class="kbd">하단 패드</span><span>버튼 정밀 조작</span></div>
+                    <div class="key-cell"><span class="kbd">C / 홀드</span><span>블록 보관 교체</span></div>
+                </div>
+                <div class="score-rule">
+                    🔥 한 번에 <strong>4줄 동시 제거(TETRIS)</strong> 시 대량 보너스 점수!<br>
+                    화면 제스처와 하단 터치 버튼 모두 동시에 사용할 수 있습니다.
+                </div>
+            </div>
+
+            <button id="btn-start" class="arcade-btn">게임 시작 (터치 / ENTER)</button>
+        </div>
+
+        <!-- 일시정지 오버레이 -->
+        <div id="pause-overlay" class="overlay hidden">
+            <div class="tetris-logo" style="font-size: 28px;">PAUSED</div>
+            <div class="sub-title">게임 일시 중지 (P키로 재개)</div>
+            <button id="btn-resume" class="arcade-btn">계속 플레이하기</button>
+            <button id="btn-to-title-pause" class="nav-secondary-btn">🏠 타이틀로</button>
+        </div>
+
+        <!-- 게임 오버 오버레이 -->
+        <div id="gameover-overlay" class="overlay hidden">
+            <div class="tetris-logo" style="font-size: 28px; background: none; -webkit-text-fill-color: var(--neon-red);">GAME OVER</div>
+            <div id="new-best-badge" class="sub-title hidden" style="color: var(--neon-green); margin-bottom: 4px;">★ 최고 기록 갱신! ★</div>
+
+            <div class="result-box">
+                <div class="res-line"><span>최종 점수</span><span id="res-score" class="res-num">0</span></div>
+                <div class="res-line"><span>도달 레벨</span><span id="res-level" class="res-num">1</span></div>
+                <div class="res-line"><span>총 제거 줄수</span><span id="res-lines" class="res-num">0</span></div>
+                <div class="res-line"><span>TETRIS 횟수</span><span id="res-tetrises" class="res-num">0</span></div>
+            </div>
+
+            <button id="btn-restart" class="arcade-btn">다시 도전하기 (ENTER)</button>
+            <button id="btn-to-title-over" class="nav-secondary-btn">🏠 타이틀로</button>
+        </div>
+    </div>
+
+    <!-- 하단 단축키 안내 바 -->
+    <div id="key-hint-bar">
+        <span><span class="k-badge">◀▶</span>이동</span>
+        <span><span class="k-badge">▲</span>회전</span>
+        <span><span class="k-badge">▼</span>소프트드롭</span>
+        <span><span class="k-badge">SPACE</span>하드드롭</span>
+        <span><span class="k-badge">C</span>홀드</span>
+    </div>
+
+    <!-- 모바일/마우스 보조 터치 패드 -->
+    <div id="touch-pad">
+        <div class="touch-group">
+            <button id="t-left" class="t-btn">◀</button>
+            <button id="t-down" class="t-btn">▼</button>
+            <button id="t-right" class="t-btn">▶</button>
+        </div>
+        <div class="touch-group">
+            <button id="t-hold" class="t-btn"><span>홀드</span><span class="sub">[C]</span></button>
+            <button id="t-rot" class="t-btn btn-rot"><span>회전</span><span class="sub">[▲]</span></button>
+            <button id="t-drop" class="t-btn btn-drop"><span>낙하</span><span class="sub">[SP]</span></button>
+        </div>
+    </div>
+</div>
+
+<div id="nav-toast" role="status" aria-live="polite"></div>
+
+<script>
+const __SHARE_ASSETS = {"clear.mp3": "data:audio/mpeg;base64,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M6XDqBuUi8TSx/HEYk6XUC8RE8Wi+o6RSgmxkO9c2JDpDGLUQ0bKKajg5RaL5aSNhoHET6ROmeksgKVaKRbW6CQzybUJUWgzI0TZzInnWa/UmjyybJabUDiSbUC6qtyiWlnFTA3STufQQVQT/6Jse6i5X6ktX/mJa9I94xviTEFNRTQuMSAoYWxwaGEgMCmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpECIAiBVBFAzBAICAMBgMAApRBImjfBcRKIggQXSD8a//7cMT/gA1hNWX09oADzsOrPzUwAcD6FakyaZmbi8TRS4twrY6itf6ygKCLz//WcHOS//l50Vl42Nv/9IokFSopJmv//9FFRNF5dTE1///5epGSKLUjIxIqa2////VVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3LEogANJVtb+SiAEAAANIOAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjEgKGFscGhhIDApVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cMRtg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=", "drop.mp3": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+3DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAgAAAsFADg4ODg4ODg4ODg4OFVVVVVVVVVVVVVVVXFxcXFxcXFxcXFxcXGOjo6Ojo6Ojo6Ojo6qqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fH4+Pj4+Pj4+Pj4+Pj4////////////////wAAAABMYXZjNjMuMS4AAAAAAAAAAAAAAAAkBjAAAAAAAAALBZIH4PQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//twxAAABaQPV/RhACLtqur3NvAAAAAAIyp5N5HdSacAgACCAIA+B8HDiA/rE4fW/g/+v+D+H//y/3Zc///8Tn1WACxNON+3a7+3bfb27XDyECgczrMAQAZWZjzgZEEAEOMsI4JElNaafC61OGWN418vJ0GCjTDoTQhYJskBcziJybsYtxN5p1eqzHcjpizpVHR8E4RMXLOsvVQrniQV8kZvcmuBIy0U1YDc3QbYexkuzRXNWP4bNmLt48njPYN4k8r6Rmf1naI3lxC1feJ/V7B3jUm908+t4ix80tvOdSf1t/Cti2MZ98TytzfmLH3/h/GqHRYfAEeaNgG9nqUBBltxNOSSXp6GTKk8VrKuRwCwp+nedRguFaYch1qbQPsNUmKmlIOls0nzXktIgFSgmFWAEqXMhMIuJv/7csQdgAtoTVe9pIAhVYnqvaeYbEjJMkgTIQVVHLvYlIdIj1MO9TL0de9brOZtpo9hjr9ywAUOERDRuSW39ZBkWoHCzVwNoMVOSCWMIgxfFO6uxHKSgIASyZVFVPe4ppdUgUwLnAbQFWpPMe64es6taCzDI9ykxQJLAVFtynq6qfmolkbx2RQKf0IAZHNspOSzbsSMOkQBCrIYDUDTOQW9p4gB8ShMEU9orW8v74WjwCBg0ETYVOueAGsPPA7mix0wFBU+wDC5NwkKsEtNpajXLSyohgV0XcMZftc522/7L//SAAnHGnHZbd4kYroUCpCi5A1RQLtBcPcCcReMzGggBJIEqVU7M1JtOc7FOxQWJLcSjhEwKFZ0rYqxdq5FTyJdwFSdATBRTV2qsvR7+u1dirF21QFApSXb//twxFeACvw1Ta29gOFFCuk1phikiBQN2/QFY04Dsx0t2mq+jChcPYNjo0EZGYKVjLNlq2N2OjQWCoGHjRIAYUIjp1C3NSp5ErOh4UHihZ5gXuMij2FrkL0qtQu0teRXoxS//3V9WjaAIFXU03ZYLzCQw+scKBMZDTFIGrhkmlMsIVEKZ8n1a3sKgVrIJDRhKMCcZU5VaGRkr9758OHgxoccAmDVEhimDnoCS457ZW9zO7//vs//vapMQU1FNC4xIChhbHBoYSAwKaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqgAU3ao1LLJuF284kaA7hjMY6LAZZFRKHARrloK0xHLaUtL4LUtLLnRTD5860kgsUQsXeHSICGsBJT3NbIkkFV17md2/6P9X9lH+7//7csSUgAsEPTbt5YDBQQ8ndbeMdP0gFKW1q23W0cUiyKGIA9msBtqz6mDgxHZsHh2LBeJppAfHqxRm2LKHBwuCYsKC4mGhsHnlnj1jFxhQspBVyO9VcrSr/V////K1TEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTnScTk+1jE5gR4ZDRZHTFoTTLAfQQBokLgCC0wICMweBMwWBEwGAVJh5wuAiGwEAFgqAGrAjOlMlTKDMpe2eaU4ywz9P9aqAkAIEg1SMyIWgs0i1MlFIpJpLslSUhZj4xQ4hrNuMc/W0iJSgEBAQEfAJgx6lGjHsFGayr2rmtWw9cKSlhjpWbP/wUUO/KUYKJVtvIyWy6rr//twxLgACYxFN629gGEgCma1tgzkxVWxwTnOq3+uzNhrSsFDZskvzfbixTzcpuPuNJOcNRSBSHbBruYVFgqJiuwGBWOhPAAgmoKscwVSAm+l3Tv9nX///4p/+pn//6lMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csTeAhcNqP4OpHbIpYMg6YYYTFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//twxG2DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csRtA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV", "gameover.mp3": "data:audio/mpeg;base64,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", "move.mp3": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+3DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAQAAAYfAGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZpmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZnMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM/////////////////////////////////wAAAABMYXZjNjMuMS4AAAAAAAAAAAAAAAAkBWoAAAAAAAAGH4iodLcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//twxAAAD1hzRBTzAAJkLa1nMLAANMnZOy5uakLYPQPQLmXNVtiGIYoIlwQAAAAAAAEMPAAAABDHPJkyEY93d/+zyZO/BMmTD4gBAH4gBCCAIBguCAIVg4CBcHz4Pg+D7xGD4fiAH3ggcwQBBYIAhg47y4PvEYPv9QYwQdBAMZQMQff5cH3ygPv9QYggGMo5hapqqqqqqqqpfqwyfIAjOL6WoxZuE40pzaeNy2zcjwOzYEYP40kCRjoJY+lwrpYxXHeqXrFknteXGpe5BohLrJSfqZonrOpBpI7JRgeR7RheYNKrZw0onU4Xi/XNN7mW99n/VZTWOZwx1Q4/dafy9r4trk21MIObO2a9kcMp7I2fbKrpS2TqZ5gROlWrTCkjFnX23+K1yTppRgQkmTZoAAUAQMVXLepHKP/7csQIAA6Q5Vf9hoABiZjpPPOKyHqwqwzVtLVNWdaUickTKE0lzjqG6SqIW0A0BOiWMxJhxl0epIhFR7JLOmvRPayae6XWa1TI2fV5klzZ/5xJ8xSf9M2SqTb7qMkTqXdkrvaSrzrCvtlvDNXmWJ7zxFPYRR7U+xCGcJSbgoXxFpBEHigjIF+LawhUBfjdACgPaaU4WgUqxzGYTFK7yrBA2pS2bkd8J6CV7x23ADFzWYd3Cot5VqobmFdKsoCyGBterVv0Ff4XPcSunerZ1upllXWJVW7871fX3dQzCCSWNWKUMAAaeqDwNi0lDorCCLfHUehGqwkSE56LI9TPVAI2oCXQ3CgLZS7lahl1K2huUS3oZwoncKHn1Hol8FZZ//grU//yX5YKSXNjcb7ccEooLCwrXFOpl37d//twxC8ACWC1O+YYTKB3gF90EIwEQuz/6mcU//X//9VMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csRtA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV", "rotate.mp3": "data:audio/mpeg;base64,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"};
+function __shareAsset(p){ return Object.prototype.hasOwnProperty.call(__SHARE_ASSETS, p) ? __SHARE_ASSETS[p] : p; }
+
+/**
+ * ============================================================================
+ * 1. 8비트 아케이드 사운드 & 테트리스 원곡(코로베이니키) 신디사이저
+ * ============================================================================
+ */
+
+const SFX_TETRIS_FILES = {
+    move:     { file: 'move.mp3',     volume: 0.34, voices: 2 },
+    rotate:   { file: 'rotate.mp3',   volume: 0.50, voices: 2 },
+    drop:     { file: 'drop.mp3',     volume: 0.58, voices: 2 },
+    clear:    { file: 'clear.mp3',    volume: 0.62, voices: 2 },
+    gameover: { file: 'gameover.mp3', volume: 0.60, voices: 1 }
+};
+
+class TetrisAudio {
+    constructor() {
+        this.ctx = null;
+        this.sfxEnabled = true;
+        this.bgmEnabled = true;
+        this.bgmTimer = null;
+        this.noteIndex = 0;
+        this.mp3Pool = {};
+        this.mp3Unlocked = false;
+        this.initMp3Pool();
+    }
+
+    initMp3Pool() {
+        if (typeof Audio === 'undefined') return;
+        Object.keys(SFX_TETRIS_FILES).forEach(name => {
+            const cfg = SFX_TETRIS_FILES[name];
+            const entry = { idx: 0, els: [] };
+            for (let i = 0; i < cfg.voices; i++) {
+                try {
+                    const el = new Audio(__shareAsset(cfg.file));
+                    el.preload = 'auto';
+                    el.volume = cfg.volume;
+                    entry.els.push(el);
+                } catch (_) {}
+            }
+            this.mp3Pool[name] = entry;
+        });
+    }
+
+    // 터치/클릭 같은 사용자 입력 안에서 <audio> 를 무음으로 한 번 재생해 잠금을 푼다 (iOS·Android)
+    unlock() {
+        this.init();
+        if (this.mp3Unlocked) return;
+        this.mp3Unlocked = true;
+        Object.keys(this.mp3Pool).forEach(name => {
+            const cfg = SFX_TETRIS_FILES[name];
+            const els = this.mp3Pool[name].els;
+            for (let i = 0; i < els.length; i++) {
+                const el = els[i];
+                try {
+                    const restore = () => {
+                        try { el.pause(); el.currentTime = 0; el.volume = cfg.volume; } catch (_) {}
+                    };
+                    el.volume = 0;
+                    const p = el.play();
+                    if (p && typeof p.then === 'function') {
+                        try { p.then(restore, restore); } catch (_) { restore(); }
+                    } else {
+                        restore();
+                    }
+                } catch (_) {
+                    try { el.volume = cfg.volume; } catch (_) {}
+                }
+            }
+        });
+    }
+
+    playMp3(name) {
+        if (!this.sfxEnabled) return false;
+        const entry = this.mp3Pool && this.mp3Pool[name];
+        if (!entry || !entry.els.length) return false;
+        try {
+            const el = entry.els[entry.idx];
+            entry.idx = (entry.idx + 1) % entry.els.length;
+            try { el.currentTime = 0; } catch (_) {}
+            el.volume = SFX_TETRIS_FILES[name].volume;
+            const p = el.play();
+            if (p && p.catch) p.catch(() => {});
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            try { this.ctx = new AudioCtx(); } catch (_) { this.ctx = null; return; }
+        }
+        if (this.ctx.state === 'suspended') {
+            try { this.ctx.resume(); } catch (_) {}
+        }
+    }
+
+    tone(freq, type, duration, delay = 0, vol = 0.1, slide = null) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slide) {
+            osc.frequency.exponentialRampToValueAtTime(slide, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    move() {
+        if (!this.sfxEnabled) return;
+        if (this.playMp3('move')) return;
+        this.tone(360, 'square', 0.04, 0, 0.05);
+    }
+
+    rotate() {
+        if (!this.sfxEnabled) return;
+        if (this.playMp3('rotate')) return;
+        this.tone(540, 'triangle', 0.07, 0, 0.09, 760);
+    }
+
+    softDrop() {
+        if (!this.sfxEnabled) return;
+        if (this.playMp3('move')) return;
+        this.tone(240, 'sine', 0.03, 0, 0.05);
+    }
+
+    hardDrop() {
+        if (!this.sfxEnabled) return;
+        if (this.playMp3('drop')) return;
+        this.tone(190, 'triangle', 0.11, 0, 0.14, 65);
+    }
+
+    lock() {
+        if (!this.sfxEnabled) return;
+        this.tone(150, 'square', 0.06, 0, 0.07);
+    }
+
+    hold() {
+        if (!this.sfxEnabled) return;
+        if (this.playMp3('rotate')) return;
+        this.tone(440, 'sine', 0.06, 0, 0.08);
+        this.tone(660, 'sine', 0.07, 0.05, 0.08);
+    }
+
+    lineClear(count) {
+        if (!this.sfxEnabled) return;
+        if (this.playMp3('clear')) return;
+        if (count === 4) {
+            // 테트리스(4줄 동시 제거) 화려한 팡파르
+            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+            notes.forEach((f, idx) => {
+                this.tone(f, 'square', 0.11, idx * 0.06, 0.13);
+            });
+        } else {
+            const notes = [440, 554.37, 659.25];
+            for (let i = 0; i < count; i++) {
+                this.tone(notes[i] || 659.25, 'square', 0.09, i * 0.06, 0.1);
+            }
+        }
+    }
+
+    levelUp() {
+        if (!this.sfxEnabled) return;
+        if (this.playMp3('clear')) return;
+        const seq = [392.00, 493.88, 587.33, 783.99];
+        seq.forEach((f, idx) => {
+            this.tone(f, 'triangle', 0.12, idx * 0.08, 0.13);
+        });
+    }
+
+    gameOver() {
+        if (!this.sfxEnabled) return;
+        if (this.playMp3('gameover')) return;
+        const seq = [392.00, 369.99, 349.23, 329.63, 261.63];
+        seq.forEach((f, idx) => {
+            this.tone(f, 'sawtooth', 0.22, idx * 0.18, 0.12);
+        });
+    }
+
+    // 테트리스 대표 명곡 '코로베이니키 (Korobeiniki)' 8비트 루프
+    startBgm() {
+        this.stopBgm();
+        this.init();
+        if (!this.ctx) return;
+        // 주파수 및 박자(1 = 8분음표 기준)
+        const E5 = 659.25, B4 = 493.88, C5 = 523.25, D5 = 587.33, A4 = 440.00;
+        const G4 = 392.00, F5 = 698.46, A5 = 880.00, G5 = 783.99, E4 = 329.63, C4 = 261.63;
+
+        const melody = [
+            [E5, 2], [B4, 1], [C5, 1], [D5, 2], [C5, 1], [B4, 1],
+            [A4, 2], [A4, 1], [C5, 1], [E5, 2], [D5, 1], [C5, 1],
+            [B4, 3], [C5, 1], [D5, 2], [E5, 2],
+            [C5, 2], [A4, 2], [A4, 4],
+
+            [0, 1], [D5, 2], [F5, 1], [A5, 2], [G5, 1], [F5, 1],
+            [E5, 3], [C5, 1], [E5, 2], [D5, 1], [C5, 1],
+            [B4, 2], [B4, 1], [C5, 1], [D5, 2], [E5, 2],
+            [C5, 2], [A4, 2], [A4, 4]
+        ];
+
+        this.noteIndex = 0;
+        const step = () => {
+            if (!this.bgmEnabled || state !== STATE.PLAYING) return;
+            const [freq, len] = melody[this.noteIndex % melody.length];
+            const tempoMs = Math.max(105, 155 - (level - 1) * 4); // 레벨에 따라 BGM 템포도 빨라짐
+            const durSec = (len * tempoMs) / 1000;
+
+            if (freq > 0 && this.ctx) {
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.035, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.9);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + durSec * 0.92);
+            }
+
+            this.noteIndex++;
+            this.bgmTimer = setTimeout(step, len * tempoMs);
+        };
+        step();
+    }
+
+    stopBgm() {
+        if (this.bgmTimer) {
+            clearTimeout(this.bgmTimer);
+            this.bgmTimer = null;
+        }
+    }
+}
+
+const audio = new TetrisAudio();
+
+// 첫 터치·클릭에서 MP3 잠금을 풀어 둔다 (아이폰·안드로이드 자동재생 정책 대응)
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+    document.addEventListener(ev, () => audio.unlock(), { passive: true });
+});
+
+/**
+ * ============================================================================
+ * 2. 테트로미노 블록 정의 & 아케이드 입체 베벨 렌더러
+ * ============================================================================
+ */
+const COLS = 10;
+const ROWS = 20;
+const BLOCK_SIZE = 28; // 논리 해상도 280 x 560
+
+const SHAPES = {
+    I: [
+        [0, 0, 0, 0],
+        [1, 1, 1, 1],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0]
+    ],
+    J: [
+        [1, 0, 0],
+        [1, 1, 1],
+        [0, 0, 0]
+    ],
+    L: [
+        [0, 0, 1],
+        [1, 1, 1],
+        [0, 0, 0]
+    ],
+    O: [
+        [1, 1],
+        [1, 1]
+    ],
+    S: [
+        [0, 1, 1],
+        [1, 1, 0],
+        [0, 0, 0]
+    ],
+    T: [
+        [0, 1, 0],
+        [1, 1, 1],
+        [0, 0, 0]
+    ],
+    Z: [
+        [1, 1, 0],
+        [0, 1, 1],
+        [0, 0, 0]
+    ]
+};
+
+// 오락실 스타일 선명한 네온 컬러 팔레트 (메인, 밝은 하이라이트, 어두운 그림자)
+const PIECE_COLORS = {
+    I: { main: '#00e5ff', light: '#80f3ff', dark: '#008394' },
+    J: { main: '#2979ff', light: '#82b1ff', dark: '#154496' },
+    L: { main: '#ff9100', light: '#ffc470', dark: '#995700' },
+    O: { main: '#ffe600', light: '#fff380', dark: '#998a00' },
+    S: { main: '#00e676', light: '#80f5bc', dark: '#008745' },
+    T: { main: '#d500f9', light: '#ea80fc', dark: '#7a008f' },
+    Z: { main: '#ff1744', light: '#ff8a9e', dark: '#990d28' }
+};
+
+const PIECE_TYPES = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+
+// 개별 블록을 클래식 아케이드 입체 타일로 그리는 함수
+function drawArcadeTile(ctx, px, py, size, type, isGhost = false) {
+    const col = PIECE_COLORS[type];
+    if (!col) return;
+
+    if (isGhost) {
+        ctx.save();
+        ctx.strokeStyle = col.main;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.38;
+        ctx.strokeRect(px + 2, py + 2, size - 4, size - 4);
+        ctx.fillStyle = col.main;
+        ctx.globalAlpha = 0.1;
+        ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
+        ctx.restore();
+        return;
+    }
+
+    const bevel = Math.max(2, Math.floor(size * 0.14));
+
+    // 기본 면
+    ctx.fillStyle = col.main;
+    ctx.fillRect(px, py, size, size);
+
+    // 상단 & 좌측 밝은 베벨
+    ctx.fillStyle = col.light;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + size, py);
+    ctx.lineTo(px + size - bevel, py + bevel);
+    ctx.lineTo(px + bevel, py + bevel);
+    ctx.lineTo(px + bevel, py + size - bevel);
+    ctx.lineTo(px, py + size);
+    ctx.closePath();
+    ctx.fill();
+
+    // 하단 & 우측 어두운 베벨
+    ctx.fillStyle = col.dark;
+    ctx.beginPath();
+    ctx.moveTo(px + size, py + size);
+    ctx.lineTo(px, py + size);
+    ctx.lineTo(px + bevel, py + size - bevel);
+    ctx.lineTo(px + size - bevel, py + size - bevel);
+    ctx.lineTo(px + size - bevel, py + bevel);
+    ctx.lineTo(px + size, py);
+    ctx.closePath();
+    ctx.fill();
+
+    // 중앙 내부 광택 사각형
+    ctx.fillStyle = col.main;
+    ctx.fillRect(px + bevel, py + bevel, size - bevel * 2, size - bevel * 2);
+
+    // 외곽선 테두리
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+}
+
+/**
+ * ============================================================================
+ * 3. 게임 상태 및 핵심 변수
+ * ============================================================================
+ */
+const canvas = document.getElementById('tetrisCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = COLS * BLOCK_SIZE;
+canvas.height = ROWS * BLOCK_SIZE;
+
+const nextCanvas = document.getElementById('nextCanvas');
+const nextCtx = nextCanvas.getContext('2d');
+
+const holdCanvas = document.getElementById('holdCanvas');
+const holdCtx = holdCanvas.getContext('2d');
+
+const STATE = {
+    MENU: 'MENU',
+    PLAYING: 'PLAYING',
+    PAUSED: 'PAUSED',
+    GAME_OVER: 'GAME_OVER'
+};
+
+let state = STATE.MENU;
+let board = [];
+let score = 0;
+let highScore = parseInt(localStorage.getItem('tetris_highscore_kr') || '10000', 10);
+let level = 1;
+let lines = 0;
+let tetrises = 0;
+let combo = -1;
+
+let bag = [];
+let currentPiece = null;
+let nextType = null;
+let holdType = null;
+let canHold = true;
+
+let dropCounter = 0;
+let lastTime = 0;
+let lockDelayCounter = 0;
+const LOCK_DELAY_MAX = 480; // 바닥에 닿은 후 미세 조작 여유시간 (ms)
+
+// 시각 이펙트
+let particles = [];
+let floatTexts = [];
+let lineFlashRows = [];
+let lineFlashTimer = 0;
+let boardShake = 0;
+
+/**
+ * ============================================================================
+ * 4. 7-Bag 랜덤 생성기 및 보드/충돌 로직
+ * ============================================================================
+ */
+function createEmptyBoard() {
+    return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+}
+
+// 공정한 블록 배분을 위한 7-Bag 셔플 시스템
+function getNextFromBag() {
+    if (bag.length === 0) {
+        bag = [...PIECE_TYPES];
+        for (let i = bag.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+    }
+    return bag.pop();
+}
+
+function createPiece(type) {
+    const matrix = SHAPES[type].map(row => [...row]);
+    return {
+        type,
+        matrix,
+        x: Math.floor(COLS / 2) - Math.ceil(matrix[0].length / 2),
+        y: type === 'I' ? -1 : 0
+    };
+}
+
+function collides(piece, offsetX = 0, offsetY = 0, testMatrix = piece.matrix) {
+    for (let r = 0; r < testMatrix.length; r++) {
+        for (let c = 0; c < testMatrix[r].length; c++) {
+            if (!testMatrix[r][c]) continue;
+            const newX = piece.x + c + offsetX;
+            const newY = piece.y + r + offsetY;
+
+            if (newX < 0 || newX >= COLS || newY >= ROWS) {
+                return true;
+            }
+            if (newY >= 0 && board[newY][newX] !== null) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+function rotateMatrix(matrix, dir) {
+    const N = matrix.length;
+    const rotated = Array.from({ length: N }, () => Array(N).fill(0));
+    for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+            if (dir > 0) {
+                rotated[c][N - 1 - r] = matrix[r][c];
+            } else {
+                rotated[N - 1 - c][r] = matrix[r][c];
+            }
+        }
+    }
+    return rotated;
+}
+
+// 벽 킥(Wall Kick)을 포함한 회전 처리
+function tryRotate(dir) {
+    if (!currentPiece || state !== STATE.PLAYING) return;
+    const rotated = rotateMatrix(currentPiece.matrix, dir);
+    const kicks = [0, -1, 1, -2, 2];
+
+    for (const kickX of kicks) {
+        if (!collides(currentPiece, kickX, 0, rotated)) {
+            currentPiece.x += kickX;
+            currentPiece.matrix = rotated;
+            lockDelayCounter = 0;
+            audio.rotate();
+            return;
+        }
+    }
+    // 바닥 근처에서 위로 한 칸 띄워 회전 허용 (Floor Kick)
+    if (!collides(currentPiece, 0, -1, rotated)) {
+        currentPiece.y -= 1;
+        currentPiece.matrix = rotated;
+        lockDelayCounter = 0;
+        audio.rotate();
+    }
+}
+
+function moveHorizontal(dir) {
+    if (!currentPiece || state !== STATE.PLAYING) return;
+    if (!collides(currentPiece, dir, 0)) {
+        currentPiece.x += dir;
+        lockDelayCounter = 0;
+        audio.move();
+    }
+}
+
+function softDrop() {
+    if (!currentPiece || state !== STATE.PLAYING) return;
+    if (!collides(currentPiece, 0, 1)) {
+        currentPiece.y++;
+        dropCounter = 0;
+        addScore(1);
+        audio.softDrop();
+    }
+}
+
+function hardDrop() {
+    if (!currentPiece || state !== STATE.PLAYING) return;
+    let droppedCells = 0;
+    while (!collides(currentPiece, 0, 1)) {
+        currentPiece.y++;
+        droppedCells++;
+    }
+    addScore(droppedCells * 2);
+    audio.hardDrop();
+    boardShake = 5;
+    spawnDropTrail(currentPiece);
+    lockPiece();
+}
+
+function holdCurrentPiece() {
+    if (!currentPiece || !canHold || state !== STATE.PLAYING) return;
+    audio.hold();
+    canHold = false;
+
+    const currentType = currentPiece.type;
+    if (holdType === null) {
+        holdType = currentType;
+        spawnNextPiece();
+    } else {
+        const temp = holdType;
+        holdType = currentType;
+        currentPiece = createPiece(temp);
+        lockDelayCounter = 0;
+    }
+    renderSidePreviews();
+}
+
+function getGhostY() {
+    if (!currentPiece) return 0;
+    let ghostY = currentPiece.y;
+    while (!collides(currentPiece, 0, ghostY - currentPiece.y + 1)) {
+        ghostY++;
+    }
+    return ghostY;
+}
+
+/**
+ * ============================================================================
+ * 5. 블록 고정, 라인 클리어 & 점수 정산
+ * ============================================================================
+ */
+function lockPiece() {
+    for (let r = 0; r < currentPiece.matrix.length; r++) {
+        for (let c = 0; c < currentPiece.matrix[r].length; c++) {
+            if (!currentPiece.matrix[r][c]) continue;
+            const bx = currentPiece.x + c;
+            const by = currentPiece.y + r;
+
+            if (by < 0) {
+                triggerGameOver();
+                return;
+            }
+            board[by][bx] = currentPiece.type;
+        }
+    }
+
+    audio.lock();
+    checkAndClearLines();
+    spawnNextPiece();
+}
+
+function checkAndClearLines() {
+    const clearedRows = [];
+    for (let r = ROWS - 1; r >= 0; r--) {
+        if (board[r].every(cell => cell !== null)) {
+            clearedRows.push(r);
+        }
+    }
+
+    if (clearedRows.length > 0) {
+        lineFlashRows = [...clearedRows];
+        lineFlashTimer = 14;
+
+        // 지워지는 줄의 블록 색상으로 파티클 생성
+        for (const r of clearedRows) {
+            for (let c = 0; c < COLS; c++) {
+                const t = board[r][c];
+                const color = PIECE_COLORS[t] ? PIECE_COLORS[t].main : '#ffffff';
+                createBlockParticles(c * BLOCK_SIZE + BLOCK_SIZE / 2, r * BLOCK_SIZE + BLOCK_SIZE / 2, color);
+            }
+        }
+
+        // 보드에서 해당 줄 제거 후 상단에 빈 줄 추가
+        const newBoard = board.filter((_, idx) => !clearedRows.includes(idx));
+        while (newBoard.length < ROWS) {
+            newBoard.unshift(Array(COLS).fill(null));
+        }
+        board = newBoard;
+
+        // 점수 계산 (클래식 아케이드 점수표)
+        const count = clearedRows.length;
+        const basePoints = [0, 100, 300, 500, 800];
+        combo++;
+        const comboBonus = combo > 0 ? combo * 50 * level : 0;
+        const earned = basePoints[count] * level + comboBonus;
+
+        addScore(earned);
+        lines += count;
+        if (count === 4) {
+            tetrises++;
+            boardShake = 10;
+            addFloatText(canvas.width / 2, clearedRows[0] * BLOCK_SIZE, `TETRIS! +${earned}`, '#ffe600');
+        } else {
+            const label = count === 1 ? 'SINGLE' : (count === 2 ? 'DOUBLE!' : 'TRIPLE!!');
+            addFloatText(canvas.width / 2, clearedRows[0] * BLOCK_SIZE, `${label} +${earned}`, '#00f0ff');
+        }
+
+        audio.lineClear(count);
+
+        // 10줄마다 레벨업
+        const newLevel = Math.floor(lines / 10) + 1;
+        if (newLevel > level) {
+            level = newLevel;
+            audio.levelUp();
+            addFloatText(canvas.width / 2, canvas.height / 2, `LEVEL UP! LV.${level}`, '#00e676');
+        }
+
+        updateHUD();
+    } else {
+        combo = -1;
+        updateHUD();
+    }
+}
+
+function spawnNextPiece() {
+    if (!nextType) {
+        nextType = getNextFromBag();
+    }
+    currentPiece = createPiece(nextType);
+    nextType = getNextFromBag();
+    canHold = true;
+    lockDelayCounter = 0;
+    dropCounter = 0;
+
+    renderSidePreviews();
+
+    if (collides(currentPiece, 0, 0)) {
+        triggerGameOver();
+    }
+}
+
+function addScore(pts) {
+    score += pts;
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('tetris_highscore_kr', highScore.toString());
+    }
+    document.getElementById('ui-score').textContent = score === 0 ? '00' : score;
+    document.getElementById('ui-highscore').textContent = highScore;
+}
+
+function updateHUD() {
+    document.getElementById('ui-score').textContent = score === 0 ? '00' : score;
+    document.getElementById('ui-highscore').textContent = highScore;
+    document.getElementById('ui-lines').textContent = lines;
+    document.getElementById('ui-level').textContent = level;
+    const tetrisEl = document.getElementById('ui-tetrises');
+    if (tetrisEl) tetrisEl.textContent = tetrises;
+    const comboEl = document.getElementById('ui-combo');
+    if (comboEl) comboEl.textContent = Math.max(0, combo);
+}
+
+/**
+ * ============================================================================
+ * 6. 파티클 & 사이드 미리보기(NEXT / HOLD) 렌더링
+ * ============================================================================
+ */
+function createBlockParticles(x, y, color) {
+    for (let i = 0; i < 4; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.2 + Math.random() * 3.5;
+        particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1,
+            life: 22 + Math.random() * 14,
+            maxLife: 36,
+            color,
+            size: 3 + Math.random() * 3
+        });
+    }
+}
+
+function spawnDropTrail(piece) {
+    const col = PIECE_COLORS[piece.type].light;
+    for (let r = 0; r < piece.matrix.length; r++) {
+        for (let c = 0; c < piece.matrix[r].length; c++) {
+            if (piece.matrix[r][c]) {
+                const px = (piece.x + c) * BLOCK_SIZE + BLOCK_SIZE / 2;
+                const py = (piece.y + r) * BLOCK_SIZE + BLOCK_SIZE / 2;
+                particles.push({
+                    x: px, y: py,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: -1.5 - Math.random() * 2,
+                    life: 14, maxLife: 14,
+                    color: col, size: 3
+                });
+            }
+        }
+    }
+}
+
+function addFloatText(x, y, text, color) {
+    floatTexts.push({
+        x: Math.max(65, Math.min(canvas.width - 65, x)),
+        y: Math.max(40, y),
+        text,
+        color,
+        life: 60
+    });
+}
+
+function drawPreviewBox(pCtx, pCanvas, type, dimmed = false) {
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+    if (!type) return;
+
+    const matrix = SHAPES[type];
+    const size = 18;
+    // 실제 블록이 차지하는 바운딩 박스 계산 (중앙 정렬)
+    let minR = 4, maxR = 0, minC = 4, maxC = 0;
+    for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+            if (matrix[r][c]) {
+                minR = Math.min(minR, r);
+                maxR = Math.max(maxR, r);
+                minC = Math.min(minC, c);
+                maxC = Math.max(maxC, c);
+            }
+        }
+    }
+
+    const pieceW = (maxC - minC + 1) * size;
+    const pieceH = (maxR - minR + 1) * size;
+    const offsetX = Math.floor((pCanvas.width - pieceW) / 2);
+    const offsetY = Math.floor((pCanvas.height - pieceH) / 2);
+
+    pCtx.save();
+    if (dimmed) pCtx.globalAlpha = 0.4;
+    for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+            if (matrix[r][c]) {
+                drawArcadeTile(
+                    pCtx,
+                    offsetX + (c - minC) * size,
+                    offsetY + (r - minR) * size,
+                    size,
+                    type
+                );
+            }
+        }
+    }
+    pCtx.restore();
+}
+
+function renderSidePreviews() {
+    drawPreviewBox(nextCtx, nextCanvas, nextType, false);
+    drawPreviewBox(holdCtx, holdCanvas, holdType, !canHold);
+}
+
+/**
+ * ============================================================================
+ * 7. 메인 게임 루프 & 보드 렌더링
+ * ============================================================================
+ */
+function getDropInterval() {
+    // 레벨 1: 800ms -> 레벨이 오를수록 빨라짐 (최소 75ms)
+    return Math.max(75, 800 * Math.pow(0.84, level - 1));
+}
+
+function update(dt) {
+    if (boardShake > 0) boardShake--;
+    if (lineFlashTimer > 0) lineFlashTimer--;
+
+    // 파티클 & 플로팅 텍스트는 항상 갱신
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y -= 0.7;
+        ft.life--;
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    if (state !== STATE.PLAYING || !currentPiece) return;
+
+    // 자동 낙하 타이머
+    dropCounter += dt;
+    const interval = getDropInterval();
+    if (dropCounter >= interval) {
+        dropCounter = 0;
+        if (!collides(currentPiece, 0, 1)) {
+            currentPiece.y++;
+        }
+    }
+
+    // 바닥 접촉 시 Lock Delay 체크
+    if (collides(currentPiece, 0, 1)) {
+        lockDelayCounter += dt;
+        if (lockDelayCounter >= LOCK_DELAY_MAX) {
+            lockPiece();
+        }
+    } else {
+        lockDelayCounter = 0;
+    }
+}
+
+function render() {
+    ctx.save();
+    if (boardShake > 0) {
+        const sx = (Math.random() - 0.5) * 6;
+        const sy = (Math.random() - 0.5) * 6;
+        ctx.translate(sx, sy);
+    }
+
+    // 1. 어두운 보드 배경 및 미세 그리드
+    ctx.fillStyle = '#050811';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = 'rgba(42, 58, 102, 0.25)';
+    ctx.lineWidth = 1;
+    for (let c = 1; c < COLS; c++) {
+        ctx.beginPath();
+        ctx.moveTo(c * BLOCK_SIZE, 0);
+        ctx.lineTo(c * BLOCK_SIZE, canvas.height);
+        ctx.stroke();
+    }
+    for (let r = 1; r < ROWS; r++) {
+        ctx.beginPath();
+        ctx.moveTo(0, r * BLOCK_SIZE);
+        ctx.lineTo(canvas.width, r * BLOCK_SIZE);
+        ctx.stroke();
+    }
+
+    // 2. 쌓인 고정 블록 렌더링
+    for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+            const cell = board[r][c];
+            if (cell !== null) {
+                drawArcadeTile(ctx, c * BLOCK_SIZE, r * BLOCK_SIZE, BLOCK_SIZE, cell);
+            }
+        }
+    }
+
+    // 3. 고스트 피스(착지 예상 위치) & 현재 낙하 중인 블록 렌더링
+    if (currentPiece && (state === STATE.PLAYING || state === STATE.PAUSED)) {
+        const ghostY = getGhostY();
+        for (let r = 0; r < currentPiece.matrix.length; r++) {
+            for (let c = 0; c < currentPiece.matrix[r].length; c++) {
+                if (!currentPiece.matrix[r][c]) continue;
+                const drawX = (currentPiece.x + c) * BLOCK_SIZE;
+                const drawGhostY = (ghostY + r) * BLOCK_SIZE;
+                const drawY = (currentPiece.y + r) * BLOCK_SIZE;
+
+                if (ghostY > currentPiece.y) {
+                    drawArcadeTile(ctx, drawX, drawGhostY, BLOCK_SIZE, currentPiece.type, true);
+                }
+                if (currentPiece.y + r >= 0) {
+                    drawArcadeTile(ctx, drawX, drawY, BLOCK_SIZE, currentPiece.type, false);
+                }
+            }
+        }
+    }
+
+    // 4. 라인 클리어 섬광 효과
+    if (lineFlashTimer > 0) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${(lineFlashTimer / 14) * 0.7})`;
+        for (const r of lineFlashRows) {
+            ctx.fillRect(0, r * BLOCK_SIZE, canvas.width, BLOCK_SIZE);
+        }
+    }
+
+    // 5. 폭발 파티클 렌더링
+    for (const p of particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1.0;
+
+    // 6. 플로팅 점수 텍스트
+    ctx.textAlign = 'center';
+    for (const ft of floatTexts) {
+        ctx.font = '900 13px Pretendard, sans-serif';
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
+        ctx.lineWidth = 3;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+    }
+
+    ctx.restore();
+}
+
+function gameLoop(timestamp = 0) {
+    const dt = timestamp - lastTime;
+    lastTime = timestamp;
+
+    update(dt);
+    render();
+    requestAnimationFrame(gameLoop);
+}
+
+/**
+ * ============================================================================
+ * 8. 게임 시작 / 일시정지 / 종료 제어 및 키보드·터치 입력 바인딩
+ * ============================================================================
+ */
+function startNewGame() {
+    audio.init();
+    board = createEmptyBoard();
+    score = 0;
+    level = 1;
+    lines = 0;
+    tetrises = 0;
+    combo = -1;
+    bag = [];
+    holdType = null;
+    nextType = null;
+    canHold = true;
+    particles = [];
+    floatTexts = [];
+
+    updateHUD();
+    spawnNextPiece();
+
+    document.getElementById('start-overlay').classList.add('hidden');
+    document.getElementById('gameover-overlay').classList.add('hidden');
+    document.getElementById('pause-overlay').classList.add('hidden');
+
+    state = STATE.PLAYING;
+    lastTime = performance.now();
+    audio.startBgm();
+    navOnStart();
+}
+
+function triggerGameOver() {
+    state = STATE.GAME_OVER;
+    audio.stopBgm();
+    audio.gameOver();
+
+    document.getElementById('res-score').textContent = score;
+    document.getElementById('res-level').textContent = level;
+    document.getElementById('res-lines').textContent = lines;
+    document.getElementById('res-tetrises').textContent = tetrises;
+
+    const bestBadge = document.getElementById('new-best-badge');
+    if (score >= highScore && score > 0) {
+        bestBadge.classList.remove('hidden');
+    } else {
+        bestBadge.classList.add('hidden');
+    }
+
+    document.getElementById('gameover-overlay').classList.remove('hidden');
+    navOnOver();
+}
+
+function togglePause() {
+    if (state === STATE.PLAYING) {
+        state = STATE.PAUSED;
+        audio.stopBgm();
+        document.getElementById('pause-overlay').classList.remove('hidden');
+    } else if (state === STATE.PAUSED) {
+        state = STATE.PLAYING;
+        lastTime = performance.now();
+        document.getElementById('pause-overlay').classList.add('hidden');
+        audio.startBgm();
+    }
+    navOnPauseState();
+}
+
+// 키보드 이벤트 처리
+window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+        e.preventDefault();
+    }
+
+    if (state === STATE.MENU || state === STATE.GAME_OVER) {
+        if (e.code === 'Enter' || e.code === 'Space') {
+            startNewGame();
+        }
+        return;
+    }
+
+    if (e.code === 'KeyP' || e.key === 'p' || e.key === 'P') {
+        togglePause();
+        return;
+    }
+
+    if (state !== STATE.PLAYING) return;
+
+    switch (e.code) {
+        case 'ArrowLeft':
+            moveHorizontal(-1);
+            break;
+        case 'ArrowRight':
+            moveHorizontal(1);
+            break;
+        case 'ArrowDown':
+            softDrop();
+            break;
+        case 'ArrowUp':
+        case 'KeyX':
+            if (!e.repeat) tryRotate(1);
+            break;
+        case 'KeyZ':
+            if (!e.repeat) tryRotate(-1);
+            break;
+        case 'Space':
+            if (!e.repeat) hardDrop();
+            break;
+        case 'KeyC':
+        case 'ShiftLeft':
+            if (!e.repeat) holdCurrentPiece();
+            break;
+    }
+});
+
+// 모바일/마우스 보조 터치 패드 바인딩 (길게 누르기 연속 이동 지원)
+function bindRepeatBtn(id, actionFn, delay = 130, interval = 55) {
+    const btn = document.getElementById(id);
+    let timeoutId = null;
+    let intervalId = null;
+
+    const start = (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        actionFn();
+        timeoutId = setTimeout(() => {
+            intervalId = setInterval(actionFn, interval);
+        }, delay);
+    };
+
+    const stop = (e) => {
+        e.preventDefault();
+        btn.classList.remove('pressed');
+        clearTimeout(timeoutId);
+        clearInterval(intervalId);
+    };
+
+    btn.addEventListener('mousedown', start);
+    btn.addEventListener('mouseup', stop);
+    btn.addEventListener('mouseleave', stop);
+    btn.addEventListener('touchstart', start, { passive: false });
+    btn.addEventListener('touchend', stop, { passive: false });
+    btn.addEventListener('touchcancel', stop, { passive: false });
+}
+
+bindRepeatBtn('t-left', () => moveHorizontal(-1));
+bindRepeatBtn('t-right', () => moveHorizontal(1));
+bindRepeatBtn('t-down', () => softDrop(), 90, 45);
+
+document.getElementById('t-rot').addEventListener('click', () => tryRotate(1));
+document.getElementById('t-drop').addEventListener('click', () => hardDrop());
+document.getElementById('t-hold').addEventListener('click', () => holdCurrentPiece());
+
+// 중앙 게임 보드 위 직접 모바일 제스처(탭 회전 · 좌우 드래그 이동 · 아래 스와이프 드롭) 바인딩
+(function bindBoardTouchGestures() {
+    const boardBox = document.getElementById('board-wrapper');
+    if (!boardBox) return;
+
+    let touchId = null;
+    let startX = 0;
+    let startY = 0;
+    let lastStepX = 0;
+    let lastStepY = 0;
+    let startTime = 0;
+    let movedHorizontally = false;
+    let movedDown = false;
+
+    boardBox.addEventListener('touchstart', (e) => {
+        if (state !== STATE.PLAYING || e.changedTouches.length === 0) return;
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        touchId = t.identifier;
+        startX = t.clientX;
+        startY = t.clientY;
+        lastStepX = t.clientX;
+        lastStepY = t.clientY;
+        startTime = performance.now();
+        movedHorizontally = false;
+        movedDown = false;
+    }, { passive: false });
+
+    boardBox.addEventListener('touchmove', (e) => {
+        if (touchId === null || state !== STATE.PLAYING) return;
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.identifier !== touchId) continue;
+
+            const rect = boardBox.getBoundingClientRect();
+            const cellPx = Math.max(18, (rect.width || 240) / COLS);
+            const dx = t.clientX - lastStepX;
+            const dy = t.clientY - lastStepY;
+
+            // 좌우 1칸 단위 연속 드래그 이동
+            if (Math.abs(dx) >= cellPx * 0.9) {
+                const steps = Math.trunc(dx / (cellPx * 0.9));
+                const dir = steps > 0 ? 1 : -1;
+                for (let s = 0; s < Math.abs(steps); s++) {
+                    moveHorizontal(dir);
+                }
+                lastStepX += steps * (cellPx * 0.9);
+                movedHorizontally = true;
+            }
+
+            // 아래로 천천히 끌면 소프트 드롭
+            if (!movedHorizontally && dy >= cellPx * 0.95) {
+                const downSteps = Math.trunc(dy / (cellPx * 0.95));
+                for (let s = 0; s < downSteps; s++) {
+                    softDrop();
+                }
+                lastStepY += downSteps * (cellPx * 0.95);
+                movedDown = true;
+            }
+            break;
+        }
+    }, { passive: false });
+
+    const onBoardTouchEnd = (e) => {
+        if (touchId === null) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.identifier !== touchId) continue;
+
+            const totalDx = t.clientX - startX;
+            const totalDy = t.clientY - startY;
+            const elapsed = performance.now() - startTime;
+
+            if (state === STATE.PLAYING) {
+                // 빠르게 아래로 플릭(스와이프) 시 하드 드롭
+                if (!movedHorizontally && totalDy > 55 && elapsed < 260 && Math.abs(totalDy) > Math.abs(totalDx) * 1.4) {
+                    hardDrop();
+                } else if (!movedHorizontally && !movedDown && Math.hypot(totalDx, totalDy) < 16) {
+                    // 가볍게 탭하면 시계 방향 회전
+                    tryRotate(1);
+                }
+            }
+
+            touchId = null;
+            break;
+        }
+    };
+
+    boardBox.addEventListener('touchend', onBoardTouchEnd, { passive: false });
+    boardBox.addEventListener('touchcancel', onBoardTouchEnd, { passive: false });
+})();
+
+// 상단 시스템 및 시작 버튼
+document.getElementById('btn-start').addEventListener('click', startNewGame);
+document.getElementById('btn-restart').addEventListener('click', startNewGame);
+document.getElementById('btn-pause').addEventListener('click', togglePause);
+document.getElementById('btn-resume').addEventListener('click', togglePause);
+
+const btnBgm = document.getElementById('btn-bgm');
+btnBgm.addEventListener('click', () => {
+    audio.bgmEnabled = !audio.bgmEnabled;
+    btnBgm.classList.toggle('active', audio.bgmEnabled);
+    if (audio.bgmEnabled && state === STATE.PLAYING) {
+        audio.startBgm();
+    } else {
+        audio.stopBgm();
+    }
+});
+
+const btnSfx = document.getElementById('btn-sfx');
+btnSfx.addEventListener('click', () => {
+    audio.sfxEnabled = !audio.sfxEnabled;
+    btnSfx.classList.toggle('active', audio.sfxEnabled);
+    btnSfx.textContent = audio.sfxEnabled ? '🔊 효과음' : '🔇 음소거';
+});
+
+// 초기 화면 설정 및 애니메이션 루프 시작
+board = createEmptyBoard();
+updateHUD();
+
+window.onload = function () {
+    requestAnimationFrame(gameLoop);
+};
+
+/* ============================================================================
+ * 전단계 이동 · 웹 히스토리(popstate) 뒤로가기 방어
+ *  - 히스토리 항목: 타이틀(루트) ↔ 게임(플레이 / 일시정지 / 게임오버)
+ *  - 게임 중 뒤로가기 1회 → 일시정지, 일시정지에서 뒤로가기 → 타이틀
+ *  - 타이틀(루트)에서 뒤로가기 → "한 번 더 누르면 앱을 나갑니다" 안내
+ * ============================================================================ */
+const navK = { idx: 1, sub: 'title', lock: false, toastTimer: 0 }; // sub: title | play | pause | over
+
+function navToast(msg) {
+    const el = document.getElementById('nav-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(navK.toastTimer);
+    navK.toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function navReplace(sub) {
+    if (navK.lock) return;
+    navK.sub = sub;
+    try { history.replaceState({ actetris: 1, i: navK.idx, sub: sub }, ''); } catch (e) {}
+}
+
+function navPush(sub) {
+    if (navK.lock) return;
+    navK.idx += 1;
+    navK.sub = sub;
+    try { history.pushState({ actetris: 1, i: navK.idx, sub: sub }, ''); } catch (e) {}
+}
+
+function navInit() {
+    try {
+        history.replaceState({ actetris: 1, i: 0, sub: 'title' }, '');
+        history.pushState({ actetris: 1, i: 1, sub: 'title' }, ''); // 루트 가드 한 겹
+    } catch (e) {}
+    navK.idx = 1; navK.sub = 'title';
+}
+
+function navApplyTitle() {
+    navK.sub = 'title';
+    document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('gameover-overlay').classList.add('hidden');
+    document.getElementById('start-overlay').classList.remove('hidden');
+    if (state !== STATE.MENU) {
+        state = STATE.MENU;
+        try { audio.stopBgm(); } catch (e) {}
+    }
+    currentPiece = null;
+}
+
+function navGoTitle() {
+    if (navK.idx > 1) { try { history.go(1 - navK.idx); return; } catch (e) {} }
+    if (navK.idx === 1) { try { history.go(-1); return; } catch (e) {} }
+    navApplyTitle();
+}
+
+function navOnStart() { // startNewGame() 끝에서 호출
+    if (navK.lock) return;
+    if (navK.sub === 'title') navPush('play');
+    else navReplace('play'); // 일시정지/게임오버에서 다시 시작 → 같은 히스토리 항목 유지
+    navK.sub = 'play';
+}
+
+function navOnPauseState() { // togglePause() 끝에서 호출
+    if (navK.lock) return;
+    if (state === STATE.PAUSED) navReplace('pause');
+    else if (state === STATE.PLAYING) navReplace('play');
+}
+
+function navOnOver() { // triggerGameOver() 끝에서 호출
+    if (navK.lock) return;
+    navReplace('over');
+}
+
+function navOnPop(ev) {
+    const st = ev && ev.state;
+    if (!st || !st.actetris) return;
+    const i = (typeof st.i === 'number') ? st.i : 0;
+    if (i === navK.idx) return;
+
+    // 1) 게임 플레이 중 뒤로가기 → 바로 나가지 않고 일시정지
+    if (navK.sub === 'play' && i < navK.idx && state === STATE.PLAYING) {
+        navK.idx = i + 1;
+        navK.sub = 'pause';
+        try { history.pushState({ actetris: 1, i: navK.idx, sub: 'pause' }, ''); } catch (e) {}
+        navK.lock = true;
+        try { togglePause(); } finally { navK.lock = false; }
+        navK.sub = 'pause';
+        return;
+    }
+
+    // 2) 해당 히스토리 항목의 화면으로 복원
+    navK.idx = i;
+    const sub = st.sub || 'title';
+    if (i === 0 || sub === 'title') {
+        navApplyTitle();
+        if (i === 0) navToast('한 번 더 누르면 앱을 나갑니다');
+        return;
+    }
+    if (sub === 'play') { // 일시정지 화면에서 뒤로가기 → 게임 재개
+        navK.lock = true;
+        try { if (state === STATE.PAUSED) togglePause(); } finally { navK.lock = false; }
+        navK.sub = 'play';
+        return;
+    }
+    if (sub === 'pause') {
+        navK.lock = true;
+        try { if (state === STATE.PLAYING) togglePause(); } finally { navK.lock = false; }
+        navK.sub = 'pause';
+        return;
+    }
+    if (sub === 'over') {
+        navK.sub = 'over';
+        if (state !== STATE.GAME_OVER) {
+            navK.lock = true;
+            try { triggerGameOver(); } finally { navK.lock = false; }
+        }
+        return;
+    }
+}
+
+document.getElementById('btn-to-title-pause').addEventListener('click', navGoTitle);
+document.getElementById('btn-to-title-over').addEventListener('click', navGoTitle);
+window.addEventListener('popstate', navOnPop);
+navInit();
+
+</script>
+
+<!-- PWA_HOME_BEGIN -->
+<style id="pwa-home-style">
+#pwa-home-tab{position:fixed !important;left:0 !important;top:50% !important;transform:translateY(-50%) !important;z-index:2147483646 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;width:46px !important;min-width:46px !important;height:54px !important;min-height:54px !important;padding:4px 0 !important;margin:0 !important;box-sizing:border-box !important;background:rgba(15,23,42,.72) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.45) !important;border-left:0 !important;border-radius:0 14px 14px 0 !important;text-decoration:none !important;font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif !important;font-size:12px !important;font-weight:700 !important;line-height:1 !important;text-align:center !important;box-shadow:0 2px 10px rgba(0,0,0,.35) !important;touch-action:manipulation !important;-webkit-tap-highlight-color:transparent !important;opacity:.82 !important;transition:opacity .15s ease,background .15s ease !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;}
+#pwa-home-tab:hover,#pwa-home-tab:focus-visible,#pwa-home-tab:active{opacity:1 !important;background:rgba(15,23,42,.94) !important;}
+#pwa-home-tab:focus-visible{outline:2px solid #ffb020 !important;outline-offset:1px !important;}
+#pwa-home-tab .pwa-home-ico{font-size:20px !important;line-height:1 !important;display:block !important;}
+#pwa-home-tab .pwa-home-lbl{font-size:12px !important;line-height:1 !important;letter-spacing:.2px !important;display:block !important;}
+</style>
+<a id="pwa-home-tab" href="../index.html" aria-label="미니앱 허브 홈으로 돌아가기" title="홈으로 돌아가기" onclick="event.stopPropagation();"><span class="pwa-home-ico" aria-hidden="true">🏠</span><span class="pwa-home-lbl">홈</span></a>
+<!-- PWA_HOME_END -->
+</body>
+</html>

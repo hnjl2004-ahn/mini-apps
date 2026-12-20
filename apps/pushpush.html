@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>푸쉬푸쉬 (PUSH PUSH)</title>
+    <style>
+        :root {
+            --bg-wall: #11151f;
+            --phone-silver: #cfd6e0;
+            --phone-dark: #8e99ab;
+            --phone-bezel: #1c222e;
+            --lcd-bg: #a8c69f;
+            --lcd-dark: #1d2b1a;
+            --lcd-mid: #4d6b47;
+            --accent-blue: #0066cc;
+            --accent-red: #d92638;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: var(--bg-wall);
+            font-family: 'Pretendard', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+            background-image: radial-gradient(circle at center, #232b3d 0%, #0b0e14 100%);
+        }
+
+        /* 2G 피처폰 바디 프레임 */
+        #feature-phone {
+            position: relative;
+            width: 100%;
+            max-width: 410px;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 830px;
+            background: linear-gradient(145deg, #e3e8f0 0%, #b5bfce 50%, #96a2b5 100%);
+            border-radius: 36px 36px 44px 44px;
+            padding: 14px 16px calc(18px + env(safe-area-inset-bottom)) 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.75),
+                inset 0 2px 4px rgba(255, 255, 255, 0.9),
+                inset 0 -4px 8px rgba(40, 50, 70, 0.5);
+            border: 3px solid #7c8799;
+        }
+
+        /* 상단 수화부 스피커 & 로고 */
+        .phone-earpiece {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 5px;
+        }
+
+        .speaker-grill {
+            width: 64px;
+            height: 6px;
+            background: #2b3240;
+            border-radius: 4px;
+            box-shadow: inset 0 2px 2px #000, 0 1px 0 rgba(255,255,255,0.6);
+        }
+
+        .brand-logo {
+            font-family: 'Pretendard', sans-serif;
+            font-weight: 900;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: #364154;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+        }
+
+        /* 2G 컬러 LCD 베젤 */
+        #lcd-bezel {
+            flex: 1;
+            width: 100%;
+            background: var(--phone-bezel);
+            border-radius: 18px;
+            padding: 10px 10px 8px 10px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9);
+            border: 2px solid #485369;
+            overflow: hidden;
+        }
+
+        /* LCD 스크린 본체 */
+        #lcd-screen {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            background: #eef4eb;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 2px solid #0d1117;
+        }
+
+        /* 피처폰 상태 표시줄 (안테나, 통신사, 배터리) */
+        .phone-status-bar {
+            height: 22px;
+            background: linear-gradient(180deg, #1b365d 0%, #0f213d 100%);
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 8px;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .signal-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 11px;
+        }
+
+        .bar {
+            width: 3px;
+            background: #4cd137;
+        }
+
+        /* 게임 내 스테이지 & 이동 횟수 HUD */
+        .game-hud-bar {
+            height: 28px;
+            background: #dce8d5;
+            border-bottom: 2px solid #8ea684;
+            color: #1b2e16;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 8px;
+            font-family: 'Pretendard', sans-serif;
+            font-weight: 900;
+            font-size: 12px;
+        }
+
+        .hud-badge {
+            background: #2b4724;
+            color: #fff;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 11px;
+        }
+
+        /* 메인 게임 캔버스 영역 */
+        #canvas-box {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            background: #c5d9ba;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        /* LCD 하단 소프트키 라벨 바 (메뉴 / 다시하기 / 무르기) */
+        .softkey-bar {
+            height: 24px;
+            background: #1b365d;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+            font-family: 'Pretendard', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .softkey-center {
+            color: #ffe600;
+        }
+
+        /* LCD 내부 오버레이 화면 (타이틀, 스테이지 선택, 클리어, 엔딩) */
+        .lcd-overlay {
+            position: absolute;
+            inset: 22px 0 24px 0;
+            background: rgba(235, 245, 230, 0.96);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 14px;
+            z-index: 15;
+            color: #162612;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .title-banner {
+            background: linear-gradient(180deg, #ff7b00 0%, #e04800 100%);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 12px;
+            border: 3px solid #4a1c00;
+            box-shadow: 0 4px 0 #4a1c00;
+            margin-bottom: 6px;
+        }
+
+        .title-banner h1 {
+            font-family: 'Pretendard', sans-serif;
+            font-weight: 900;
+            font-size: 24px;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0 #4a1c00;
+        }
+
+        .title-sub {
+            font-family: 'Pretendard', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: #2c5e20;
+            margin-bottom: 12px;
+        }
+
+        .rule-card {
+            background: #fff;
+            border: 2px solid #7d9973;
+            border-radius: 10px;
+            padding: 10px 12px;
+            width: 94%;
+            font-family: 'Pretendard', sans-serif;
+            font-size: 11.5px;
+            line-height: 1.55;
+            color: #22331d;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .rule-card strong {
+            color: #d93800;
+        }
+
+        /* 스테이지 선택 그리드 */
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            width: 94%;
+            max-height: 155px;
+            overflow-y: auto;
+            padding: 4px;
+            background: rgba(255, 255, 255, 0.45);
+            border: 1px solid #9ab391;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stage-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+        .stage-grid::-webkit-scrollbar-thumb {
+            background: #4d6b47;
+            border-radius: 4px;
+        }
+
+        .stg-btn {
+            background: #fff;
+            border: 2px solid #4d6b47;
+            border-radius: 7px;
+            padding: 6px 0;
+            font-family: 'Pretendard', sans-serif;
+            font-weight: bold;
+            font-size: 13px;
+            color: #1d2b1a;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .stg-btn.cleared {
+            background: #d4f7c5;
+            border-color: #218c21;
+            color: #125c12;
+        }
+
+        .stg-btn.active {
+            background: #ff7b00;
+            color: #fff;
+            border-color: #4a1c00;
+        }
+
+        .lcd-btn {
+            font-family: 'Pretendard', sans-serif;
+            font-weight: 900;
+            font-size: 14px;
+            color: #fff;
+            background: linear-gradient(180deg, #2b8a3e 0%, #1b5e20 100%);
+            border: 2px solid #0d3310;
+            border-radius: 9px;
+            padding: 9px 22px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #0d3310;
+        }
+
+        .lcd-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0d3310;
+        }
+
+        /* 하단 피처폰 물리 키패드 영역 */
+        #keypad-area {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 소프트키 & 통화/종료 버튼 행 */
+        .func-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 6px;
+        }
+
+        .hw-soft-btn {
+            width: 78px;
+            height: 30px;
+            background: linear-gradient(180deg, #f0f4f8 0%, #bcc6d6 100%);
+            border: 2px solid #6b768a;
+            border-radius: 10px;
+            font-family: 'Pretendard', sans-serif;
+            font-weight: 900;
+            font-size: 11px;
+            color: #1e2633;
+            box-shadow: 0 3px 0 #586275;
+            cursor: pointer;
+        }
+
+        .hw-soft-btn:active, .hw-soft-btn.pressed {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #586275;
+        }
+
+        /* 중앙 4방향 내비게이션 패드 + OK 버튼 */
+        .nav-cluster {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 2px 4px;
+        }
+
+        .side-action-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hw-call-btn {
+            width: 68px;
+            height: 34px;
+            border-radius: 12px;
+            font-family: 'Pretendard', sans-serif;
+            font-weight: 900;
+            font-size: 11px;
+            cursor: pointer;
+            border: 2px solid #4e586b;
+            box-shadow: 0 3px 0 #475163;
+        }
+
+        .btn-undo-hw {
+            background: linear-gradient(180deg, #51cf66 0%, #2b8a3e 100%);
+            color: #fff;
+        }
+
+        .btn-reset-hw {
+            background: linear-gradient(180deg, #ff6b6b 0%, #c92a2a 100%);
+            color: #fff;
+        }
+
+        .btn-sound-hw {
+            background: linear-gradient(180deg, #e9ecef 0%, #adb5bd 100%);
+            color: #212529;
+        }
+
+        .hw-call-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #475163;
+        }
+
+        /* 원형 4방향 키패드 */
+        .dpad-wheel {
+            position: relative;
+            width: 138px;
+            height: 138px;
+            background: linear-gradient(145deg, #dce2ec, #9da8ba);
+            border-radius: 50%;
+            border: 3px solid #6b768a;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 2px 3px #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dir-btn {
+            position: absolute;
+            background: transparent;
+            border: none;
+            color: #263042;
+            font-size: 18px;
+            font-weight: 900;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        .dir-btn:active, .dir-btn.pressed {
+            background: rgba(0, 102, 204, 0.22);
+            color: #0052a3;
+            transform: scale(0.92);
+        }
+
+        .dir-up { top: 2px; left: 50%; transform: translateX(-50%); }
+        .dir-down { bottom: 2px; left: 50%; transform: translateX(-50%); }
+        .dir-left { left: 2px; top: 50%; transform: translateY(-50%); }
+        .dir-right { right: 2px; top: 50%; transform: translateY(-50%); }
+
+        .dir-up:active, .dir-up.pressed { transform: translateX(-50%) scale(0.92); }
+        .dir-down:active, .dir-down.pressed { transform: translateX(-50%) scale(0.92); }
+        .dir-left:active, .dir-left.pressed { transform: translateY(-50%) scale(0.92); }
+        .dir-right:active, .dir-right.pressed { transform: translateY(-50%) scale(0.92); }
+
+        .ok-center-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #339af0 0%, #1864ab 100%);
+            border: 2px solid #0b3966;
+            color: #fff;
+            font-family: 'Pretendard', sans-serif;
+            font-weight: 900;
+            font-size: 12px;
+            box-shadow: 0 3px 0 #0b3966, inset 0 1px 2px rgba(255,255,255,0.6);
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .ok-center-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0b3966;
+        }
+
+        /* 클리어 결과 카드 */
+        .clear-stats {
+            background: #fff;
+            border: 2px solid #2b8a3e;
+            border-radius: 10px;
+            padding: 10px 16px;
+            width: 88%;
+            margin: 10px 0 14px 0;
+            font-family: 'Pretendard', sans-serif;
+            font-size: 13px;
+        }
+
+        .clear-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 6px 0;
+            font-weight: 700;
+        }
+
+        @media (max-height: 700px) {
+            #feature-phone {
+                padding: 8px 12px calc(10px + env(safe-area-inset-bottom)) 12px;
+                border-radius: 24px;
+            }
+            .dpad-wheel {
+                width: 114px;
+                height: 114px;
+            }
+            .ok-center-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 11px;
+            }
+        }
+        /* --- 전단계(스테이지 선택) 버튼 · 뒤로가기 안내 토스트 --- */
+        .lcd-btn.nav-secondary-btn {
+            background: #eef6ea;
+            color: #1b4d20;
+            border: 2px solid #2b8a3e;
+            box-shadow: 0 3px 0 #9ac49a;
+            margin-top: 8px;
+            min-height: 44px;
+        }
+        #nav-toast {
+            position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
+            transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 32px);
+            background: rgba(10, 16, 30, 0.96); color: #fff;
+            font-family: 'Pretendard', sans-serif; font-weight: 800; font-size: 14.5px; line-height: 1.3;
+            padding: 12px 18px; border-radius: 12px; border: 2px solid #3a4f7a;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+            opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+            z-index: 9999; text-align: center;
+        }
+        #nav-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    </style>
+</head>
+<body>
+
+<div id="feature-phone">
+    <!-- 수화부 스피커 & 브랜드 로고 -->
+    <div class="phone-earpiece">
+        <div class="speaker-grill"></div>
+        <div class="brand-logo">ANYCALL 2G</div>
+    </div>
+
+    <!-- 컬러 LCD 스크린 영역 -->
+    <div id="lcd-bezel">
+        <div id="lcd-screen">
+            <!-- 상단 통신사/안테나/배터리 바 -->
+            <div class="phone-status-bar">
+                <div class="signal-bars" title="수신감도 최상">
+                    <div class="bar" style="height:4px;"></div>
+                    <div class="bar" style="height:6px;"></div>
+                    <div class="bar" style="height:8px;"></div>
+                    <div class="bar" style="height:11px;"></div>
+                    <span style="font-size:9px; margin-left:3px;">011</span>
+                </div>
+                <span>PUSH PUSH</span>
+                <span style="color:#4cd137;">🔋■■■</span>
+            </div>
+
+            <!-- 게임 상태 HUD -->
+            <div class="game-hud-bar">
+                <span id="ui-stage" class="hud-badge">STAGE 01</span>
+                <span id="ui-goals">목표: 0 / 0</span>
+                <span id="ui-steps">이동: 0</span>
+            </div>
+
+            <!-- 퍼즐 캔버스 -->
+            <div id="canvas-box">
+                <canvas id="gameCanvas"></canvas>
+            </div>
+
+            <!-- LCD 하단 소프트키 안내 -->
+            <div class="softkey-bar">
+                <span>스테이지</span>
+                <span class="softkey-center">확인 / 밀기</span>
+                <span>무르기[Z]</span>
+            </div>
+
+            <!-- 타이틀 및 스테이지 선택 오버레이 -->
+            <div id="menu-overlay" class="lcd-overlay">
+                <div class="title-banner">
+                    <h1>푸쉬푸쉬</h1>
+                </div>
+                <div class="title-sub">2002 추억의 2G 피처폰 명작 퍼즐</div>
+
+                <div class="rule-card">
+                    📦 모든 <strong>나무 상자</strong>를 <strong>빨간 별(목표 지점)</strong> 위로 밀어 넣으세요!<br>
+                    ⚠️ 상자는 한 번에 <strong>1개씩</strong>만 밀 수 있으며 당길 수 없습니다.<br>
+                    🕹️ 조작: <strong>방향키</strong> 이동 &nbsp;|&nbsp; <strong>Z</strong> 한 수 무르기 &nbsp;|&nbsp; <strong>R</strong> 다시하기
+                </div>
+
+                <div style="font-family:'Pretendard'; font-size:11px; font-weight:900; margin-bottom:5px; color:#2b4724;">
+                    ▼ 스테이지 선택 (총 50탄 - 스크롤) ▼
+                </div>
+                <div id="stage-grid" class="stage-grid"></div>
+
+                <button id="btn-play" class="lcd-btn">게임 시작 (OK)</button>
+            </div>
+
+            <!-- 스테이지 클리어 오버레이 -->
+            <div id="clear-overlay" class="lcd-overlay hidden">
+                <div class="title-banner" style="background: linear-gradient(180deg, #2b8a3e 0%, #1b5e20 100%);">
+                    <h1 id="clear-title">STAGE CLEAR!</h1>
+                </div>
+                <div class="title-sub">모든 상자를 목표 지점에 배치했습니다!</div>
+
+                <div class="clear-stats">
+                    <div class="clear-row"><span>클리어 스테이지</span><span id="res-stage" style="color:#0066cc;">STAGE 01</span></div>
+                    <div class="clear-row"><span>총 이동 횟수</span><span id="res-steps" style="color:#d93800;">0 걸음</span></div>
+                    <div class="clear-row"><span>최소 이동 기록</span><span id="res-best" style="color:#2b8a3e;">-</span></div>
+                </div>
+
+                <button id="btn-next-stage" class="lcd-btn">다음 스테이지 (OK)</button>
+                <button id="btn-clear-menu" class="lcd-btn nav-secondary-btn">← 스테이지 선택</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 피처폰 물리 키패드 -->
+    <div id="keypad-area">
+        <div class="func-row">
+            <button id="hw-menu" class="hw-soft-btn">메뉴 (M)</button>
+            <button id="hw-undo" class="hw-soft-btn">무르기 (Z)</button>
+        </div>
+
+        <div class="nav-cluster">
+            <div class="side-action-col">
+                <button id="hw-sound" class="hw-call-btn btn-sound-hw">🔊 효과음</button>
+                <button id="hw-undo2" class="hw-call-btn btn-undo-hw">↩ 한수뒤로</button>
+            </div>
+
+            <!-- 원형 4방향 내비게이션 휠 -->
+            <div class="dpad-wheel">
+                <button id="pad-up" class="dir-btn dir-up">▲</button>
+                <button id="pad-down" class="dir-btn dir-down">▼</button>
+                <button id="pad-left" class="dir-btn dir-left">◀</button>
+                <button id="pad-right" class="dir-btn dir-right">▶</button>
+                <button id="pad-ok" class="ok-center-btn">OK</button>
+            </div>
+
+            <div class="side-action-col">
+                <button id="hw-stages" class="hw-call-btn btn-sound-hw">📋 탄선택</button>
+                <button id="hw-reset" class="hw-call-btn btn-reset-hw">🔄 재시작</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="nav-toast" role="status" aria-live="polite"></div>
+
+<script>
+const __SHARE_ASSETS = {"bump.mp3": "data:audio/mpeg;base64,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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csRtA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//twxG2DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==", "clear.mp3": "data:audio/mpeg;base64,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RNH+tv//AB//yrGfvb+ulrS9Xr/X//TvAQWkSyXC5ULmDpBXujeMxLDgRBe96EsgH8qip0dTNoifSCIZ6VuJ//tyxP+ADTVlW6w1VNODvuVB7Z6w2GUmYl0Dze31n2DwMYf/4kmLm6m2oSMPRj2dKM5VX/xwAo7/2PQd5o9kzCxbdK9LUQDFkUk4BsisekjIzC6xZHZHIfOQR0pB7VVsalqfaSgNAUwGEIzRy4wYIQ4RVwzHFs6ZTYFC8YBjObbdyYSCiCQGCwcmLQFTSf5jkB7AEg0WS1wMB0AgkZCBSr8FA6MAEXbDAAC4DL5sxoWpcokDcC1LoQ5hTKVOZFqw42UnQKUbpwI5WyXRrjbGdeEQ63UkW24233//xv49I3w44hqyN9ZxuWS8VXKVreO4s+dWvuqWCxVjI7FshfatyqxtBHJv6Xb5WrxKv/+Tt+Pu09E1ud/sVW7zAFXCQAl+jBQGTStGDbwYzhLEzDZxTlYsjDABzDEXjHr/+3DE1gAL5TFn57TzMcQe7HTzHpfVjZEHA6KuM+iuJINHrFRLdBfLwjK8N5IbKRAoqNMrHRSUanb3sRtspQMVC3ZqUp3O0F+9BLZqgjDThMmUIxasjoI4IDILRepNET/5E8iPlgbjPmf6L3+MRz0XR/+mboLVn7fb/rqVGEZ33r6U9P+fbd6/QjAACEuvjv12VTOm7mdKPamvQaCpuIvIrYZ5DJovEJFlXf2z+yVCtY3PVPp2tuHJf41UWRgtbdBYreodaIvWhv/NiQsjgKOf9R7yX/93///+kKhow2FwUoTNJIMoHcwygCBJmHEcYXKZmg/mw3camn5hujGd4mbMWRuUemxg+ZxIQFDAYVgUMQwDImvIisX1IQIOABEcvSj0yNqDjW3Zj4+iESx9HI7LJWcMm1qRBEUJ//tyxP+D1y2dIg68t0JVLKNB3SmwhpGsmG5608cwPvVy6CREGAyY07fJ1ovNXLbLZWy1o0a8bLWokJLQSltmn2W/ltk0q0Tnyno2EpanmYqfXk5t7tr4cVqJWolbL5v3KNKa8fKlt123PlGlwsGvUimKq3Y//5MlpoHFWMcYYNMccx/KTEFNRTQuMSAoYWxwaGEgMCmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+3DE6oAKEMUxTJixAzgyXEHGGtGqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", "goal.mp3": "data:audio/mpeg;base64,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qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTQuMSAoYWxwaGEgMCmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//twxG2DwAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==", "key.mp3": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+3DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAYAAAiSAElJSUlJSUlJSUlJSUlJSUltbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpK2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb/////////////////////wAAAABMYXZjNjMuMS4AAAAAAAAAAAAAAAAkBBQAAAAAAAAIkuhT+I4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//twxAAABxA3VPTDABMNMa13NUICYAZUa830zf8pzZhESwTA+T41iwLJk7YwghwQBAMYPv6gQDHxOH4Y+D7//1n/KAgCZ///y7///+H1aAQUEy5Np9Jd/Nb+9nBQZjw6lphEJSHMbluKEtmAFYfHw0TXpwDZoyTIW/EaEVIywGcVAwYYoCz8HLqxDBby8XAJHxXGFbgsgF6sPZC5g1Wo3AwQs2WmDg4DRI+xKjJF4pgEJAJDSZP4RCEjfCZYbFy4ScnxrmUmzaiRYkI1T1RDyErTdEjQDg5EHypUJeDdIiTKvmgWslnVnyIakFkyaZdIO9M8o6a5uRjSzlItl76lv8L8jB09ImH3wvQON7azI4mlYAAB/AI1djMZjiGQBBAMBsDQwMwAjAjB2MMEO40FwTzDOBjDgIC0wP/7csQUABT1/z096oACOSktPrDQBmACbdhpBiHARAAGFxUBj+KAYKFYDQVIcK2IKeMnSJoQmCgGIiZE0XjZ60RuAQAozxmii3WYkNGIbaLLLpwWcITAJDgXUkRSZJJ+tv+tFSP+tv9IhwXqFhNVJJf/+uo1/7f6RDg2YPdIskl//9HNf//6i8O5L//+jlVv//rUXSs71BkAqQJfmY2067dCnh/mjwFQsJgGH2AS0a67eXq2P6/a3MCaO43Uww5NKZcRErE8HqO0kCEBIA9hmBCA+hTgrAVESkfx7DkHeSw5B/LRzqZNTJqZBaaCJJL/+mpk1MmpkFpKWmgya3QW6C3QdBbmBiJkMCbppKW6qanQuq6rXU/ddv/2Nx4mhuQaN///JpICCBtdttRsNhsBgKBK44FD5YKCOQO1//twxAuAEuUxX7maABEEBqi3mGAEOiGaXgZN2AQWJSS8oZnxYWRLYBoeSIGvNAZAOpSQgmJ/KoGTAAZkoBgBY7zmXxkzxPiAwYCEIRffImeL5XYLXg8ojAQiE3/pm6CZugI4G4K3FaEMGb/3VfFyE4O8cBLEuRD//8iJJFQnSeKpFS8Xf///MTJZiKhILnP/9c+ZQ8zG2dk4HfrZfysCROfJJNYCYSj0oEoGwjKmTkxSNCUYrTTtR4FT0isFgaBrEQd4NPiJR6o8IsRX1HuIv9X///nf91VMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csQxA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//twxG2DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csRtA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV", "push.mp3": "data:audio/mpeg;base64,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YWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csTUgB4ZlWO5nIAYyYBkf4AwBFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//twxG2DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csRtA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//twxG2DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7csRtA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//twxG2DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==", "step.mp3": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+3DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAYAAAiSAElJSUlJSUlJSUlJSUlJSUltbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpK2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb/////////////////////wAAAABMYXZjNjMuMS4AAAAAAAAAAAAAAAAkBBQAAAAAAAAIkv8+sd0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//twxAAADqiBThTEgAJ4rC33MMAAXnZnGcAgAAFDIIAcPOvNFixGjFYrBMEw2T0Rk6Oe+c5wggQIECCHhn9QhBhG3PfCEIIw+UDAgB8H3gh5QHz4gBB3ggCDhODgIAgCEEAQBAEDP1HJQEAQ8Hz4Jg+D4P/Kf5d8QQQlwfwfB8/4OAgCETggCAIHAAAJI5HJJJJJJJJJJJLyMlRqcyQvVolKBK2sx54U291WDiuyoMWvHh4InnHiyWeNImQ/EtL6KRraKVJcKV0yYrGR973OmNYpOjtWhnx6hH0s6t+bfW83WLC3d1q8C6Od2aZ+LH9WJVkXs2/s11i9Zr/z2bX877XfvV6u/Baet9q1ma/3TMzv01qJ+1+fb1+/wYHYICwoedFxFpRoutMKpABikacrRJTSnXmWUsNF4P/7csQIABEFK2e9h4Ax8y2rPrLQBMuQaTFh6BsqeGWUv6gZLnROWVsZo0JmaxD1DF1/i2bH8IfNbFt1fMzET4SeLV6wq4uR1HUoifA70JxBewXusvXhPY1rQn0bdYuWLda6xCja+Wa39XtretXK3r//65jf4/9dfxLb//r/mLXX+La/zNWDT1u8l6vs9UCAAKgdJLd9JM6CnebS2lEfS7CokTFuI/V6mrw3caf5gXnkuMOWjnJANhBCmmnrHeDismm9NNMkwtXpppppm4TpSCaaaaa5kBnJm6b1IMeKw4W0GQbKxsNEEPzpcQ9BDOqoMhbpnlN+gge/81/6z3/W3v5w3C95cHj+D9kvAAA9n+8Ho+Go1Gg1GokQIla6IQNdDLpKDgrn+DkTu4BwwiF3wIuF1IcsFkJiwNvA//twxBgAFd17V7mZAABpABxrgDAEF6MgPopElxQwJCJ9FlEFGNGiOd45Yko6iIEPFeE5EBIaOH5wtkOQIgVkikWzxMlT8nyTJoxKDHTYmi2XSieNv5WMy6YGZFT6JdMkzUxQNjJM1/54xRNzVjUoqOnjFA2MkzxigfMk//mBdRSWgldJI4kgbHjFA+ZJsYoOZJsYoAGUWw4IAB6qw0rLRbO/sulXCL/4dWGolcInqkxBTUU0LjEgKGFscGhhIDApqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7csRFA8AAAaQAAAAgAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTQuMSAoYWxwaGEgMCmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//twxG2DwAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FNC4xIChhbHBoYSAwKaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7csRtA8AAAaQAAAAgAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"};
+function __shareAsset(p){ return Object.prototype.hasOwnProperty.call(__SHARE_ASSETS, p) ? __SHARE_ASSETS[p] : p; }
+
+/**
+ * ============================================================================
+ * 1. 2G 피처폰 MIDI 8비트 사운드 신디사이저 (Web Audio API)
+ * ============================================================================
+ */
+const SFX_FILES = {
+    key: 'key.mp3', step: 'step.mp3', push: 'push.mp3', goal: 'goal.mp3', bump: 'bump.mp3', clear: 'clear.mp3'
+};
+const SFX_VOLUME = {
+    key: 0.7, step: 0.75, push: 0.82, goal: 0.85, bump: 0.8, clear: 0.86
+};
+
+class FeaturePhoneAudio {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.mp3Pool = {};
+        this.mp3Unlocked = false;
+        this.initMp3Pool();
+    }
+
+    initMp3Pool() {
+        if (typeof Audio === 'undefined') return;
+        Object.keys(SFX_FILES).forEach(name => {
+            const entry = { idx: 0, els: [] };
+            for (let i = 0; i < 2; i++) {
+                try {
+                    const el = new Audio(__shareAsset(SFX_FILES[name]));
+                    el.preload = 'auto';
+                    el.volume = SFX_VOLUME[name] || 0.8;
+                    entry.els.push(el);
+                } catch (_) {}
+            }
+            this.mp3Pool[name] = entry;
+        });
+    }
+
+    // 터치/클릭 같은 사용자 입력 안에서 모든 <audio> 를 무음으로 한 번 재생해 잠금을 푼다 (iOS·Android)
+    unlock() {
+        this.init();
+        if (this.mp3Unlocked) return;
+        this.mp3Unlocked = true;
+        Object.keys(this.mp3Pool).forEach(name => {
+            const els = this.mp3Pool[name].els;
+            const targetVol = SFX_VOLUME[name] || 0.8;
+            for (let i = 0; i < els.length; i++) {
+                const el = els[i];
+                try {
+                    const token = {};
+                    el.__unlockToken = token;
+                    const restore = () => {
+                        try {
+                            // 언락 직후 실제 효과음이 같은 <audio> 로 재생됐다면 그 소리를 끄지 않는다
+                            if (el.__unlockToken !== token) return;
+                            el.pause(); el.currentTime = 0; el.volume = targetVol;
+                        } catch (_) {}
+                    };
+                    el.volume = 0;
+                    const p = el.play();
+                    if (p && typeof p.then === 'function') {
+                        try { p.then(restore, restore); } catch (_) { restore(); }
+                    } else {
+                        restore();
+                    }
+                } catch (_) {
+                    try { el.volume = targetVol; } catch (_) {}
+                }
+            }
+        });
+    }
+
+    playMp3(name) {
+        if (!this.enabled) return false;
+        const entry = this.mp3Pool[name];
+        if (!entry || !entry.els.length) return false;
+        try {
+            const el = entry.els[entry.idx];
+            entry.idx = (entry.idx + 1) % entry.els.length;
+            try { el.__unlockToken = null; } catch (_) {}
+            try { el.currentTime = 0; } catch (_) {}
+            el.volume = SFX_VOLUME[name] || 0.8;
+            const p = el.play();
+            if (p && p.catch) p.catch(() => {});
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                this.ctx = new AudioCtx();
+            }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    beep(freq, duration = 0.06, type = 'square', delay = 0, vol = 0.08) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    keyTone() {
+        if (this.playMp3('key')) return;
+        this.beep(880, 0.045, 'square', 0, 0.06);
+    }
+
+    step() {
+        if (this.playMp3('step')) return;
+        this.beep(420, 0.035, 'triangle', 0, 0.06);
+    }
+
+    push() {
+        if (this.playMp3('push')) return;
+        this.beep(260, 0.06, 'square', 0, 0.08);
+        this.beep(340, 0.05, 'square', 0.04, 0.07);
+    }
+
+    goalIn() {
+        if (this.playMp3('goal')) return;
+        this.beep(587.33, 0.07, 'square', 0, 0.09);
+        this.beep(880.00, 0.11, 'square', 0.06, 0.1);
+    }
+
+    bump() {
+        if (this.playMp3('bump')) return;
+        this.beep(140, 0.07, 'sawtooth', 0, 0.07);
+    }
+
+    stageClear() {
+        if (this.playMp3('clear')) return;
+        const melody = [
+            { f: 523.25, d: 0.09, t: 0.00 },
+            { f: 659.25, d: 0.09, t: 0.10 },
+            { f: 783.99, d: 0.09, t: 0.20 },
+            { f: 1046.50, d: 0.22, t: 0.30 },
+            { f: 783.99, d: 0.09, t: 0.54 },
+            { f: 1046.50, d: 0.28, t: 0.65 }
+        ];
+        melody.forEach(n => this.beep(n.f, n.d, 'square', n.t, 0.1));
+    }
+}
+
+const audio = new FeaturePhoneAudio();
+
+// 첫 터치·클릭에서 MP3 잠금을 풀어 둔다 (아이폰·안드로이드 자동재생 정책 대응)
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+    document.addEventListener(ev, () => audio.unlock(), { passive: true });
+});
+
+/**
+ * ============================================================================
+ * 2. 2G 피처폰 오리지널 푸쉬푸쉬 50개 퍼즐 스테이지 데이터 (소코반 클래식 1~50탄)
+ *    '#' : 벽돌 벽
+ *    ' ' : 이동 가능 바닥
+ *    '.' : 목표 지점 (Goal)
+ *    '$' : 나무 상자 (Box)
+ *    '*' : 목표 지점 위에 놓인 상자 (Box on Goal)
+ *    '@' : 플레이어 캐릭터 (Player)
+ *    '+' : 목표 지점 위에 서 있는 플레이어
+ * ============================================================================
+ */
+const STAGES = [
+    // STAGE 1
+    [
+        "  ##### ",
+        "###   # ",
+        "#.@$  # ",
+        "### $.# ",
+        "#.##$ # ",
+        "# # . ##",
+        "#$ *$$.#",
+        "#   .  #",
+        "########"
+    ],
+    // STAGE 2
+    [
+        "  ####  ",
+        "  #  #  ",
+        "###  ###",
+        "#  $.  #",
+        "# .@$  #",
+        "###  ###",
+        "  #  #  ",
+        "  ####  "
+    ],
+    // STAGE 3
+    [
+        "######  ",
+        "#    #  ",
+        "# #@ ###",
+        "# $$.  #",
+        "## . $ #",
+        " #  .###",
+        " #####  "
+    ],
+    // STAGE 4
+    [
+        " ####### ",
+        " #  .  # ",
+        " # #.# # ",
+        " # $.$ # ",
+        "## $@$ ##",
+        "#  $.$  #",
+        "#   #   #",
+        "#########"
+    ],
+    // STAGE 5
+    [
+        "  #####  ",
+        "###   ###",
+        "# . $ . #",
+        "# $ @ $ #",
+        "# . $ . #",
+        "###   ###",
+        "  #####  "
+    ],
+    // STAGE 6
+    [
+        "########",
+        "#   #  #",
+        "# $ .  #",
+        "## ### #",
+        "#  $ . #",
+        "# @# $ #",
+        "#  .   #",
+        "########"
+    ],
+    // STAGE 7
+    [
+        "#########",
+        "#   #   #",
+        "# $ @ $ #",
+        "# .###. #",
+        "# $   $ #",
+        "# . # . #",
+        "#########"
+    ],
+    // STAGE 8
+    [
+        "  ###### ",
+        "  #    # ",
+        "### ## ##",
+        "#  ..$  #",
+        "# #..$$ #",
+        "#  @$   #",
+        "#########"
+    ],
+    // STAGE 9
+    [
+        "#########",
+        "#   #   #",
+        "# $   $ #",
+        "## ### ##",
+        "# . @ . #",
+        "# $ # $ #",
+        "# .   . #",
+        "#########"
+    ],
+    // STAGE 10
+    [
+        " ######## ",
+        " #  ##  # ",
+        " # $..$ # ",
+        "## $..$ ##",
+        "#  $@@$  #",
+        "#   ##   #",
+        "##########"
+    ],
+    // STAGE 11
+    [
+        "  ######  ",
+        "  #    #  ",
+        "  # ## ## ",
+        "### $   # ",
+        "# ..#$$ # ",
+        "# ..  @ # ",
+        "#########"
+    ],
+    // STAGE 12
+    [
+        " #######  ",
+        " #     ###",
+        " # $ $   #",
+        "### ###  #",
+        "# . . # ##",
+        "#  @  $ # ",
+        "### .   # ",
+        "  ####### "
+    ],
+    // STAGE 13
+    [
+        "  ####### ",
+        "  #  .  # ",
+        "### #.# # ",
+        "#  $$.$$# ",
+        "#   @   # ",
+        "### # # # ",
+        "  #  .  # ",
+        "  ####### "
+    ],
+    // STAGE 14
+    [
+        "#########",
+        "#   #   #",
+        "# $ . $ #",
+        "# .#@#. #",
+        "# $ . $ #",
+        "#   #   #",
+        "#########"
+    ],
+    // STAGE 15
+    [
+        " ######  ",
+        " #    ## ",
+        " # $$  # ",
+        "## .#. # ",
+        "#  .#. ##",
+        "#  $$ @ #",
+        "##    ###",
+        " ######  "
+    ],
+    // STAGE 16
+    [
+        "  ###### ",
+        "###    # ",
+        "#  $$# # ",
+        "# #..  # ",
+        "#  ..#$# ",
+        "###@   # ",
+        "  ###### "
+    ],
+    // STAGE 17
+    [
+        "#########",
+        "#   .   #",
+        "# $ # $ #",
+        "# . @ . #",
+        "# $ # $ #",
+        "#   .   #",
+        "#########"
+    ],
+    // STAGE 18
+    [
+        " ####### ",
+        " #  .  # ",
+        "## $#$ ##",
+        "#  .@.  #",
+        "## $#$ ##",
+        " #  .  # ",
+        " ####### "
+    ],
+    // STAGE 19
+    [
+        " #########",
+        " #   #   #",
+        " # $   $ #",
+        "## ## ## #",
+        "#  ..@.. #",
+        "#  $$#$$ #",
+        "####   ###",
+        "   #####  "
+    ],
+    // STAGE 20
+    [
+        "  #####  ",
+        "###   #  ",
+        "#  $# ## ",
+        "# #..  # ",
+        "#  ..$@# ",
+        "### $# # ",
+        "  #    # ",
+        "  ###### "
+    ],
+    // STAGE 21
+    [
+        "#########",
+        "# .   . #",
+        "#  $#$  #",
+        "#  .@.  #",
+        "#  $#$  #",
+        "# .   . #",
+        "#########"
+    ],
+    // STAGE 22
+    [
+        "  #######",
+        "  #  .  #",
+        "### $.$ #",
+        "#  $.@.$#",
+        "# $.$ ###",
+        "#  .  #  ",
+        "#######  "
+    ],
+    // STAGE 23
+    [
+        " ######## ",
+        " #  ##  # ",
+        " # $  $ # ",
+        "## .##. ##",
+        "#  .##.  #",
+        "# $  @ $ #",
+        "#   ##   #",
+        "##########"
+    ],
+    // STAGE 24
+    [
+        "#########",
+        "#   #   #",
+        "# $$#$$ #",
+        "#  ...  #",
+        "###.@.###",
+        "#  ...  #",
+        "# $$#$$ #",
+        "#   #   #",
+        "#########"
+    ],
+    // STAGE 25
+    [
+        " #######  ",
+        " #     ###",
+        " # ###   #",
+        " # $..$  #",
+        "## $..$ ##",
+        "#  @##   #",
+        "#   ######",
+        "#####     "
+    ],
+    // STAGE 26
+    [
+        "  ####### ",
+        "###  #  # ",
+        "#  $   $# ",
+        "# #.###.# ",
+        "#  $ @ $  #",
+        "###.###.# ",
+        "  #     # ",
+        "  ####### "
+    ],
+    // STAGE 27
+    [
+        "##########",
+        "#   ##   #",
+        "# $ .. $ #",
+        "#  #..#  #",
+        "## $@@$ ##",
+        " #  ..  # ",
+        " # $  $ # ",
+        " ######## "
+    ],
+    // STAGE 28
+    [
+        "  ######  ",
+        "###    ###",
+        "#  .$$.  #",
+        "# $.##.$ #",
+        "#  .$$.  #",
+        "### @  ###",
+        "  ######  "
+    ],
+    // STAGE 29
+    [
+        "######### ",
+        "#   #   ##",
+        "# $   $  #",
+        "### # #  #",
+        "# ..@.. ##",
+        "# $ # $ # ",
+        "#   #   # ",
+        "######### "
+    ],
+    // STAGE 30
+    [
+        " ######## ",
+        " #  ..  # ",
+        "## $##$ ##",
+        "#  $..$  #",
+        "#  $@@$  #",
+        "## $..$ ##",
+        " #  ##  # ",
+        " ######## "
+    ],
+    // STAGE 31
+    [
+        "  ####### ",
+        "  #  .  # ",
+        "### #.# # ",
+        "#  $$@$$# ",
+        "#   #.# # ",
+        "###  .  # ",
+        "  ####### "
+    ],
+    // STAGE 32
+    [
+        "#########",
+        "#  . .  #",
+        "# $#$#$ #",
+        "#  .@.  #",
+        "# $#$#$ #",
+        "#  . .  #",
+        "#########"
+    ],
+    // STAGE 33
+    [
+        " #######  ",
+        " #  #  ## ",
+        " # $ $  # ",
+        "## .#.  # ",
+        "#  .#.$## ",
+        "# $ @  #  ",
+        "###  ###  ",
+        "  ####    "
+    ],
+    // STAGE 34
+    [
+        " ##########",
+        " #   ##   #",
+        " # $ .. $ #",
+        "## ##..## #",
+        "#  $ @@ $ #",
+        "#   ####  #",
+        "#####  ####"
+    ],
+    // STAGE 35
+    [
+        "  ####### ",
+        "###  .  # ",
+        "#  $#$  # ",
+        "# . @ . # ",
+        "#  $#$  # ",
+        "#  .  ### ",
+        "#######   "
+    ],
+    // STAGE 36
+    [
+        "#########",
+        "#   .   #",
+        "# $$#$$ #",
+        "# . @ . #",
+        "# $$#$$ #",
+        "#   .   #",
+        "#########"
+    ],
+    // STAGE 37
+    [
+        " ######## ",
+        " #  ##  # ",
+        " # $..$ # ",
+        "## $..$ ##",
+        "#  #@@#  #",
+        "#  $..$  #",
+        "#   ##   #",
+        "##########"
+    ],
+    // STAGE 38
+    [
+        "  ######  ",
+        "###    ###",
+        "#  $##$  #",
+        "# #....# #",
+        "#  $@@$  #",
+        "###    ###",
+        "  ######  "
+    ],
+    // STAGE 39
+    [
+        "######### ",
+        "#   #   # ",
+        "# $ . $ ##",
+        "## .#. $ #",
+        "#  .@.   #",
+        "# $ .# ###",
+        "## $ . #  ",
+        " #######  "
+    ],
+    // STAGE 40
+    [
+        " ##########",
+        " #  .  .  #",
+        " # $#$#$# #",
+        "##  .@.   #",
+        "#  $#$#$ ##",
+        "#  .  .  # ",
+        "########## "
+    ],
+    // STAGE 41
+    [
+        "  #######  ",
+        "###  #  ###",
+        "#  $ . $  #",
+        "# #..#..# #",
+        "#  $ @ $  #",
+        "###  #  ###",
+        "  #######  "
+    ],
+    // STAGE 42
+    [
+        "#########",
+        "# . # . #",
+        "#  $#$  #",
+        "## .@. ##",
+        "#  $#$  #",
+        "# . # . #",
+        "#########"
+    ],
+    // STAGE 43
+    [
+        " ######## ",
+        " #   #  # ",
+        "## $ .  # ",
+        "#  $#.$## ",
+        "# @ .  #  ",
+        "###$# ### ",
+        "  # . #   ",
+        "  #####   "
+    ],
+    // STAGE 44
+    [
+        "##########",
+        "#   ##   #",
+        "# $$..$$ #",
+        "#  #..#  #",
+        "## $@.$ ##",
+        " #  ..  # ",
+        " # $$#  # ",
+        " ######## "
+    ],
+    // STAGE 45
+    [
+        "  ####### ",
+        "###  .  # ",
+        "#  $.#.$# ",
+        "# $ .@. $ #",
+        "#  $.#.$# ",
+        "###  .  # ",
+        "  ####### "
+    ],
+    // STAGE 46
+    [
+        " #########",
+        " #   #   #",
+        " # $ . $ #",
+        "## ##.## #",
+        "#  $ @ $ #",
+        "#  .#.## #",
+        "## $ . $ #",
+        " #   #   #",
+        " #########"
+    ],
+    // STAGE 47
+    [
+        "  ######  ",
+        "###    ###",
+        "#  $..$  #",
+        "# $.#.#$ #",
+        "#  $@@$  #",
+        "# $.#.#$ #",
+        "#  $..$  #",
+        "###    ###",
+        "  ######  "
+    ],
+    // STAGE 48
+    [
+        "##########",
+        "#  .  .  #",
+        "# $#$#$# #",
+        "#  .@.   #",
+        "##$#$#$###",
+        "#  .  .  #",
+        "#   ##   #",
+        "##########"
+    ],
+    // STAGE 49
+    [
+        " ######### ",
+        " #   #   # ",
+        "## $...$ ##",
+        "#  $#.#$  #",
+        "#  $ @ $  #",
+        "## $#.#$ ##",
+        " # $...$ # ",
+        " #   #   # ",
+        " ######### "
+    ],
+    // STAGE 50 (최종 마스터 파이널 스테이지)
+    [
+        " ########## ",
+        " #   ##   # ",
+        " # $....$ # ",
+        "## $#..#$ ##",
+        "#  $ @@ $  #",
+        "## $#..#$ ##",
+        " # $....$ # ",
+        " #   ##   # ",
+        " ########## "
+    ]
+];
+
+/**
+ * ============================================================================
+ * 3. 게임 상태 & 퍼즐 엔진 변수
+ * ============================================================================
+ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let currentStageIdx = 0;
+let grid = []; // 2차원 타일 맵: '#' 벽, ' ' 바닥, '.' 목표
+let boxes = []; // [{x, y}]
+let player = { x: 0, y: 0, dir: 'DOWN', walkFrame: 0 };
+let moveHistory = []; // 되돌리기(Undo) 스택
+let steps = 0;
+let isPlaying = false;
+let animTick = 0;
+
+// 로컬 스토리지 기록 불러오기 (손상된 값이 있어도 기본값으로 안전하게 시작)
+let clearedStages = [];
+let bestStepsMap = {};
+try {
+    const parsedCleared = JSON.parse(localStorage.getItem('pushpush_cleared_kr') || '[]');
+    if (Array.isArray(parsedCleared)) {
+        clearedStages = parsedCleared.filter(n => Number.isInteger(n) && n >= 0 && n < STAGES.length);
+    }
+} catch (_) {}
+try {
+    const parsedBest = JSON.parse(localStorage.getItem('pushpush_best_kr') || '{}');
+    if (parsedBest && typeof parsedBest === 'object' && !Array.isArray(parsedBest)) {
+        Object.keys(parsedBest).forEach(k => {
+            const idx = Number(k);
+            if (Number.isInteger(idx) && idx >= 0 && idx < STAGES.length && Number.isFinite(parsedBest[k]) && parsedBest[k] > 0) {
+                bestStepsMap[idx] = Math.floor(parsedBest[k]);
+            }
+        });
+    }
+} catch (_) {}
+
+/**
+ * ============================================================================
+ * 4. 스테이지 파싱 및 초기화
+ * ============================================================================
+ */
+// 진행 상태 자동 저장 / 이어하기 (localStorage: pushpush_progress_v1)
+const PROGRESS_KEY = 'pushpush_progress_v1';
+
+function saveProgress() {
+    if (!isPlaying || grid.length === 0) return;
+    try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+            v: 1,
+            stage: currentStageIdx,
+            player: { x: player.x, y: player.y, dir: player.dir },
+            boxes: boxes.map(b => ({ x: b.x, y: b.y })),
+            moves: steps
+        }));
+    } catch (_) {}
+}
+
+// 스테이지를 막 클리어했을 때: 다음에 이어서 할 스테이지를 저장
+function saveClearedProgress(nextIdx) {
+    try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+            v: 1,
+            stage: nextIdx,
+            cleared: currentStageIdx,
+            player: null,
+            boxes: null,
+            moves: 0
+        }));
+    } catch (_) {}
+}
+
+function clearProgress() {
+    try { localStorage.removeItem(PROGRESS_KEY); } catch (_) {}
+}
+
+// 읽기 전용: 저장된 진행 상태를 검증해 돌려준다. 없거나 손상되면 null.
+function loadProgress() {
+    let raw = null;
+    try { raw = localStorage.getItem(PROGRESS_KEY); } catch (_) { return null; }
+    if (!raw) return null;
+    let p;
+    try { p = JSON.parse(raw); } catch (_) { return null; }
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+    if (!Number.isInteger(p.stage) || p.stage < 0 || p.stage >= STAGES.length) return null;
+    // 클리어 직후 저장: 다음 스테이지를 처음부터 시작
+    if (p.player === null || p.boxes === null) {
+        return { stage: p.stage, fresh: true };
+    }
+    if (!p.player || typeof p.player !== 'object' || Array.isArray(p.player)) return null;
+    if (!Number.isInteger(p.player.x) || !Number.isInteger(p.player.y)) return null;
+    const dirs = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
+    const dir = dirs.includes(p.player.dir) ? p.player.dir : 'DOWN';
+    if (!Array.isArray(p.boxes)) return null;
+    if (!Number.isInteger(p.moves) || p.moves < 0) return null;
+    const savedBoxes = [];
+    for (const b of p.boxes) {
+        if (!b || typeof b !== 'object' || !Number.isInteger(b.x) || !Number.isInteger(b.y)) return null;
+        savedBoxes.push({ x: b.x, y: b.y });
+    }
+    return { stage: p.stage, fresh: false, player: { x: p.player.x, y: p.player.y, dir: dir }, boxes: savedBoxes, moves: p.moves };
+}
+
+// 저장된 좌표가 해당 스테이지의 맵과 맞는지 검증 (벽/범위/중복/개수)
+function isRestorableState(p) {
+    if (!p || p.fresh || !p.player || !p.boxes) return false;
+    if (grid.length === 0) return false;
+    const rows = grid.length;
+    const cols = grid[0].length;
+    const inBounds = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < cols && y >= 0 && y < rows;
+    if (!inBounds(p.player.x, p.player.y) || grid[p.player.y][p.player.x] === '#') return false;
+    if (p.boxes.length !== boxes.length) return false;
+    const seen = {};
+    for (const b of p.boxes) {
+        if (!inBounds(b.x, b.y) || grid[b.y][b.x] === '#') return false;
+        if (b.x === p.player.x && b.y === p.player.y) return false;
+        const key = b.x + ',' + b.y;
+        if (seen[key]) return false;
+        seen[key] = true;
+    }
+    // 모든 상자가 이미 목표 위면 클리어된 상태이므로 새 판으로 시작
+    if (p.boxes.length > 0 && p.boxes.every(b => grid[b.y][b.x] === '.')) return false;
+    return true;
+}
+
+// 로드 시 읽기 전용: 저장된 진행이 있으면 그 스테이지/상자/이동 수로 바로 이어서 플레이
+function applySavedProgress() {
+    const p = loadProgress();
+    if (!p) {
+        loadStage(0);
+        return false;
+    }
+    loadStage(p.stage);
+    if (isRestorableState(p)) {
+        player = { x: p.player.x, y: p.player.y, dir: p.player.dir, walkFrame: 0 };
+        boxes = p.boxes.map(b => ({ x: b.x, y: b.y }));
+        steps = p.moves;
+        moveHistory = [];
+        updateHUD();
+    }
+    document.getElementById('menu-overlay').classList.add('hidden');
+    document.getElementById('clear-overlay').classList.add('hidden');
+    isPlaying = true;
+    return true;
+}
+
+function loadStage(idx) {
+    currentStageIdx = idx;
+    const rawMap = STAGES[idx];
+    const rows = rawMap.length;
+    const cols = Math.max(...rawMap.map(r => r.length));
+
+    grid = Array.from({ length: rows }, () => Array(cols).fill(' '));
+    boxes = [];
+    moveHistory = [];
+    steps = 0;
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < rawMap[r].length; c++) {
+            const ch = rawMap[r][c];
+            if (ch === '#') {
+                grid[r][c] = '#';
+            } else if (ch === '.') {
+                grid[r][c] = '.';
+            } else if (ch === '$') {
+                grid[r][c] = ' ';
+                boxes.push({ x: c, y: r });
+            } else if (ch === '*') {
+                grid[r][c] = '.';
+                boxes.push({ x: c, y: r });
+            } else if (ch === '@') {
+                grid[r][c] = ' ';
+                player = { x: c, y: r, dir: 'DOWN', walkFrame: 0 };
+            } else if (ch === '+') {
+                grid[r][c] = '.';
+                player = { x: c, y: r, dir: 'DOWN', walkFrame: 0 };
+            }
+        }
+    }
+
+    updateHUD();
+    renderStageGridUI();
+}
+
+function startStage(idx) {
+    audio.unlock();
+    audio.keyTone();
+    loadStage(idx);
+    document.getElementById('menu-overlay').classList.add('hidden');
+    document.getElementById('clear-overlay').classList.add('hidden');
+    isPlaying = true;
+    saveProgress();
+    navOnStart();
+}
+
+function openMenu() {
+    if (navMenuViaHistory()) return;
+    audio.keyTone();
+    isPlaying = false;
+    renderStageGridUI();
+    document.getElementById('clear-overlay').classList.add('hidden');
+    document.getElementById('menu-overlay').classList.remove('hidden');
+}
+
+/**
+ * ============================================================================
+ * 5. 이동, 상자 밀기 & 무르기(Undo) 로직
+ * ============================================================================
+ */
+function hasBoxAt(x, y) {
+    return boxes.findIndex(b => b.x === x && b.y === y);
+}
+
+function movePlayer(dx, dy, dirName) {
+    if (!isPlaying) return;
+
+    player.dir = dirName;
+    const nx = player.x + dx;
+    const ny = player.y + dy;
+
+    // 맵 범위 및 벽 충돌 확인
+    if (ny < 0 || ny >= grid.length || nx < 0 || nx >= grid[0].length || grid[ny][nx] === '#') {
+        audio.bump();
+        return;
+    }
+
+    const boxIdx = hasBoxAt(nx, ny);
+    if (boxIdx !== -1) {
+        // 상자가 앞에 있는 경우: 상자 뒤칸 확인
+        const bx = nx + dx;
+        const by = ny + dy;
+        if (
+            by < 0 || by >= grid.length ||
+            bx < 0 || bx >= grid[0].length ||
+            grid[by][bx] === '#' ||
+            hasBoxAt(bx, by) !== -1
+        ) {
+            // 상자 뒤가 벽이나 다른 상자로 막혀 있음
+            audio.bump();
+            return;
+        }
+
+        // 이동 전 상태 저장 (무르기용)
+        saveHistory();
+
+        // 상자 이동
+        boxes[boxIdx].x = bx;
+        boxes[boxIdx].y = by;
+        player.x = nx;
+        player.y = ny;
+        player.walkFrame++;
+        steps++;
+
+        if (grid[by][bx] === '.') {
+            audio.goalIn();
+        } else {
+            audio.push();
+        }
+    } else {
+        // 빈 바닥으로 이동
+        saveHistory();
+        player.x = nx;
+        player.y = ny;
+        player.walkFrame++;
+        steps++;
+        audio.step();
+    }
+
+    updateHUD();
+    checkStageClear();
+    if (isPlaying) saveProgress();
+}
+
+function saveHistory() {
+    moveHistory.push({
+        player: { x: player.x, y: player.y, dir: player.dir },
+        boxes: boxes.map(b => ({ x: b.x, y: b.y })),
+        steps: steps
+    });
+}
+
+function undoMove() {
+    if (!isPlaying || moveHistory.length === 0) {
+        audio.bump();
+        return;
+    }
+    audio.keyTone();
+    const prev = moveHistory.pop();
+    player.x = prev.player.x;
+    player.y = prev.player.y;
+    player.dir = prev.player.dir;
+    boxes = prev.boxes;
+    steps = prev.steps;
+    updateHUD();
+    saveProgress();
+}
+
+function checkStageClear() {
+    const allOnGoals = boxes.every(b => grid[b.y][b.x] === '.');
+    if (allOnGoals && boxes.length > 0) {
+        isPlaying = false;
+        audio.stageClear();
+
+        // 클리어 기록 저장
+        if (!clearedStages.includes(currentStageIdx)) {
+            clearedStages.push(currentStageIdx);
+            localStorage.setItem('pushpush_cleared_kr', JSON.stringify(clearedStages));
+        }
+
+        const prevBest = bestStepsMap[currentStageIdx];
+        if (!prevBest || steps < prevBest) {
+            bestStepsMap[currentStageIdx] = steps;
+            localStorage.setItem('pushpush_best_kr', JSON.stringify(bestStepsMap));
+        }
+
+        // 클리어 모달 표시
+        const isLast = currentStageIdx === STAGES.length - 1;
+        document.getElementById('clear-title').textContent = isLast ? 'ALL CLEAR!!' : 'STAGE CLEAR!';
+        document.getElementById('res-stage').textContent = `STAGE ${String(currentStageIdx + 1).padStart(2, '0')}`;
+        document.getElementById('res-steps').textContent = `${steps} 걸음`;
+        document.getElementById('res-best').textContent = `${bestStepsMap[currentStageIdx]} 걸음`;
+        document.getElementById('btn-next-stage').textContent = isLast ? '처음부터 다시 (OK)' : '다음 스테이지 (OK)';
+
+        document.getElementById('clear-overlay').classList.remove('hidden');
+        navOnClear();
+        // 이미 클리어했으므로 다음에 열면 다음 스테이지부터 바로 이어서 플레이
+        saveClearedProgress((currentStageIdx + 1) % STAGES.length);
+    }
+}
+
+function updateHUD() {
+    document.getElementById('ui-stage').textContent = `STAGE ${String(currentStageIdx + 1).padStart(2, '0')}`;
+    const onGoalCount = boxes.filter(b => grid[b.y][b.x] === '.').length;
+    document.getElementById('ui-goals').textContent = `목표: ${onGoalCount} / ${boxes.length}`;
+    document.getElementById('ui-steps').textContent = `이동: ${steps}`;
+}
+
+/**
+ * ============================================================================
+ * 6. 2G 피처폰 도트 그래픽 렌더링
+ * ============================================================================
+ */
+function resizeCanvas() {
+    const box = document.getElementById('canvas-box');
+    const rect = box.getBoundingClientRect();
+    canvas.width = Math.max(240, Math.floor(rect.width));
+    canvas.height = Math.max(240, Math.floor(rect.height));
+}
+window.addEventListener('resize', resizeCanvas);
+
+function drawWallTile(x, y, size) {
+    // 붉은 벽돌 담장 도트 스타일
+    ctx.fillStyle = '#8c3b2b';
+    ctx.fillRect(x, y, size, size);
+
+    ctx.fillStyle = '#b5523e';
+    const pad = Math.max(1, Math.floor(size * 0.08));
+    const halfH = Math.floor(size / 2);
+
+    // 윗단 벽돌 2개
+    ctx.fillRect(x + pad, y + pad, halfH - pad * 1.5, halfH - pad * 1.5);
+    ctx.fillRect(x + halfH + pad * 0.5, y + pad, size - halfH - pad * 1.5, halfH - pad * 1.5);
+
+    // 아랫단 엇갈린 벽돌
+    ctx.fillRect(x + pad, y + halfH + pad * 0.5, size - pad * 2, size - halfH - pad * 1.5);
+
+    // 상단 하이라이트 라인
+    ctx.fillStyle = '#d97a66';
+    ctx.fillRect(x + pad, y + pad, size - pad * 2, 2);
+}
+
+function drawFloorTile(x, y, size, isGoal) {
+    // 연두빛 잔디/석재 타일
+    ctx.fillStyle = '#d5e6cb';
+    ctx.fillRect(x, y, size, size);
+
+    ctx.strokeStyle = '#bdd4b0';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+
+    if (isGoal) {
+        // 반짝이는 빨간 목표 지점 (별/보석 마커)
+        const pulse = Math.sin(animTick * 0.12) * 2;
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        const r = Math.max(5, size * 0.24 + pulse * 0.4);
+
+        ctx.fillStyle = 'rgba(255, 46, 76, 0.25)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ff2e4c';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r, cy);
+        ctx.lineTo(cx, cy + r);
+        ctx.lineTo(cx - r, cy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(cx - 1.5, cy - 1.5, 3, 3);
+    }
+}
+
+function drawBoxTile(x, y, size, onGoal) {
+    const m = Math.max(2, Math.floor(size * 0.08));
+    const bx = x + m;
+    const by = y + m;
+    const bs = size - m * 2;
+
+    // 목표 지점에 올라가면 황금/초록 빛으로 변색!
+    const mainColor = onGoal ? '#2ecc71' : '#e69d35';
+    const darkColor = onGoal ? '#1e8449' : '#9c5a14';
+    const lightColor = onGoal ? '#82e0aa' : '#fad7a0';
+
+    // 그림자
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(bx + 2, by + 3, bs, bs);
+
+    // 상자 외곽 테두리
+    ctx.fillStyle = darkColor;
+    ctx.fillRect(bx, by, bs, bs);
+
+    // 내부 나무 판자
+    const border = Math.max(3, Math.floor(bs * 0.14));
+    ctx.fillStyle = mainColor;
+    ctx.fillRect(bx + border, by + border, bs - border * 2, bs - border * 2);
+
+    // 대각선 나무 지지대
+    ctx.strokeStyle = darkColor;
+    ctx.lineWidth = Math.max(2, Math.floor(bs * 0.1));
+    ctx.beginPath();
+    ctx.moveTo(bx + border, by + border);
+    ctx.lineTo(bx + bs - border, by + bs - border);
+    ctx.stroke();
+
+    // 상단 밝은 하이라이트
+    ctx.fillStyle = lightColor;
+    ctx.fillRect(bx + 1, by + 1, bs - 2, 2);
+
+    // 목표 안착 시 중앙 체크 마크
+    if (onGoal) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.floor(bs * 0.55)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★', x + size / 2, y + size / 2 + 1);
+    }
+}
+
+function drawPlayerCharacter(x, y, size) {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const bob = Math.sin(animTick * 0.18) * 1.5;
+
+    // 발밑 그림자
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(cx, y + size * 0.84, size * 0.28, size * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 귀여운 2G SD 캐릭터 (파란 모자 & 작업복)
+    const bodyW = size * 0.46;
+    const bodyH = size * 0.36;
+
+    // 몸통 (파란 멜빵바지)
+    ctx.fillStyle = '#1e88e5';
+    ctx.fillRect(cx - bodyW / 2, cy - bodyH * 0.1 + bob, bodyW, bodyH);
+    ctx.strokeStyle = '#0d2b45';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - bodyW / 2, cy - bodyH * 0.1 + bob, bodyW, bodyH);
+
+    // 얼굴
+    const headR = size * 0.24;
+    ctx.fillStyle = '#ffcc99';
+    ctx.beginPath();
+    ctx.arc(cx, cy - size * 0.16 + bob, headR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 빨간 캡 모자
+    ctx.fillStyle = '#ff2e4c';
+    ctx.beginPath();
+    ctx.arc(cx, cy - size * 0.21 + bob, headR * 1.02, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(cx - headR * 1.1, cy - size * 0.22 + bob, headR * 2.2, 3);
+
+    // 방향에 따른 눈 위치
+    ctx.fillStyle = '#111';
+    let eyeOffsetX = 0;
+    let eyeOffsetY = 0;
+    if (player.dir === 'LEFT') eyeOffsetX = -headR * 0.45;
+    else if (player.dir === 'RIGHT') eyeOffsetX = headR * 0.45;
+    else if (player.dir === 'UP') eyeOffsetY = -headR * 0.35;
+
+    if (player.dir !== 'UP') {
+        ctx.fillRect(cx - 4 + eyeOffsetX, cy - size * 0.16 + eyeOffsetY + bob, 2.5, 3.5);
+        ctx.fillRect(cx + 2 + eyeOffsetX, cy - size * 0.16 + eyeOffsetY + bob, 2.5, 3.5);
+    }
+}
+
+function render() {
+    animTick++;
+    ctx.fillStyle = '#b9cfa9';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (grid.length === 0) {
+        requestAnimationFrame(render);
+        return;
+    }
+
+    const rows = grid.length;
+    const cols = grid[0].length;
+    const padding = 12;
+    const tileSize = Math.floor(
+        Math.min((canvas.width - padding * 2) / cols, (canvas.height - padding * 2) / rows)
+    );
+
+    const offsetX = Math.floor((canvas.width - cols * tileSize) / 2);
+    const offsetY = Math.floor((canvas.height - rows * tileSize) / 2);
+
+    // 1. 맵 타일 (벽, 바닥, 목표 지점) 그리기
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const tx = offsetX + c * tileSize;
+            const ty = offsetY + r * tileSize;
+            const cell = grid[r][c];
+
+            if (cell === '#') {
+                drawWallTile(tx, ty, tileSize);
+            } else {
+                drawFloorTile(tx, ty, tileSize, cell === '.');
+            }
+        }
+    }
+
+    // 2. 상자 그리기
+    for (const b of boxes) {
+        const bx = offsetX + b.x * tileSize;
+        const by = offsetY + b.y * tileSize;
+        const onGoal = grid[b.y][b.x] === '.';
+        drawBoxTile(bx, by, tileSize, onGoal);
+    }
+
+    // 3. 플레이어 캐릭터 그리기
+    const px = offsetX + player.x * tileSize;
+    const py = offsetY + player.y * tileSize;
+    drawPlayerCharacter(px, py, tileSize);
+
+    requestAnimationFrame(render);
+}
+
+/**
+ * ============================================================================
+ * 7. UI 렌더링 및 키보드 / 피처폰 물리 키패드 바인딩
+ * ============================================================================
+ */
+function renderStageGridUI() {
+    const gridEl = document.getElementById('stage-grid');
+    gridEl.innerHTML = '';
+
+    STAGES.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'stg-btn';
+        if (clearedStages.includes(idx)) btn.classList.add('cleared');
+        if (idx === currentStageIdx) btn.classList.add('active');
+        btn.textContent = String(idx + 1).padStart(2, '0');
+        btn.title = bestStepsMap[idx] ? `최소 기록: ${bestStepsMap[idx]}걸음` : '미클리어';
+        btn.addEventListener('click', () => {
+            startStage(idx);
+        });
+        gridEl.appendChild(btn);
+    });
+
+    // 키보드로 스테이지 선택 시 활성 버튼이 스크롤 영역 안에 보이도록 자동 스크롤
+    const activeBtn = gridEl.querySelector('.stg-btn.active');
+    if (activeBtn) {
+        activeBtn.scrollIntoView({ block: 'nearest' });
+    }
+}
+
+// 키보드 조작 (방향키 이동, Z 무르기, R 재시작, Enter/Space 확인)
+window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+    }
+
+    // 메뉴 오버레이가 열려 있을 때 (5열 그리드 상하좌우 방향키 선택 지원)
+    if (!document.getElementById('menu-overlay').classList.contains('hidden')) {
+        if (e.code === 'ArrowLeft') {
+            currentStageIdx = (currentStageIdx - 1 + STAGES.length) % STAGES.length;
+            audio.keyTone();
+            renderStageGridUI();
+        } else if (e.code === 'ArrowRight') {
+            currentStageIdx = (currentStageIdx + 1) % STAGES.length;
+            audio.keyTone();
+            renderStageGridUI();
+        } else if (e.code === 'ArrowUp') {
+            currentStageIdx = (currentStageIdx - 5 + STAGES.length) % STAGES.length;
+            audio.keyTone();
+            renderStageGridUI();
+        } else if (e.code === 'ArrowDown') {
+            currentStageIdx = (currentStageIdx + 5) % STAGES.length;
+            audio.keyTone();
+            renderStageGridUI();
+        } else if (e.code === 'Enter' || e.code === 'Space') {
+            startStage(currentStageIdx);
+        }
+        return;
+    }
+
+    // 클리어 오버레이가 열려 있을 때
+    if (!document.getElementById('clear-overlay').classList.contains('hidden')) {
+        if (e.code === 'Enter' || e.code === 'Space') {
+            const nextIdx = (currentStageIdx + 1) % STAGES.length;
+            startStage(nextIdx);
+        }
+        return;
+    }
+
+    // 게임 플레이 중 조작
+    if (e.code === 'ArrowUp') movePlayer(0, -1, 'UP');
+    else if (e.code === 'ArrowDown') movePlayer(0, 1, 'DOWN');
+    else if (e.code === 'ArrowLeft') movePlayer(-1, 0, 'LEFT');
+    else if (e.code === 'ArrowRight') movePlayer(1, 0, 'RIGHT');
+    else if (e.code === 'KeyZ' || e.code === 'Backspace') undoMove();
+    else if (e.code === 'KeyR') {
+        audio.keyTone();
+        loadStage(currentStageIdx);
+        saveProgress();
+    } else if (e.code === 'Escape' || e.code === 'KeyM') {
+        openMenu();
+    }
+});
+
+// 피처폰 물리 방향키 바인딩
+function bindPadDir(id, dx, dy, dirName) {
+    const btn = document.getElementById(id);
+    const trigger = (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        if (!document.getElementById('menu-overlay').classList.contains('hidden')) {
+            if (dx !== 0) {
+                currentStageIdx = (currentStageIdx + dx + STAGES.length) % STAGES.length;
+                audio.keyTone();
+                renderStageGridUI();
+            }
+            return;
+        }
+        movePlayer(dx, dy, dirName);
+    };
+    const release = () => btn.classList.remove('pressed');
+
+    btn.addEventListener('mousedown', trigger);
+    btn.addEventListener('mouseup', release);
+    btn.addEventListener('mouseleave', release);
+    btn.addEventListener('touchstart', trigger, { passive: false });
+    btn.addEventListener('touchend', release);
+}
+
+bindPadDir('pad-up', 0, -1, 'UP');
+bindPadDir('pad-down', 0, 1, 'DOWN');
+bindPadDir('pad-left', -1, 0, 'LEFT');
+bindPadDir('pad-right', 1, 0, 'RIGHT');
+
+// 피처폰 중앙 OK 버튼 및 기능 버튼 바인딩
+document.getElementById('pad-ok').addEventListener('click', () => {
+    if (!document.getElementById('menu-overlay').classList.contains('hidden')) {
+        startStage(currentStageIdx);
+    } else if (!document.getElementById('clear-overlay').classList.contains('hidden')) {
+        const nextIdx = (currentStageIdx + 1) % STAGES.length;
+        startStage(nextIdx);
+    } else {
+        audio.keyTone();
+    }
+});
+
+document.getElementById('btn-play').addEventListener('click', () => startStage(currentStageIdx));
+document.getElementById('btn-next-stage').addEventListener('click', () => {
+    const nextIdx = (currentStageIdx + 1) % STAGES.length;
+    startStage(nextIdx);
+});
+
+document.getElementById('hw-menu').addEventListener('click', openMenu);
+document.getElementById('hw-stages').addEventListener('click', openMenu);
+document.getElementById('hw-undo').addEventListener('click', undoMove);
+document.getElementById('hw-undo2').addEventListener('click', undoMove);
+document.getElementById('hw-reset').addEventListener('click', () => {
+    if (isPlaying) {
+        audio.keyTone();
+        loadStage(currentStageIdx);
+        saveProgress();
+    }
+});
+
+const soundBtn = document.getElementById('hw-sound');
+soundBtn.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    soundBtn.textContent = audio.enabled ? '🔊 효과음' : '🔇 음소거';
+    if (audio.enabled) audio.keyTone();
+});
+
+// 탭 전환·페이지 이탈 시 진행 상태 자동 저장
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveProgress();
+});
+window.addEventListener('pagehide', () => { saveProgress(); });
+
+// 초기 실행: 저장된 진행(마지막으로 하던 스테이지/상자/이동 수, 클리어했으면 다음 스테이지)이 있으면 바로 이어서 플레이
+window.onload = function () {
+    resizeCanvas();
+    var resumed = applySavedProgress();
+    requestAnimationFrame(render);
+    navInit(!!resumed);
+};
+
+/* ============================================================================
+ * 전단계 이동 · 웹 히스토리(popstate) 뒤로가기 방어
+ *  - 히스토리 항목: 메뉴(타이틀·스테이지 선택) ↔ 게임(플레이 / 클리어)
+ *  - 게임 중 뒤로가기 → 메뉴(스테이지 선택)로, 메뉴(루트)에서 뒤로가기 →
+ *    "한 번 더 누르면 앱을 나갑니다" 안내
+ * ============================================================================ */
+const navK = { idx: 1, scr: 'menu', sub: '', lock: false, toastTimer: 0 }; // scr: menu | game, sub: play | clear
+
+function navToast(msg) {
+    const el = document.getElementById('nav-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(navK.toastTimer);
+    navK.toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function navInit(resumed) {
+    navK.lock = true;
+    try {
+        history.replaceState({ pp: 1, i: 0, scr: 'menu', sub: '' }, '');
+        if (resumed) {
+            // 저장된 진행으로 바로 시작한 경우: 한 단계 아래 = 스테이지 선택(타이틀)
+            history.pushState({ pp: 1, i: 1, scr: 'game', sub: 'play' }, '');
+            navK.idx = 1; navK.scr = 'game'; navK.sub = 'play';
+        } else {
+            history.pushState({ pp: 1, i: 1, scr: 'menu', sub: '' }, ''); // 루트 가드 한 겹
+            navK.idx = 1; navK.scr = 'menu'; navK.sub = '';
+        }
+    } catch (e) {}
+    navK.lock = false;
+}
+
+function navOnStart() { // startStage() 끝에서 호출
+    if (navK.lock) return;
+    if (navK.scr === 'menu') {
+        navK.idx += 1;
+        navK.scr = 'game'; navK.sub = 'play';
+        try { history.pushState({ pp: 1, i: navK.idx, scr: 'game', sub: 'play' }, ''); } catch (e) {}
+    } else {
+        navK.scr = 'game'; navK.sub = 'play';
+        try { history.replaceState({ pp: 1, i: navK.idx, scr: 'game', sub: 'play' }, ''); } catch (e) {}
+    }
+}
+
+function navOnClear() { // checkStageClear()에서 클리어 모달을 띄운 뒤 호출
+    if (navK.lock) return;
+    if (navK.scr !== 'game') return;
+    navK.sub = 'clear';
+    try { history.replaceState({ pp: 1, i: navK.idx, scr: 'game', sub: 'clear' }, ''); } catch (e) {}
+}
+
+function navApplyMenu(silent) {
+    navK.scr = 'menu'; navK.sub = '';
+    isPlaying = false;
+    renderStageGridUI();
+    document.getElementById('clear-overlay').classList.add('hidden');
+    document.getElementById('menu-overlay').classList.remove('hidden');
+    if (!silent) audio.keyTone();
+}
+
+/* 메뉴 버튼·M키로 메뉴에 갈 때도 히스토리 뒤로가기로 처리 (뒤로가기와 같은 흐름) */
+function navMenuViaHistory() {
+    if (navK.lock) return false;
+    if (navK.scr === 'game') {
+        try { history.back(); return true; } catch (e) {}
+    }
+    return false;
+}
+
+function navOnPop(ev) {
+    const st = ev && ev.state;
+    if (!st || !st.pp) return;
+    const i = (typeof st.i === 'number') ? st.i : 0;
+    if (i === navK.idx) return;
+    navK.lock = true;
+    try {
+        navK.idx = i;
+        if (st.scr === 'game') {
+            navK.scr = 'game'; navK.sub = st.sub || 'play';
+        } else {
+            navApplyMenu(true);
+            if (i === 0) navToast('한 번 더 누르면 앱을 나갑니다');
+        }
+    } finally { navK.lock = false; }
+}
+
+if (!window.__ppNavBound) {
+    window.__ppNavBound = true;
+    document.getElementById('btn-clear-menu').addEventListener('click', () => { openMenu(); });
+    window.addEventListener('popstate', navOnPop);
+}
+
+</script>
+
+<!-- PWA_HOME_BEGIN -->
+<style id="pwa-home-style">
+#pwa-home-tab{position:fixed !important;left:0 !important;top:50% !important;transform:translateY(-50%) !important;z-index:2147483646 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;width:46px !important;min-width:46px !important;height:54px !important;min-height:54px !important;padding:4px 0 !important;margin:0 !important;box-sizing:border-box !important;background:rgba(15,23,42,.72) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.45) !important;border-left:0 !important;border-radius:0 14px 14px 0 !important;text-decoration:none !important;font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif !important;font-size:12px !important;font-weight:700 !important;line-height:1 !important;text-align:center !important;box-shadow:0 2px 10px rgba(0,0,0,.35) !important;touch-action:manipulation !important;-webkit-tap-highlight-color:transparent !important;opacity:.82 !important;transition:opacity .15s ease,background .15s ease !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;}
+#pwa-home-tab:hover,#pwa-home-tab:focus-visible,#pwa-home-tab:active{opacity:1 !important;background:rgba(15,23,42,.94) !important;}
+#pwa-home-tab:focus-visible{outline:2px solid #ffb020 !important;outline-offset:1px !important;}
+#pwa-home-tab .pwa-home-ico{font-size:20px !important;line-height:1 !important;display:block !important;}
+#pwa-home-tab .pwa-home-lbl{font-size:12px !important;line-height:1 !important;letter-spacing:.2px !important;display:block !important;}
+</style>
+<a id="pwa-home-tab" href="../index.html" aria-label="미니앱 허브 홈으로 돌아가기" title="홈으로 돌아가기" onclick="event.stopPropagation();"><span class="pwa-home-ico" aria-hidden="true">🏠</span><span class="pwa-home-lbl">홈</span></a>
+<!-- PWA_HOME_END -->
+</body>
+</html>
