@@ -1,0 +1,38 @@
+{
+  "name": "동물 사다리 게임 3D",
+  "short_name": "동물 사다리 3D",
+  "description": "동물 친구들과 3D 입체 사다리 타기 · 블랙홀 4차원 공간이동",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/mini-apps/ladder/",
+  "start_url": "/mini-apps/ladder/",
+  "scope": "/mini-apps/ladder/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8ee",
+  "theme_color": "#fff8ee",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

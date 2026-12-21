@@ -1,5 +1,5 @@
 /* 종열 미니앱 허브 Service Worker — 버전을 올리면 이전 캐시는 자동 삭제됩니다. */
-const SW_VERSION = 'pwa-hub-v1.0.0-20261220';
+const SW_VERSION = 'pwa-hub-v1.1.0-20261221';
 const CACHE_PREFIX = 'pwa-hub-';
 const PRECACHE_URLS = [
   "./",
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   "./apps/galaga-3d.html",
   "./apps/1942-3d.html",
   "./apps/arkanoid-3d.html",
+  "./apps/animal-ladder.html",
   "./apps/gostop.html",
   "./apps/seven-poker.html",
   "./apps/era-resonance.html",
