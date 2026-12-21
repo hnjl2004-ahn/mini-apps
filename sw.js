@@ -1,5 +1,5 @@
 /* 종열 미니앱 허브 Service Worker — 버전을 올리면 이전 캐시는 자동 삭제됩니다. */
-const SW_VERSION = 'pwa-hub-v1.3.0-20261221';
+const SW_VERSION = 'pwa-hub-v1.4.0-20261221';
 const CACHE_PREFIX = 'pwa-hub-';
 const PRECACHE_URLS = [
   "./",
@@ -24,7 +24,8 @@ const PRECACHE_URLS = [
   "./apps/arkanoid.html",
   "./apps/tetris.html",
   "./apps/galaga.html",
-  "./apps/1942.html"
+  "./apps/1942.html",
+  "./apps/music-studio/index.html"
 ];
 
 self.addEventListener('install', (event) => {
@@ -54,6 +55,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // AI 음악 스튜디오 MP3(songs/*.mp3)는 프리캐시·런타임 캐시 없이 네트워크로 바로 처리(대용량·Range 요청 대응)
+  if (url.pathname.indexOf('/apps/music-studio/songs/') >= 0 || /\.mp3$/i.test(url.pathname)) return;
 
   // 페이지 이동(HTML)은 네트워크 우선 → 실패 시 캐시 폴백 (온라인이면 항상 최신, 오프라인도 열림)
   if (req.mode === 'navigate') {

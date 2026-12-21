@@ -1,7 +1,7 @@
 {
   "name": "종열 미니앱 허브",
   "short_name": "미니앱 허브",
-  "description": "요리·퍼즐·아케이드 15종 미니앱을 한 곳에서. 홈 화면에 설치하면 오프라인에서도 열려요.",
+  "description": "요리·퍼즐·아케이드·음악 16종 미니앱을 한 곳에서. 홈 화면에 설치하면 오프라인에서도 열려요.",
   "lang": "ko",
   "dir": "ltr",
   "id": "./",
@@ -14,7 +14,8 @@
   "categories": [
     "games",
     "food",
-    "entertainment"
+    "entertainment",
+    "music"
   ],
   "icons": [
     {
