@@ -203,13 +203,54 @@ button:disabled { cursor: default; }
 .slot-custom-wrap input { flex: 1; min-width: 0; height: 48px; border-radius: 13px; border: 2px solid #eeddc5; background: #fffdf8; padding: 0 12px; font-size: 16px; font-weight: 700; outline: none; }
 .slot-custom-wrap button { flex: none; height: 48px; padding: 0 14px; border-radius: 13px; background: #ff9a58; color: #fff; font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 #d9582b; }
 .modal-close { width: 100%; min-height: 46px; margin-top: 12px; border-radius: 13px; border: 2px solid #e9d7bd; background: #fff; font-weight: 800; font-size: 16px; color: #6a5542; }
+
+/* ---------- opening screen ---------- */
+#opening-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.opening-inner { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px); transition: opacity .22s ease, transform .22s ease; }
+#opening-screen.opening-leave .opening-inner { opacity: 0; transform: scale(.985) translateY(-8px); }
+.opening-badge { position: relative; flex: none; text-align: center; border-radius: 24px; padding: 12px 12px 11px; background: linear-gradient(180deg, #fffdf8 0%, #fff2dd 100%); border: 3px solid #f3d8ad; box-shadow: 0 6px 0 #e6c797, 0 14px 26px rgba(180,120,50,.18), inset 0 2px 0 #fff; }
+.opening-badge::before { content: ''; position: absolute; inset: 5px; border-radius: 17px; border: 2px dashed rgba(226,150,70,.30); pointer-events: none; }
+.opening-title { position: relative; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: clamp(26px, 7.9vw, 35px); line-height: 1.15; color: #6b3d1c; letter-spacing: .01em; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; text-shadow: 0 1px 0 #fff, 0 3px 0 #f4cd9c, 0 5px 0 #e3ab6d, 0 8px 12px rgba(150,80,20,.22); }
+.opening-title .op-3d { display: inline-block; font-size: 1.14em; color: #ff7038; text-shadow: 0 1px 0 #fff, 0 3px 0 #ffc9a8, 0 5px 0 #ee8a55, 0 8px 12px rgba(190,70,10,.28); }
+.opening-sub { position: relative; margin-top: 7px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; font-weight: 800; color: #8a5a2c; line-height: 1.3; }
+.opening-sub .op-animals { font-size: 16px; letter-spacing: 1px; }
+.opening-stage { flex: 1; min-height: 0; position: relative; border-radius: 22px; border: 2px solid #f0e0c8; overflow: hidden; background: linear-gradient(180deg, #fffefb 0%, #fff7ea 62%, #ffeeda 100%); box-shadow: inset 0 2px 10px rgba(150,110,60,.10), 0 5px 0 #eedcc2; }
+#opening-canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+.opening-features { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.op-chip { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 4px 6px; border-radius: 12px; background: #fffdf8; border: 1.5px solid #f1dfc5; font-size: 13px; font-weight: 800; color: #6b4a2a; white-space: nowrap; box-shadow: 0 2px 0 #ecd9bf; }
+.opening-cta { flex: none; width: 100%; min-height: 62px; border-radius: 20px; padding: 12px 14px; background: linear-gradient(180deg, #ffa25e, #ff7a45); color: #fff; font-family: Jua, Pretendard, sans-serif; font-size: 22px; letter-spacing: .01em; box-shadow: 0 5px 0 #d9582b, 0 10px 18px rgba(255,122,69,.30); text-shadow: 0 1px 0 rgba(120,40,0,.18); animation: openingCtaPulse 1.25s ease-in-out infinite; touch-action: manipulation; }
+.opening-cta:active { animation: none; transform: translateY(4px); box-shadow: 0 1px 0 #d9582b; }
+@keyframes openingCtaPulse { 0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 5px 0 #d9582b, 0 10px 18px rgba(255,122,69,.30); } 50% { transform: translateY(-2px) scale(1.028); box-shadow: 0 7px 0 #d9582b, 0 15px 26px rgba(255,122,69,.44); } }
+@keyframes screenFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.screen-in { animation: screenFadeIn .28s ease both; }
+@media (prefers-reduced-motion: reduce) { .opening-cta { animation: none; } }
 </style>
 </head>
 <body>
 <div id="app">
 
+  <!-- ================= 오프닝 화면 ================= -->
+  <section id="opening-screen" aria-label="동물 사다리 게임 3D 시작 화면">
+    <div class="opening-inner">
+      <div class="opening-badge">
+        <h1 class="opening-title"><span aria-hidden="true">🪜</span> 동물 사다리 게임 <span class="op-3d">3D</span></h1>
+        <div class="opening-sub"><span class="op-animals" aria-hidden="true">🐱 🐶 🐰 🐻</span><span>전신 3D 동물 친구들과 사다리 타기!</span></div>
+      </div>
+      <div class="opening-stage">
+        <canvas id="opening-canvas" aria-label="3D 동물 사다리 시연"></canvas>
+      </div>
+      <div class="opening-features" aria-label="게임 특징">
+        <span class="op-chip">🪜 3D 입체 사다리</span>
+        <span class="op-chip">🌀 4차원 블랙홀</span>
+        <span class="op-chip">✊ 가위바위보 입장</span>
+        <span class="op-chip">🎁 당첨금 리액션</span>
+      </div>
+      <button id="opening-start" class="opening-cta" type="button">👆 화면을 터치해서 시작하기</button>
+    </div>
+  </section>
+
   <!-- ================= 설정 화면 ================= -->
-  <section id="setup-screen">
+  <section id="setup-screen" class="hidden">
     <header class="topbar">
       <div class="brand"><span class="brand-emoji">🪜</span><h1>동물 사다리 3D</h1></div>
       <button class="icon-btn js-sound" type="button" aria-label="소리 끄기">🔊</button>
@@ -1365,9 +1406,9 @@ var camAuto = true;
 /* =========================================================
    3D 렌더러 — 순수 3D 원근 투영 · Canvas 2D · 외부 라이브러리 없음
    (대각선 위쪽 쿼터뷰 카메라 + 부드러운 줌인/줌아웃)
+   캔버스마다 하나씩 생성: 게임 보드용 R3, 오프닝 데모용 DEMO3
    ========================================================= */
-var R3 = (function () {
-  var canvas = $('board-canvas');
+function createR3(canvas) {
   var ctx = canvas.getContext('2d');
   var W = 0, H = 0, dpr = 1;
   var FOV = 40 * Math.PI / 180;
@@ -1384,6 +1425,7 @@ var R3 = (function () {
   var holeMap = {};
   var lastDrawNow = 0;
   var lastDrawn = { tags: 0, animals: 0 };
+  var goalOverride = null;  // 오프닝 데모처럼 외부에서 카메라 목표를 지정할 때 사용(게임은 null)
 
   function updateBasis() {
     fwd.x = -DIR.x; fwd.y = -DIR.y; fwd.z = -DIR.z;
@@ -1609,7 +1651,7 @@ var R3 = (function () {
     return ov;
   }
   function updateCamera(dt) {
-    var g = computeGoal();
+    var g = goalOverride || computeGoal();
     var prevMode = curMode;
     curMode = g.mode;
     goalT = g.t; goalDist = g.dist;
@@ -2405,6 +2447,22 @@ var R3 = (function () {
     return { kind: 'lane', pi: null, lane: bestC };
   }
 
+  /* ----- 외부 카메라 목표(오프닝 데모 전용) ----- */
+  function setGoalOverride(g) { goalOverride = g || null; }
+  function followAnimalGoal(pi, targetPx) {
+    var a = animals[pi];
+    if (!a) return null;
+    return { t: animalTarget(a), dist: followDist(targetPx || 76), mode: 'follow', warp: false };
+  }
+  /* 4차원 워프 궤적(입구→출구 포털 빛줄기)을 따라가는 카메라 목표 */
+  function warpGoal(entId, exitId, p, scale, targetPx) {
+    var exitH = holeMap[exitId], entH = holeMap[entId];
+    if (!exitH || !entH) return null;
+    var uu = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    var cpt = pairPointAt(pairCurve(entH, exitH), uu);
+    return { t: logicalTarget(cpt.lx, cpt.ly - CRITTER_CY * (scale == null ? 1 : scale), 0.13), dist: followDist(targetPx || 76), mode: 'follow', warp: true };
+  }
+
   return {
     resize: resize, setScene: setScene, computeOverview: computeOverview,
     updateCamera: updateCamera, draw: draw,
@@ -2414,10 +2472,13 @@ var R3 = (function () {
     highlightCard: highlightCard, resetCardHighlights: resetCardHighlights,
     setHoleAnim: setHoleAnim, resetAnimalsVisual: resetAnimalsVisual,
     getSceneInfo: getSceneInfo, getAnimalScreen: getAnimalScreen, screenOfLogical: screenOfLogical, pick: pick,
+    setGoalOverride: setGoalOverride, followAnimalGoal: followAnimalGoal, warpGoal: warpGoal,
     toWorld: function (lx, ly, lz) { return wlp(lx, ly, lz); },
     hasScene: function () { return !!scene; }
   };
-})();
+}
+var R3 = createR3($('board-canvas'));
+var DEMO3 = createR3($('opening-canvas'));
 
 /* =========================================================
    게임 로직 · 연출
@@ -3205,9 +3266,237 @@ function replayIntro() {
   runIntroFlow();
 }
 
+/* =========================================================
+   오프닝 화면 — 3D 동물 사다리 라이브 데모 루프
+   (게임과 같은 R3 렌더러·buildSegments/evalSeg·drawCritter 를 그대로 재사용)
+   ========================================================= */
+var openingRaf = null, openingLoopOn = false, openingLastTs = 0, openingLeaving = false;
+var openingDemo = null;
+var OPENING_N = 4;
+var OPENING_SLOTS = ['10,000원', '꽝', '5,000원', '꽝'];
+var OPENING_NAMES = ['고양이', '강아지', '토끼', '곰'];
+var OPENING_ANIM_SCALE = 0.45;   // 게임 '보통' 속도(×SPEED_SCALE)를 데모용으로 짧게
+var OPENING_STAGGER = 620;       // 동물 출발 간격(ms)
+var OPENING_LEAD = 360;          // 사다리 판을 먼저 보여 주는 시간(ms)
+var OPENING_REACT_PRIZE = 1500;
+var OPENING_REACT_BLANK = 1900;
+var OPENING_HOLD = 1100;         // 라운드 종료 후 다음 라운드까지
+
+/* 시연용 콤팩트 4인 사다리 — 가로선·아치 건너뛰기·사선 다리·4차원 블랙홀 2쌍을 모두 포함 */
+function buildOpeningLadder() {
+  var bands = [
+    { type: 'rungs', links: [[0, 1]] },
+    { type: 'hole', pair: 0, lane: 0, shape: 'star', color: '#ffd43b' },
+    { type: 'arch', a: 1, b: 3, lanes: 2 },
+    { type: 'rungs', links: [[1, 2]] },
+    { type: 'diag', a: 2, b: 3, span: 2 },
+    { type: 'rungs', links: [[0, 1]] },
+    { type: 'hole', pair: 0, lane: 2, shape: 'star', color: '#ffd43b' },
+    { type: 'arch', a: 0, b: 2, lanes: 2 },
+    { type: 'hole', pair: 1, lane: 1, shape: 'heart', color: '#ff8787' },
+    { type: 'rungs', links: [[2, 3]] },
+    { type: 'hole', pair: 1, lane: 3, shape: 'heart', color: '#ff8787' },
+    { type: 'rungs', links: [[0, 1]] },
+    { type: 'diag', a: 0, b: 1, span: 1 },
+    { type: 'rungs', links: [[1, 2]] }
+  ];
+  for (var i = 0; i < bands.length; i++) bands[i].id = i;
+  for (var j = 0; j < bands.length; j++) {
+    var b = bands[j];
+    if (b.type !== 'hole') continue;
+    for (var k = 0; k < bands.length; k++) {
+      var o = bands[k];
+      if (k !== j && o.type === 'hole' && o.pair === b.pair) { b.partnerIdx = k; b.partner = o; break; }
+    }
+  }
+  return { N: OPENING_N, bands: bands, genTries: 0, genFallback: false };
+}
+
+function openingMakeRound(now) {
+  var N = OPENING_N;
+  var ladder = buildOpeningLadder();
+  var lay = buildLayout(N, ladder);
+  DEMO3.setScene({ N: N, lay: lay, slots: OPENING_SLOTS, names: OPENING_NAMES });
+  DEMO3.setGoalOverride(null);
+  var runners = [];
+  var t0 = now + OPENING_LEAD;
+  var roundEnd = t0;
+  for (var s = 0; s < N; s++) {
+    var built = buildSegments(N, lay.bands, s, lay, 'normal');
+    var segs = [];
+    for (var q = 0; q < built.segs.length; q++) {
+      var src = built.segs[q], o = {};
+      for (var kk in src) o[kk] = src[kk];
+      o.dur = Math.max(60, src.dur * OPENING_ANIM_SCALE);
+      segs.push(o);
+    }
+    var total = 0;
+    for (var d0 = 0; d0 < segs.length; d0++) total += segs[d0].dur;
+    var label = OPENING_SLOTS[built.endCol];
+    var prize = label !== BLANK;
+    var tier = prize ? angerTier(label) : 0;
+    var reactDur = prize ? OPENING_REACT_PRIZE : OPENING_REACT_BLANK;
+    var startAt = t0 + s * OPENING_STAGGER;
+    var fin = startAt + total;
+    runners.push({
+      pi: s, segs: segs, endCol: built.endCol, startAt: startAt, finishAt: fin,
+      segIdx: 0, segStart: 0, segEnd: 0, started: false, done: false,
+      reactT0: fin, reactUntil: fin + reactDur, reactType: prize ? 'angry' : 'cheer', tier: tier,
+      trailBreak: true, curSeg: null, curP: 0, curS: 1
+    });
+    roundEnd = Math.max(roundEnd, fin + reactDur);
+  }
+  openingDemo = { lay: lay, runners: runners, t0: t0, roundEnd: roundEnd + OPENING_HOLD, hero: runners[0] };
+}
+
+function openingSegEnter(r, seg) {
+  if (seg.type === 'spin') DEMO3.setHoleAnim(seg.band.id, 'spin', 0);
+  else if (seg.type === 'pop') { DEMO3.setHoleAnim(seg.band.id, 'pulse', 0); DEMO3.setHoleAnim(seg.band.id, 'popT', 0); }
+  r.trailBreak = true;
+}
+function openingSegExit(r, seg) {
+  if (seg.type === 'spin' || seg.type === 'pop') {
+    DEMO3.setHoleAnim(seg.band.id, 'spin', 0);
+    DEMO3.setHoleAnim(seg.band.id, 'pulse', 0);
+    DEMO3.setHoleAnim(seg.band.id, 'popT', 0);
+  }
+}
+function openingFinishRunner(r, ts) {
+  r.done = true;
+  r.curSeg = null;
+  var lay = openingDemo.lay;
+  var ex = lay.colX(r.endCol), ey = lay.endY;
+  DEMO3.setAnimal(r.pi, ex, ey, 0, 1, 0);
+  DEMO3.pushTrail(r.pi, ex, ey, false);
+  DEMO3.setAnimalTint(r.pi, 0);
+  if (r.reactType === 'angry') {
+    DEMO3.setPose(r.pi, { walk: 0, wave: 0, greet: 0, angry: 1, cheer: 0, angryAmp: r.tier });
+    DEMO3.setAnimalBadge(r.pi, ANGER_EMOJI[r.tier]);
+  } else {
+    DEMO3.setPose(r.pi, { walk: 0, wave: 0, greet: 0, angry: 0, cheer: 1, angryAmp: 0 });
+    DEMO3.setAnimalBadge(r.pi, '🎉');
+  }
+}
+function openingUpdateReaction(r, ts) {
+  if (ts > r.reactUntil) return;
+  var lay = openingDemo.lay;
+  var x = lay.colX(r.endCol), y = lay.endY;
+  var p = clamp((ts - r.reactT0) / Math.max(1, r.reactUntil - r.reactT0), 0, 1);
+  var fade = p > 0.86 ? Math.max(0, 1 - (p - 0.86) / 0.14) : 1;
+  var dx = 0, dy = 0, rot = 0, s = 1, tint = 0;
+  if (r.reactType === 'angry') {
+    var t = r.tier;
+    var amp = [0, 1.6, 2.4, 3.4, 4.4, 5.4][t], spd = [0, 0.022, 0.03, 0.036, 0.044, 0.05][t];
+    dx = Math.sin(ts * spd) * amp * fade;
+    rot = Math.sin(ts * spd * 1.7) * (1.5 + t * 1.9) * fade;
+    if (t >= 4) dy = -Math.abs(Math.sin(ts * 0.02)) * (t >= 5 ? 10 : 6) * fade;
+    s = 1 + (t >= 3 ? Math.sin(ts * 0.02) * 0.03 * (t - 2) : 0) * fade;
+    tint = (t >= 3 ? Math.min(0.5, 0.14 + (t - 3) * 0.12) : (t === 2 ? 0.1 : (t === 1 ? 0.04 : 0))) * fade;
+  } else {
+    dy = -Math.abs(Math.sin(ts * 0.0135)) * 16 * fade;
+    rot = Math.sin(ts * 0.027) * 12 * fade;
+    s = 1 + Math.sin(ts * 0.027) * 0.05 * fade;
+  }
+  DEMO3.setAnimal(r.pi, x + dx, y + dy, rot, s, 0);
+  DEMO3.setAnimalTint(r.pi, tint);
+}
+
+function openingTick(ts) {
+  if (!openingLoopOn || screen !== 'opening') { openingLoopOn = false; openingRaf = null; return; }
+  var dt = clamp(ts - (openingLastTs || ts), 0, 60);
+  openingLastTs = ts;
+  if (!openingDemo) openingMakeRound(ts);
+  if (ts > openingDemo.roundEnd) openingMakeRound(ts);
+  var dm = openingDemo;
+  for (var i = 0; i < dm.runners.length; i++) {
+    var r = dm.runners[i];
+    if (!r.started) {
+      if (ts < r.startAt) continue;
+      r.started = true; r.segIdx = 0;
+      r.segStart = r.startAt; r.segEnd = r.segStart + r.segs[0].dur;
+      DEMO3.setAnimalVisible(r.pi, true);
+      DEMO3.setPose(r.pi, { walk: 1, wave: 0, greet: 0, angry: 0, cheer: 0, angryAmp: 0 });
+      openingSegEnter(r, r.segs[0]);
+    }
+    if (r.done) { openingUpdateReaction(r, ts); continue; }
+    while (r.segIdx < r.segs.length && ts >= r.segEnd) {
+      openingSegExit(r, r.segs[r.segIdx]);
+      r.segIdx++;
+      if (r.segIdx >= r.segs.length) { openingFinishRunner(r, ts); break; }
+      r.segStart = r.segEnd;
+      r.segEnd = r.segStart + r.segs[r.segIdx].dur;
+      openingSegEnter(r, r.segs[r.segIdx]);
+    }
+    if (r.done) continue;
+    var seg = r.segs[r.segIdx];
+    var p = clamp((ts - r.segStart) / seg.dur, 0, 1);
+    var pos = evalSeg(seg, p, dm.lay);
+    var gz;
+    if (seg.type === 'h') gz = 0.07;
+    else if (seg.type === 'diag') gz = 0.22;
+    else if (seg.type === 'arch') gz = 0.08 + ((seg.y - pos.y) / (seg.arcH || 1)) * 0.36;
+    else if (seg.type === 'spin' || seg.type === 'pop') gz = 0.13;
+    else gz = 0;
+    r.curSeg = seg; r.curP = p; r.curS = pos.s;
+    DEMO3.setAnimal(r.pi, pos.x, pos.y, pos.rot, pos.s, gz);
+    if (seg.type === 'spin' || seg.type === 'pop') r.trailBreak = true;
+    else if (r.trailBreak) { DEMO3.pushTrail(r.pi, pos.x, pos.y, true); r.trailBreak = false; }
+    else DEMO3.pushTrail(r.pi, pos.x, pos.y, false);
+    if (seg.type === 'spin') DEMO3.setHoleAnim(seg.band.id, 'spin', p);
+    else if (seg.type === 'pop') { DEMO3.setHoleAnim(seg.band.id, 'pulse', Math.sin(Math.PI * p)); DEMO3.setHoleAnim(seg.band.id, 'popT', p); }
+  }
+  /* 카메라: 고양이(0번)가 내려오는 동안 줌인 추적 → 도착 리액션 후 전체 조망으로 복귀 */
+  var hero = dm.hero;
+  var camGoal = null;
+  if (hero.started && !hero.done) {
+    var hs = hero.curSeg;
+    if (hs && hs.type === 'pop') camGoal = DEMO3.warpGoal(hs.band.partnerId, hs.band.id, hero.curP, hero.curS, 88);
+    else if (hs) camGoal = DEMO3.followAnimalGoal(hero.pi, hs.type === 'spin' ? 88 : 80);
+  } else if (hero.started && hero.done && ts < hero.reactUntil) {
+    camGoal = DEMO3.followAnimalGoal(hero.pi, 88);
+  }
+  DEMO3.setGoalOverride(camGoal);
+  DEMO3.updateCamera(dt);
+  DEMO3.draw(ts, dt);
+  openingRaf = requestAnimationFrame(openingTick);
+}
+function startOpeningDemo() {
+  stopOpeningDemo();
+  if (screen !== 'opening') return;
+  openingLastTs = 0;
+  openingLoopOn = true;
+  openingMakeRound(performance.now());
+  openingRaf = requestAnimationFrame(openingTick);
+}
+function stopOpeningDemo() {
+  openingLoopOn = false;
+  if (openingRaf) { try { cancelAnimationFrame(openingRaf); } catch (e) {} }
+  openingRaf = null;
+  openingDemo = null;
+  try { DEMO3.setGoalOverride(null); } catch (e) {}
+}
+/* 오프닝 터치/클릭/Enter·Space → 데모 정지 + 오디오 잠금 해제 + 설정 화면으로 부드럽게 */
+function enterFromOpening() {
+  if (screen !== 'opening' || openingLeaving) return;
+  openingLeaving = true;
+  stopOpeningDemo();
+  if (cfg.sound) { getAudio(); sfx.enter(); }
+  var op = $('opening-screen');
+  op.classList.add('opening-leave');
+  setTimeout(function () {
+    op.classList.remove('opening-leave');
+    showScreen('setup');
+    openingLeaving = false;
+    var st = $('setup-screen');
+    st.classList.remove('screen-in'); void st.offsetWidth; st.classList.add('screen-in');
+    try { history.replaceState({ al: 'setup' }, ''); } catch (e) {}
+  }, 220);
+}
+
 /* ---------- 화면 전환 · 버튼 ---------- */
 function showScreen(name) {
   screen = name;
+  $('opening-screen').classList.toggle('hidden', name !== 'opening');
   $('setup-screen').classList.toggle('hidden', name !== 'setup');
   $('game-screen').classList.toggle('hidden', name !== 'game');
   syncSoundUI(); syncSpeedUI();
@@ -3365,7 +3654,12 @@ function initSetupUI() {
   $('btn-skip-bar').addEventListener('click', skipIntro);
   $('btn-replay-bar').addEventListener('click', replayIntro);
   $('board-canvas').addEventListener('pointerdown', handleBoardTap);
-  window.addEventListener('resize', function () { R3.resize(); });
+  $('opening-screen').addEventListener('click', function () { enterFromOpening(); });
+  window.addEventListener('keydown', function (e) {
+    if (screen !== 'opening' || openingLeaving) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space') { e.preventDefault(); enterFromOpening(); }
+  });
+  window.addEventListener('resize', function () { R3.resize(); DEMO3.resize(); });
 }
 
 function backToSetup() {
@@ -3378,8 +3672,9 @@ function backToSetup() {
 initSetupUI();
 renderAll();
 syncCamUI();
-showScreen('setup');
+showScreen('opening');
 try { history.replaceState({ al: 'setup' }, ''); } catch (e) {}
+startOpeningDemo();
 
 /* 테스트용 훅 (게임 동작에는 영향 없음) */
 window.__animalLadder = {
@@ -3388,6 +3683,17 @@ window.__animalLadder = {
   mulberry32: mulberry32,
   shortLabel: shortLabel,
   angerTier: angerTier,
+  /* 오프닝 화면 검증용 */
+  getScreen: function () { return screen; },
+  getOpeningState: function () {
+    if (!openingDemo) return { loopOn: openingLoopOn, screen: screen, demo: null };
+    return {
+      loopOn: openingLoopOn, screen: screen, leaving: openingLeaving, roundEnd: openingDemo.roundEnd,
+      runners: openingDemo.runners.map(function (r) { return { pi: r.pi, started: r.started, done: r.done, endCol: r.endCol, segIdx: r.segIdx, segType: r.curSeg ? r.curSeg.type : (r.done ? 'done' : null), reactType: r.reactType, tier: r.tier }; }),
+      scene: DEMO3.getSceneInfo()
+    };
+  },
+  getAudioState: function () { return audioCtx ? audioCtx.state : null; },
   buildRpsScheduleForTest: function (n, seed) {
     var s = buildRpsSchedule(n, mulberry32(seed));
     var ranks = s.ranks.map(function (rk) {

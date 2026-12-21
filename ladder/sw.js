@@ -1,5 +1,5 @@
 /* 동물 사다리 게임 3D 단독 PWA Service Worker — 버전을 올리면 이전 캐시는 자동 삭제됩니다. */
-const SW_VERSION = 'pwa-ladder-v1.0.0-20261221';
+const SW_VERSION = 'pwa-ladder-v1.1.0-20261221';
 const CACHE_PREFIX = 'pwa-ladder-';
 const PRECACHE_URLS = [
   "./",
