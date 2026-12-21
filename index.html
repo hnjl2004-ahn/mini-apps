@@ -86,6 +86,29 @@
       font-weight: 800;
     }
     .install p { margin: 0; color: var(--text); font-size: 18px; }
+    .install-head { margin: 0; font-size: inherit; line-height: inherit; }
+    .install-toggle {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; min-height: 48px; margin: 0; padding: 2px 0;
+      background: transparent; border: 0; border-radius: 12px;
+      color: inherit; font-family: inherit; text-align: left;
+      cursor: pointer; touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .install-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .install-toggle-label {
+      min-width: 0;
+      font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--text);
+      word-break: keep-all;
+    }
+    .install-toggle-hint {
+      flex: 0 0 auto; white-space: nowrap;
+      font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--accent-hi);
+    }
+    .install.collapsed { padding: 8px 12px; }
+    .install.collapsed .install-toggle { min-height: 44px; padding: 4px 0; }
+    .install.collapsed .install-toggle-label { font-size: 18px; line-height: 1.3; }
+    .install-body { margin-top: 6px; }
     .install-btn {
       display: block; width: 100%;
       min-height: 58px;
@@ -137,11 +160,29 @@
 
     /* ── 카테고리 / 카드 ───────────────────────── */
     .cat { margin-top: 28px; }
-    .cat-title {
+    .cat-head { margin: 0 0 10px; font-size: inherit; line-height: inherit; }
+    .cat-toggle {
       display: flex; align-items: center; gap: 8px;
-      margin: 0 0 10px;
+      width: 100%; min-height: 48px; margin: 0; padding: 6px 4px;
+      background: transparent; border: 0; border-radius: 12px;
+      color: inherit; font-family: inherit; text-align: left;
+      cursor: pointer; touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .12s ease;
+    }
+    .cat-toggle:hover { background: rgba(255, 255, 255, .05); }
+    .cat-toggle:active { background: rgba(255, 255, 255, .09); }
+    .cat-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .cat-title {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin: 0;
       font-size: 22px; font-weight: 800; line-height: 1.3;
     }
+    .cat-chev {
+      margin-left: auto; flex: 0 0 auto;
+      color: var(--muted); font-size: 22px; line-height: 1;
+    }
+    .cat.is-collapsed .cat-chev { color: var(--accent-hi); }
     .cat-count {
       margin-left: 2px;
       padding: 2px 10px;
@@ -198,25 +239,37 @@
     </header>
 
     <section id="install-banner" class="install" aria-labelledby="install-title">
-      <h2 id="install-title">📲 홈 화면에 앱으로 설치하기</h2>
-      <p id="install-desc">한 번 설치하면 일반 앱처럼 바로 열리고, 인터넷이 없어도 15개 모두 동작해요.</p>
-      <button id="install-btn" class="install-btn" type="button" hidden>지금 설치하기</button>
-      <p id="install-result" class="install-result" role="status" aria-live="polite" hidden></p>
-      <details id="install-guide" class="guide">
-        <summary>수동 설치 방법 보기 (아이폰 · 삼성 인터넷 · 크롬)</summary>
-        <ul>
-          <li><strong>아이폰(사파리)</strong> — 아래 공유 버튼 <b>⬆️</b> → <b>홈 화면에 추가</b> → <b>추가</b></li>
-          <li><strong>삼성 인터넷</strong> — 메뉴 <b>☰</b> → <b>홈 화면에 추가</b> → <b>추가</b></li>
-          <li><strong>크롬(안드로이드)</strong> — 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b></li>
-        </ul>
-        <p class="guide-note">이미 앱으로 열고 있다면 설치할 필요가 없어요.</p>
-      </details>
+      <h2 class="install-head">
+        <button id="install-toggle" class="install-toggle" type="button" aria-expanded="true" aria-controls="install-body">
+          <span class="install-toggle-label" id="install-title">📲 홈 화면에 앱으로 설치하기</span>
+          <span class="install-toggle-hint" id="install-toggle-hint">접기 ▴</span>
+        </button>
+      </h2>
+      <div id="install-body" class="install-body">
+        <p id="install-desc">한 번 설치하면 일반 앱처럼 바로 열리고, 인터넷이 없어도 15개 모두 동작해요.</p>
+        <button id="install-btn" class="install-btn" type="button" hidden>지금 설치하기</button>
+        <p id="install-result" class="install-result" role="status" aria-live="polite" hidden></p>
+        <details id="install-guide" class="guide">
+          <summary>수동 설치 방법 보기 (아이폰 · 삼성 인터넷 · 크롬)</summary>
+          <ul>
+            <li><strong>아이폰(사파리)</strong> — 아래 공유 버튼 <b>⬆️</b> → <b>홈 화면에 추가</b> → <b>추가</b></li>
+            <li><strong>삼성 인터넷</strong> — 메뉴 <b>☰</b> → <b>홈 화면에 추가</b> → <b>추가</b></li>
+            <li><strong>크롬(안드로이드)</strong> — 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b></li>
+          </ul>
+          <p class="guide-note">이미 앱으로 열고 있다면 설치할 필요가 없어요.</p>
+        </details>
+      </div>
     </section>
 
     <main id="apps">
-      <section class="cat" aria-labelledby="cat-cook">
-        <h2 class="cat-title" id="cat-cook"><span aria-hidden="true">🍳</span> 요리<span class="cat-count">2</span></h2>
-        <div class="grid">
+      <section class="cat" data-cat="cook" aria-labelledby="cat-cook">
+        <h2 class="cat-head">
+          <button class="cat-toggle" type="button" aria-expanded="true" aria-controls="grid-cook">
+            <span class="cat-title" id="cat-cook"><span aria-hidden="true">🍳</span> 요리<span class="cat-count">2</span></span>
+            <span class="cat-chev" aria-hidden="true">▾</span>
+          </button>
+        </h2>
+        <div class="grid" id="grid-cook">
         <a class="app-card" href="apps/recipe-180.html" data-slug="recipe-180">
           <span class="app-icon" aria-hidden="true">📖</span>
           <span class="app-text">
@@ -235,9 +288,14 @@
         </a>
         </div>
       </section>
-      <section class="cat" aria-labelledby="cat-puzzle">
-        <h2 class="cat-title" id="cat-puzzle"><span aria-hidden="true">🧩</span> 퍼즐<span class="cat-count">3</span></h2>
-        <div class="grid">
+      <section class="cat" data-cat="puzzle" aria-labelledby="cat-puzzle">
+        <h2 class="cat-head">
+          <button class="cat-toggle" type="button" aria-expanded="true" aria-controls="grid-puzzle">
+            <span class="cat-title" id="cat-puzzle"><span aria-hidden="true">🧩</span> 퍼즐<span class="cat-count">3</span></span>
+            <span class="cat-chev" aria-hidden="true">▾</span>
+          </button>
+        </h2>
+        <div class="grid" id="grid-puzzle">
         <a class="app-card" href="apps/era-resonance.html" data-slug="era-resonance">
           <span class="app-icon" aria-hidden="true">🧩</span>
           <span class="app-text">
@@ -264,9 +322,14 @@
         </a>
         </div>
       </section>
-      <section class="cat" aria-labelledby="cat-arcade3d">
-        <h2 class="cat-title" id="cat-arcade3d"><span aria-hidden="true">🎮</span> 3D 아케이드<span class="cat-count">4</span></h2>
-        <div class="grid">
+      <section class="cat" data-cat="arcade3d" aria-labelledby="cat-arcade3d">
+        <h2 class="cat-head">
+          <button class="cat-toggle" type="button" aria-expanded="true" aria-controls="grid-arcade3d">
+            <span class="cat-title" id="cat-arcade3d"><span aria-hidden="true">🎮</span> 3D 아케이드<span class="cat-count">4</span></span>
+            <span class="cat-chev" aria-hidden="true">▾</span>
+          </button>
+        </h2>
+        <div class="grid" id="grid-arcade3d">
         <a class="app-card" href="apps/galaga-3d.html" data-slug="galaga-3d">
           <span class="app-icon" aria-hidden="true">👾</span>
           <span class="app-text">
@@ -301,9 +364,14 @@
         </a>
         </div>
       </section>
-      <section class="cat" aria-labelledby="cat-retro">
-        <h2 class="cat-title" id="cat-retro"><span aria-hidden="true">🕹️</span> 2D 레트로/보드<span class="cat-count">6</span></h2>
-        <div class="grid">
+      <section class="cat" data-cat="retro" aria-labelledby="cat-retro">
+        <h2 class="cat-head">
+          <button class="cat-toggle" type="button" aria-expanded="true" aria-controls="grid-retro">
+            <span class="cat-title" id="cat-retro"><span aria-hidden="true">🕹️</span> 2D 레트로/보드<span class="cat-count">6</span></span>
+            <span class="cat-chev" aria-hidden="true">▾</span>
+          </button>
+        </h2>
+        <div class="grid" id="grid-retro">
         <a class="app-card" href="apps/gostop.html" data-slug="gostop">
           <span class="app-icon" aria-hidden="true">🎴</span>
           <span class="app-text">
@@ -358,7 +426,7 @@
 
     <footer class="foot">
       <p>게임 점수·레시피 기록은 이 기기의 브라우저에 저장돼요.</p>
-      <p>미니앱 허브 · pwa-hub-v1.2.0-20261221</p>
+      <p>미니앱 허브 · pwa-hub-v1.3.0-20261221</p>
     </footer>
   </div>
 
@@ -368,10 +436,74 @@
     var installBtn = document.getElementById('install-btn');
     var installResult = document.getElementById('install-result');
     var installDesc = document.getElementById('install-desc');
+    var installBanner = document.getElementById('install-banner');
+    var installToggle = document.getElementById('install-toggle');
+    var installToggleHint = document.getElementById('install-toggle-hint');
+    var installBody = document.getElementById('install-body');
     var guide = document.getElementById('install-guide');
     var standaloneStatus = document.getElementById('standalone-status');
     var swStatus = document.getElementById('sw-status');
     var deferredPrompt = null;
+
+    // ── 접기/펼치기 UI 상태 저장·복원 (localStorage: hub_ui_state_v1) ─────────
+    // 기본값은 모두 펼침. 사용자가 마지막으로 둔 상태를 그대로 복원한다.
+    var UI_STATE_KEY = 'hub_ui_state_v1';
+    var catSections = Array.prototype.slice.call(document.querySelectorAll('section.cat[data-cat]'));
+    var uiState = { installCollapsed: false, collapsed: {} };
+
+    try {
+      var savedUI = JSON.parse(localStorage.getItem(UI_STATE_KEY) || 'null');
+      if (savedUI && typeof savedUI === 'object') {
+        uiState.installCollapsed = savedUI.installCollapsed === true;
+        if (savedUI.collapsed && typeof savedUI.collapsed === 'object') {
+          Object.keys(savedUI.collapsed).forEach(function (k) {
+            if (savedUI.collapsed[k] === true) uiState.collapsed[k] = true;
+          });
+        }
+      }
+    } catch (err) { /* 저장값이 없거나 깨져 있으면 기본(모두 펼침) 상태 */ }
+
+    function saveUIState() {
+      try { localStorage.setItem(UI_STATE_KEY, JSON.stringify(uiState)); } catch (err) {}
+    }
+
+    function applyInstallUI() {
+      var col = !!uiState.installCollapsed;
+      installBanner.classList.toggle('collapsed', col);
+      installToggle.setAttribute('aria-expanded', col ? 'false' : 'true');
+      installToggleHint.textContent = col ? '· 펼치기 ▾' : '접기 ▴';
+      installBody.hidden = col;
+    }
+
+    function applyCatUI(sec) {
+      var id = sec.getAttribute('data-cat');
+      var btn = sec.querySelector('.cat-toggle');
+      var chev = sec.querySelector('.cat-chev');
+      var grid = sec.querySelector('.grid');
+      var col = !!uiState.collapsed[id];
+      sec.classList.toggle('is-collapsed', col);
+      btn.setAttribute('aria-expanded', col ? 'false' : 'true');
+      chev.textContent = col ? '▸' : '▾';
+      grid.hidden = col;
+    }
+
+    applyInstallUI();
+    catSections.forEach(applyCatUI);
+
+    installToggle.addEventListener('click', function () {
+      uiState.installCollapsed = !uiState.installCollapsed;
+      applyInstallUI();
+      saveUIState();
+    });
+
+    catSections.forEach(function (sec) {
+      sec.querySelector('.cat-toggle').addEventListener('click', function () {
+        var id = sec.getAttribute('data-cat');
+        uiState.collapsed[id] = !uiState.collapsed[id];
+        applyCatUI(sec);
+        saveUIState();
+      });
+    });
 
     function setResult(msg, ok) {
       installResult.textContent = msg;
