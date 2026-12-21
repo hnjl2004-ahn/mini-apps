@@ -4494,6 +4494,7 @@
       var sEl = $('#inLibSearch'); if (sEl) sEl.value = '';
       renderLibraryPanel();
       updateStorageInfo();
+      try { window.scrollTo(0, 0); } catch (e) {}
       showToast('📚 보관함에 새 곡으로 추가했어요 (' + durLabel + ')');
     }).catch(function (err) {
       if (isQuotaError(err)) storageQuotaHit = true;
