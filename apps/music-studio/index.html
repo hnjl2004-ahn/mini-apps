@@ -4494,7 +4494,11 @@
       var sEl = $('#inLibSearch'); if (sEl) sEl.value = '';
       renderLibraryPanel();
       updateStorageInfo();
-      try { window.scrollTo(0, 0); } catch (e) {}
+      var firstCard = document.querySelector('#libList .song-card');
+      if (firstCard) {
+        var topY = firstCard.getBoundingClientRect().top + (window.pageYOffset || 0) - 8;
+        try { window.scrollTo(0, Math.max(0, topY)); } catch (e) {}
+      }
       showToast('📚 보관함에 새 곡으로 추가했어요 (' + durLabel + ')');
     }).catch(function (err) {
       if (isQuotaError(err)) storageQuotaHit = true;
