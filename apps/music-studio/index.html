@@ -387,6 +387,44 @@
   .cleanup-empty { margin: 0; font-size: 13px; color: var(--quiet); background: var(--fill); border-radius: 12px; padding: 12px; text-align: center; line-height: 1.5; }
   .cleanup-confirm-text { margin: 0 0 10px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 
+  /* ---------- freeform quick compose (작곡 탭 맨 위) ---------- */
+  .freeform-card { background: var(--card); border-radius: 20px; padding: 16px; min-width: 0; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--key) 45%, transparent); }
+  .freeform-card .sec-head { margin-bottom: 8px; }
+  .freeform-card .sec-head h2 { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 18px; letter-spacing: .005em; }
+  .freeform-card textarea.field { min-height: 84px; }
+  .freeform-card .cta.space { margin-top: 10px; }
+  .freeform-card .cta-note { margin-top: 6px; }
+
+  /* ---------- audio trim editor (✂️ 구간 편집) ---------- */
+  body.trim-open { overflow: hidden; }
+  .trim-overlay { position: fixed; inset: 0; z-index: 75; background: rgba(8, 8, 22, .55); display: flex; align-items: flex-end; justify-content: center; }
+  .trim-sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: 22px 22px 0 0; padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; min-width: 0; box-shadow: 0 -10px 34px rgb(0 0 0 / .28); }
+  .trim-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .trim-head h2 { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 20px; letter-spacing: .005em; }
+  .trim-song { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; overflow-wrap: anywhere; }
+  .trim-status { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; overflow-wrap: anywhere; }
+  .trim-status:empty { display: none; }
+  .trim-wave-wrap { background: var(--fill); border-radius: 14px; padding: 8px; min-width: 0; }
+  .trim-wave { display: block; width: 100%; height: 88px; border-radius: 10px; }
+  .trim-time-total { margin: 6px 2px 0; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-align: right; }
+  .trim-controls { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .trim-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 82px; align-items: center; gap: 8px; min-width: 0; }
+  .trim-row label { font-size: 13.5px; font-weight: 800; color: var(--quiet); }
+  .trim-row input[type="range"] { width: 100%; min-width: 0; height: 44px; accent-color: var(--key); margin: 0; }
+  .trim-num { min-height: 44px; padding: 8px 10px; font-size: 15px; text-align: center; font-variant-numeric: tabular-nums; }
+  .trim-range-info { margin: 0; font-size: 13px; font-weight: 700; color: var(--key-ink); line-height: 1.5; overflow-wrap: anywhere; }
+  .trim-sub { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); overflow-wrap: anywhere; }
+  .trim-actions { display: flex; gap: 8px; }
+  .trim-actions .fill-btn { flex: 1; }
+  .trim-error { background: var(--danger-soft); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .trim-error .audio-error-text { color: var(--danger); }
+  .trim-error .mini-btn.retry { background: var(--card); color: var(--danger); flex: none; }
+  .fill-btn:disabled, .cta:disabled { opacity: .45; }
+  @media (min-width: 720px) {
+    .trim-overlay { align-items: center; padding: 20px; }
+    .trim-sheet { border-radius: 22px; }
+  }
+
   /* ---------- bottom tab bar ---------- */
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
@@ -453,6 +491,17 @@
   <main id="main">
     <!-- ==================== 작곡 탭 ==================== -->
     <section class="panel" id="panel-compose" role="tabpanel" aria-label="작곡">
+      <div class="card freeform-card" id="freeformCard">
+        <div class="sec-head">
+          <h2>✨ 말로 설명해서 바로 만들기</h2>
+          <span class="sec-note">한 줄이면 충분해요</span>
+        </div>
+        <label class="field-label" for="inFreeform" style="margin-top:0">어떤 곡을 만들까요?</label>
+        <textarea class="field area-sm" id="inFreeform" rows="3" maxlength="500" placeholder='예: "비 오는 밤 혼자 듣기 좋은 잔잔한 기타 발라드, 3분 정도"'></textarea>
+        <a id="btnFreeformCreate" class="cta space" href="prompt:음악 스튜디오 작곡 탭에 적은 한 줄 설명대로 실제 곡을 만들어 주세요. 설명은 앱에 저장해 뒀어.">🎵 이 설명으로 바로 곡 만들기</a>
+        <p class="cta-note">설명을 적고 누르면 지금 내용이 저장되고, 양이에게 보내는 메시지 창이 열려요.</p>
+      </div>
+
       <div class="hero-card" id="heroCard">
         <div class="hero-inner">
           <p class="hero-kicker">지금 설정한 곡</p>
@@ -768,6 +817,46 @@
   </div>
 </nav>
 
+<div class="trim-overlay hidden" id="trimOverlay" role="dialog" aria-modal="true" aria-labelledby="trimTitle">
+  <div class="trim-sheet" id="trimSheet">
+    <div class="trim-head">
+      <h2 id="trimTitle">✂️ 구간 편집</h2>
+      <button type="button" class="mini-btn" id="btnTrimClose">닫기</button>
+    </div>
+    <p class="trim-song" id="trimSongName"></p>
+    <p class="trim-status" id="trimStatus" role="status" aria-live="polite"></p>
+    <div class="trim-wave-wrap">
+      <canvas id="trimWave" class="trim-wave" aria-label="오디오 파형"></canvas>
+      <p class="trim-time-total" id="trimTotal">총 길이 —</p>
+    </div>
+    <div class="trim-error hidden" id="trimError" role="alert">
+      <p class="audio-error-text" id="trimErrorText"></p>
+      <button type="button" class="mini-btn retry" id="btnTrimRetry">🔄 다시 시도</button>
+    </div>
+    <div class="trim-controls hidden" id="trimControls">
+      <div class="trim-row">
+        <label for="trimStartRange">시작</label>
+        <input type="range" id="trimStartRange" min="0" max="10" step="0.1" value="0" aria-label="시작 시간 슬라이더">
+        <input type="text" class="field trim-num" id="trimStartInput" inputmode="decimal" autocomplete="off" placeholder="0:00" aria-label="시작 시간 (mm:ss 또는 초)">
+      </div>
+      <div class="trim-row">
+        <label for="trimEndRange">끝</label>
+        <input type="range" id="trimEndRange" min="0" max="10" step="0.1" value="10" aria-label="끝 시간 슬라이더">
+        <input type="text" class="field trim-num" id="trimEndInput" inputmode="decimal" autocomplete="off" placeholder="0:10" aria-label="끝 시간 (mm:ss 또는 초)">
+      </div>
+      <p class="trim-range-info" id="trimRangeInfo"></p>
+      <p class="form-msg err" id="trimRangeMsg" role="alert"></p>
+      <div class="trim-actions">
+        <button type="button" class="fill-btn sm" id="btnTrimPreview">▶ 선택 구간 미리듣기</button>
+      </div>
+      <button type="button" class="cta sec" id="btnTrimDownload">💾 잘라낸 구간 저장(WAV)</button>
+      <button type="button" class="fill-btn" id="btnTrimAddLib">📚 보관함에 새 곡으로 추가</button>
+      <p class="import-status" id="trimSaveStatus" role="status" aria-live="polite"></p>
+    </div>
+    <p class="usage-note" id="trimNote">구간 자르기는 이 앱 안에서 바로 동작해요. 음성/MR 분리·가사 자동 추출·합쳐진 곡 자동 분리는 별도 AI 서버 처리가 필요해요.</p>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <audio id="playerAudio" class="hidden" preload="none"></audio>
 
@@ -784,7 +873,8 @@
     selectedArtist: 'music_selected_artist_v1',
     composeDraft: 'music_compose_draft_v1',
     lyricsDraft: 'music_lyrics_draft_v1',
-    audioRequest: 'music_audio_request_v1'
+    audioRequest: 'music_audio_request_v1',
+    freeformDraft: 'music_freeform_draft_v1'
   };
   var TAB_KEY = 'music_studio_tab_v1';
 
@@ -1901,6 +1991,47 @@
   $('#btnLyricsPrompt').addEventListener('click', function () {
     safeSet(LS.lyricsPending, buildLyricsRequest());
   });
+
+  // ---------- ✨ 말로 설명해서 바로 만들기 (자유 서술 작곡) ----------
+  function isHubWebEnv() {
+    try {
+      if (document.getElementById('pwa-home-tab')) return true;
+      var h = location.hostname || '';
+      if (/\.github\.io$/i.test(h)) return true;
+    } catch (e) {}
+    return false;
+  }
+  function submitFreeform(e) {
+    var ta = $('#inFreeform');
+    var text = String((ta && ta.value) || '').replace(/\s+/g, ' ').trim();
+    if (isHubWebEnv()) {
+      if (e) e.preventDefault();
+      showToast('🌐 웹 허브에서는 곡 요청이 양이에게 전달되지 않아요. 피클 앱에서 이용해 주세요');
+      return;
+    }
+    if (!text) {
+      if (e) e.preventDefault();
+      showToast('✏️ 만들고 싶은 곡을 한 줄로 먼저 적어 주세요');
+      if (ta && ta.focus) ta.focus();
+      return;
+    }
+    safeSet(LS.pending, {
+      requestType: 'song', app: 'music-studio', mode: 'freeform',
+      freeform: text, description: text, text: text,
+      title: '', titleAuto: true, fullAuto: true,
+      summary: '✨ 말로 설명해서 바로 만들기: ' + text,
+      requestedAt: new Date().toISOString()
+    });
+    showToast('✨ 설명을 저장했어요. 메시지 창에서 보내면 양이가 곡을 만들어 드려요');
+  }
+  $('#btnFreeformCreate').addEventListener('click', submitFreeform);
+  (function initFreeformDraft() {
+    var ta = $('#inFreeform');
+    if (!ta) return;
+    var saved = safeGet(LS.freeformDraft, '');
+    if (typeof saved === 'string' && saved) ta.value = saved;
+    ta.addEventListener('input', function () { safeSet(LS.freeformDraft, ta.value); });
+  })();
 
   // ============================================================
   //  ARTIST STYLE TAB
@@ -3437,6 +3568,7 @@
       + '<div class="song-actions">'
       + '<button type="button" class="mini-btn" data-act="lyrics" aria-expanded="false">가사 보기</button>'
       + dlHTML
+      + (isPlayable(s) ? '<button type="button" class="mini-btn trim-btn" data-act="trim">✂️ 구간 자르기</button>' : '')
       + '<button type="button" class="mini-btn" data-act="remix">🎼 조건 불러오기</button>'
       + '<button type="button" class="mini-btn" data-act="rename" aria-expanded="' + (editing ? 'true' : 'false') + '">✏️ 제목 수정</button>'
       + '<button type="button" class="mini-btn danger" data-act="delete">삭제</button>'
@@ -3904,6 +4036,8 @@
       actBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
     } else if (act === 'remix') {
       loadRemix(song);
+    } else if (act === 'trim') {
+      openTrimEditor(song);
     } else if (act === 'pick-audio') {
       if (!localDbSupported) {
         setImportStatus('이 브라우저에서는 폰 저장소(IndexedDB)를 사용할 수 없어요.', 'err');
@@ -3937,6 +4071,611 @@
     var card = e.target.closest('.song-card');
     var msg = card && card.querySelector('[data-edit-msg]');
     if (msg) msg.textContent = '';
+  });
+
+  // ============================================================
+  //  ✂️ AUDIO TRIM EDITOR (구간 자르기 · WAV 저장 · 보관함에 새 곡 추가)
+  // ============================================================
+  var TRIM_MIN_SEC = 1;
+  var trim = {
+    open: false, song: null, ctx: null, buffer: null, peaks: null,
+    total: 0, start: 0, end: 0, loading: false, busy: false,
+    source: null, playing: false, playPos: 0, playFrom: 0, playTo: 0,
+    playStartedAt: 0, raf: 0, encoded: null, lastAction: 'load', lastFocus: null
+  };
+
+  function trimRound1(v) { return Math.round(v * 10) / 10; }
+  function trimCtxClass() { return window.AudioContext || window.webkitAudioContext || null; }
+  function trimClock(sec) {
+    sec = Math.max(0, Number(sec) || 0);
+    var m = Math.floor(sec / 60);
+    var s = sec - m * 60;
+    var sStr;
+    if (Math.abs(s - Math.round(s)) < 0.05) sStr = String(Math.round(s));
+    else sStr = s.toFixed(1);
+    if (sStr.indexOf('.') >= 0) { if (parseFloat(sStr) < 10) sStr = '0' + sStr; }
+    else sStr = ('0' + sStr).slice(-2);
+    return m + ':' + sStr;
+  }
+  function trimFileTime(sec) {
+    sec = Math.max(0, Number(sec) || 0);
+    return Math.abs(sec - Math.round(sec)) < 0.05 ? String(Math.round(sec)) : sec.toFixed(1);
+  }
+  function trimParseInput(raw) {
+    var s = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+    if (!s) return NaN;
+    var m = s.match(/^(\d+)\s*:\s*(\d{1,2}(?:\.\d+)?)$/);
+    if (m) return parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+    m = s.match(/^(\d+(?:\.\d+)?)$/);
+    if (m) return parseFloat(m[1]);
+    if (/[분초]/.test(s)) {
+      var mm = s.match(/(\d+(?:\.\d+)?)\s*분/);
+      var ss = s.match(/(\d+(?:\.\d+)?)\s*초/);
+      var v = (mm ? parseFloat(mm[1]) * 60 : 0) + (ss ? parseFloat(ss[1]) : 0);
+      if (v > 0) return v;
+    }
+    return NaN;
+  }
+  function trimWavFileName(song, s, e) {
+    var title = safeFileName(song && song.title ? song.title : '곡');
+    return title + '_' + trimFileTime(s) + '-' + trimFileTime(e) + '.wav';
+  }
+  function trimFormatBytes(n) {
+    n = Number(n) || 0;
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+    return n + ' B';
+  }
+  function trimSetMsg(msg) {
+    var el = $('#trimRangeMsg');
+    if (el) el.textContent = msg || '';
+  }
+  function trimSetSaveStatus(text, cls) {
+    var el = $('#trimSaveStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'import-status' + (text && cls ? ' ' + cls : '');
+  }
+  function trimSetBusy(b) {
+    trim.busy = !!b;
+    var dis = trim.busy || trim.loading || !trim.buffer;
+    ['#btnTrimPreview', '#btnTrimDownload', '#btnTrimAddLib'].forEach(function (sel) {
+      var el = $(sel); if (el) el.disabled = dis;
+    });
+  }
+  function trimShowError(msg, action) {
+    trim.lastAction = action || trim.lastAction || 'load';
+    var box = $('#trimError'), txt = $('#trimErrorText');
+    if (txt) txt.textContent = msg || '문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
+    if (box) box.classList.remove('hidden');
+    trimSetSaveStatus('', '');
+    trimSetBusy(false);
+  }
+  function trimHideError() {
+    var box = $('#trimError'); if (box) box.classList.add('hidden');
+    var txt = $('#trimErrorText'); if (txt) txt.textContent = '';
+  }
+  function describeTrimError(err) {
+    if (err && err.trimCode === 'no-audioctx') return '이 기기·브라우저에서는 오디오 편집(Web Audio)을 지원하지 않아요.';
+    if (err && err.trimCode === 'fetch') return '음원 파일을 불러오지 못했어요. 연결 상태나 파일을 확인한 뒤 다시 시도해 주세요.';
+    if (err && err.trimCode === 'missing') return '저장된 음원을 찾지 못했어요. 음원을 다시 불러온 뒤 시도해 주세요.';
+    if (err && err.trimCode === 'no-indexeddb') return '이 브라우저에서는 폰 저장소를 사용할 수 없어 음원을 읽지 못했어요.';
+    if (err && err.trimCode === 'decode') return '음원을 분석하지 못했어요. 파일이 손상됐거나 지원하지 않는 형식일 수 있어요.';
+    if (isQuotaError(err)) return '폰 저장 공간이 부족해 보관함에 추가하지 못했어요. 🧹 정리 도우미로 공간을 비운 뒤 다시 시도해 주세요.';
+    if (err && (err.name === 'RangeError' || /memory|alloc/i.test(String(err.message || '')))) return '메모리가 부족해 WAV를 만들지 못했어요. 구간을 더 짧게 잘라 다시 시도해 주세요.';
+    if (err && /empty-range/.test(String(err.message || ''))) return '선택한 구간이 너무 짧아 WAV를 만들 수 없어요.';
+    return '작업 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+
+  function trimSyncUI() {
+    var total = trim.total || 0;
+    var sR = $('#trimStartRange'), eR = $('#trimEndRange');
+    var sI = $('#trimStartInput'), eI = $('#trimEndInput');
+    if (sR) { sR.min = '0'; sR.max = String(total); sR.value = String(trim.start); }
+    if (eR) { eR.min = '0'; eR.max = String(total); eR.value = String(trim.end); }
+    if (sI) sI.value = trimClock(trim.start);
+    if (eI) eI.value = trimClock(trim.end);
+    var info = $('#trimRangeInfo');
+    if (info) {
+      var len = Math.max(0, trim.end - trim.start);
+      var lenTxt = formatDuration(Math.max(1, Math.round(len))) || (len.toFixed(1) + '초');
+      info.innerHTML = '선택 구간 <b>' + esc(trimClock(trim.start)) + ' ~ ' + esc(trimClock(trim.end)) + '</b> · 길이 ' + esc(lenTxt)
+        + '<span class="trim-sub">파일명: ' + esc(trimWavFileName(trim.song, trim.start, trim.end)) + '</span>';
+    }
+    var totalEl = $('#trimTotal');
+    if (totalEl) totalEl.textContent = '총 길이 ' + trimClock(total);
+  }
+
+  function trimSetRange(s, e, opts) {
+    opts = opts || {};
+    var total = trim.total;
+    if (!total) return false;
+    s = Math.max(0, Math.min(total, s));
+    e = Math.max(0, Math.min(total, e));
+    if (!isFinite(s) || !isFinite(e)) return false;
+    if (e <= s || e - s < TRIM_MIN_SEC - 0.001) {
+      if (!opts.clamp) {
+        trimSetMsg(e <= s ? '끝 시간은 시작 시간보다 커야 해요.' : '구간은 최소 1초 이상이어야 해요.');
+        return false;
+      }
+      if (opts.which === 'start') {
+        s = Math.min(s, e - TRIM_MIN_SEC);
+        if (s < 0) { s = 0; e = Math.min(total, TRIM_MIN_SEC); }
+      } else {
+        e = Math.max(e, s + TRIM_MIN_SEC);
+        if (e > total) { e = total; s = Math.max(0, e - TRIM_MIN_SEC); }
+      }
+      if (e - s < TRIM_MIN_SEC - 0.001) return false;
+    }
+    s = trimRound1(s); e = trimRound1(e);
+    if (e - s < TRIM_MIN_SEC - 0.001) return false;
+    if (trim.start === s && trim.end === e) { trimSetMsg(''); return true; }
+    trim.start = s; trim.end = e;
+    trim.encoded = null;
+    trimSetMsg('');
+    trimSyncUI();
+    drawTrimWave();
+    return true;
+  }
+
+  function trimCommitInputs() {
+    if (!trim.buffer) return false;
+    var s = trimParseInput($('#trimStartInput') ? $('#trimStartInput').value : '');
+    var e = trimParseInput($('#trimEndInput') ? $('#trimEndInput').value : '');
+    var total = trim.total;
+    var msg = '';
+    if (isNaN(s) || isNaN(e)) msg = '시간은 0:05 같은 mm:ss 형식이나 초 단위(예: 5)로 적어 주세요.';
+    else if (s < 0 || e < 0 || s > total || e > total + 0.05) msg = '시간은 0:00 ~ ' + trimClock(total) + ' 안에서 정해 주세요.';
+    else if (e <= s) msg = '끝 시간은 시작 시간보다 커야 해요.';
+    else if (e - s < TRIM_MIN_SEC - 0.001) msg = '구간은 최소 1초 이상이어야 해요.';
+    if (msg) { trimSetMsg(msg); return false; }
+    trim.start = trimRound1(s);
+    trim.end = trimRound1(Math.min(e, total));
+    trim.encoded = null;
+    trimSetMsg('');
+    trimSyncUI();
+    drawTrimWave();
+    return true;
+  }
+
+  function trimComputePeaks(buf, n) {
+    var peaks = new Array(n);
+    var chN = Math.min(2, Math.max(1, buf.numberOfChannels || 1));
+    var chans = [];
+    for (var c = 0; c < chN; c++) chans.push(buf.getChannelData(c));
+    var len = buf.length || 0;
+    for (var i = 0; i < n; i++) {
+      var s0 = Math.floor(i * len / n), s1 = Math.floor((i + 1) * len / n);
+      if (s1 <= s0) s1 = Math.min(len, s0 + 1);
+      var stride = Math.max(1, Math.floor((s1 - s0) / 300));
+      var peak = 0;
+      for (var c2 = 0; c2 < chN; c2++) {
+        var d = chans[c2];
+        for (var j = s0; j < s1; j += stride) {
+          var v = d[j]; if (v < 0) v = -v;
+          if (v > peak) peak = v;
+        }
+      }
+      peaks[i] = peak;
+    }
+    var mx = 0;
+    for (i = 0; i < n; i++) if (peaks[i] > mx) mx = peaks[i];
+    var norm = mx > 0.02 ? Math.min(1, 0.92 / mx) : 1;
+    for (i = 0; i < n; i++) peaks[i] = Math.min(1, Math.pow(peaks[i] * norm, 0.75));
+    return peaks;
+  }
+
+  function drawTrimWave() {
+    var cv = $('#trimWave');
+    if (!cv) return;
+    var w = Math.max(200, Math.floor(cv.clientWidth || 320));
+    var h = 88;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    var g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    var cs = getComputedStyle(document.documentElement);
+    var colKey = (cs.getPropertyValue('--key') || '').trim() || '#5B3DF5';
+    var colFaint = (cs.getPropertyValue('--faint') || '').trim() || '#6E6E86';
+    var colFill2 = (cs.getPropertyValue('--fill-2') || '').trim() || '#E6E6F1';
+    var colText = (cs.getPropertyValue('--text') || '').trim() || '#15151E';
+    g.fillStyle = colFill2;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(0, 0, w, h, 10); else g.rect(0, 0, w, h);
+    g.fill();
+    var peaks = trim.peaks;
+    if (!peaks || !peaks.length || !trim.total) {
+      g.fillStyle = colFaint;
+      g.font = '600 12px Pretendard, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(trim.loading ? '파형 준비 중…' : '파형을 불러오면 여기에 표시돼요', w / 2, h / 2);
+      return;
+    }
+    var n = peaks.length, mid = h / 2, maxH = h / 2 - 8;
+    var x1 = Math.max(0, Math.min(w, (trim.start / trim.total) * w));
+    var x2 = Math.max(0, Math.min(w, (trim.end / trim.total) * w));
+    g.globalAlpha = 0.14;
+    g.fillStyle = colKey;
+    g.fillRect(x1, 0, Math.max(0, x2 - x1), h);
+    g.globalAlpha = 1;
+    var slot = w / n, bw = Math.max(1.4, slot * 0.62);
+    g.lineCap = 'round';
+    for (var i = 0; i < n; i++) {
+      var cx = (i + 0.5) * slot;
+      var inSel = cx >= x1 && cx <= x2;
+      var amp = Math.max(0.03, peaks[i]);
+      var bh = Math.max(1.5, amp * maxH);
+      g.strokeStyle = inSel ? colKey : colFaint;
+      g.globalAlpha = inSel ? 1 : 0.45;
+      g.lineWidth = bw;
+      g.beginPath(); g.moveTo(cx, mid - bh); g.lineTo(cx, mid + bh); g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.strokeStyle = colKey; g.lineWidth = 2;
+    [x1, x2].forEach(function (x) {
+      g.beginPath(); g.moveTo(x, 1); g.lineTo(x, h - 1); g.stroke();
+    });
+    if (trim.playing) {
+      var px = Math.max(0, Math.min(w, (trim.playPos / trim.total) * w));
+      g.strokeStyle = colText; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(px, 0); g.lineTo(px, h); g.stroke();
+    }
+  }
+
+  function trimStopPreview() {
+    if (trim.raf) { try { cancelAnimationFrame(trim.raf); } catch (e) {} trim.raf = 0; }
+    if (trim.source) {
+      try { trim.source.onended = null; } catch (e) {}
+      try { trim.source.stop(); } catch (e) {}
+      try { trim.source.disconnect(); } catch (e) {}
+      trim.source = null;
+    }
+    trim.playing = false;
+    var b = $('#btnTrimPreview');
+    if (b) b.textContent = '▶ 선택 구간 미리듣기';
+    trim.playPos = 0;
+    if (trim.open) drawTrimWave();
+  }
+
+  function trimStartPreview() {
+    if (!trim.buffer || !trim.ctx || trim.loading) return;
+    if (trim.playing) { trimStopPreview(); return; }
+    if (!trimCommitInputs()) return;
+    try {
+      if (trim.ctx.state === 'suspended' && trim.ctx.resume) { try { trim.ctx.resume(); } catch (e) {} }
+      var src = trim.ctx.createBufferSource();
+      src.buffer = trim.buffer;
+      var gain = trim.ctx.createGain();
+      gain.gain.value = 1;
+      src.connect(gain);
+      gain.connect(trim.ctx.destination);
+      trim.source = src;
+      trim.playing = true;
+      trim.playFrom = trim.start;
+      trim.playTo = trim.end;
+      trim.playPos = trim.start;
+      trim.playStartedAt = trim.ctx.currentTime;
+      src.onended = function () { if (trim.source === src) trimStopPreview(); };
+      src.start(0, trim.start, Math.max(0.05, trim.end - trim.start));
+      var b = $('#btnTrimPreview');
+      if (b) b.textContent = '⏹ 미리듣기 정지';
+      var tick = function () {
+        if (!trim.playing || !trim.ctx) return;
+        var pos = trim.playFrom + (trim.ctx.currentTime - trim.playStartedAt);
+        if (pos > trim.playTo) pos = trim.playTo;
+        trim.playPos = pos;
+        drawTrimWave();
+        trim.raf = requestAnimationFrame(tick);
+      };
+      trim.raf = requestAnimationFrame(tick);
+      trimHideError();
+    } catch (e) {
+      trimStopPreview();
+      trimShowError('미리듣기를 시작하지 못했어요. 다시 시도해 주세요.', 'preview');
+    }
+  }
+
+  function trimEncodeWav() {
+    var buf = trim.buffer;
+    if (!buf) throw new Error('no-buffer');
+    var sr = buf.sampleRate;
+    var s0 = Math.max(0, Math.floor(trim.start * sr));
+    var s1 = Math.min(buf.length, Math.floor(trim.end * sr));
+    var frames = s1 - s0;
+    if (frames <= 0) throw new Error('empty-range');
+    var ch = Math.min(2, Math.max(1, buf.numberOfChannels));
+    var dataSize = frames * ch * 2;
+    var ab = new ArrayBuffer(44 + dataSize);
+    var dv = new DataView(ab);
+    function wstr(off, str) { for (var k = 0; k < str.length; k++) dv.setUint8(off + k, str.charCodeAt(k)); }
+    wstr(0, 'RIFF'); dv.setUint32(4, 36 + dataSize, true); wstr(8, 'WAVE');
+    wstr(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true);
+    wstr(36, 'data'); dv.setUint32(40, dataSize, true);
+    var chans = [];
+    for (var c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+    var off = 44;
+    for (var i = 0; i < frames; i++) {
+      var idx = s0 + i;
+      for (var c2 = 0; c2 < ch; c2++) {
+        var v = chans[c2][idx];
+        if (v > 1) v = 1; else if (v < -1) v = -1;
+        dv.setInt16(off, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+        off += 2;
+      }
+    }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+
+  function trimBuildWav() {
+    if (!trim.buffer) { trimShowError('구간 정보를 불러오지 못했어요. 다시 시도해 주세요.', 'load'); return null; }
+    if (!trimCommitInputs()) return null;
+    var key = trim.start.toFixed(1) + '-' + trim.end.toFixed(1);
+    if (trim.encoded && trim.encoded.key === key) return trim.encoded;
+    var blob = trimEncodeWav();
+    trim.encoded = { key: key, blob: blob, fileName: trimWavFileName(trim.song, trim.start, trim.end) };
+    return trim.encoded;
+  }
+
+  function trimDownloadWav() {
+    if (trim.busy || trim.loading) return;
+    trimHideError();
+    try {
+      var enc = trimBuildWav();
+      if (!enc) return;
+      trimSetBusy(true);
+      var url = URL.createObjectURL(enc.blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = enc.fileName; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 4000);
+      trimSetSaveStatus('💾 ' + enc.fileName + ' (' + trimFormatBytes(enc.blob.size) + ') 저장을 시작했어요. 보관함에 남기려면 아래 📚 버튼을 눌러 주세요.', 'ok');
+      showToast('💾 WAV 저장: ' + enc.fileName);
+      trimSetBusy(false);
+    } catch (err) {
+      trimSetBusy(false);
+      trimShowError(describeTrimError(err), 'download');
+    }
+  }
+
+  function trimAddToLibrary() {
+    if (trim.busy || trim.loading) return;
+    trimHideError();
+    var enc;
+    try { enc = trimBuildWav(); if (!enc) return; } catch (err) { trimShowError(describeTrimError(err), 'add'); return; }
+    if (!localDbSupported) {
+      trimShowError('이 브라우저에서는 폰 저장소(IndexedDB)를 사용할 수 없어 보관함에 추가할 수 없어요.', 'add');
+      return;
+    }
+    trimSetBusy(true);
+    trimSetSaveStatus('📚 보관함에 새 곡으로 저장하는 중이에요…', '');
+    var song = trim.song;
+    var s0 = trim.start, e0 = trim.end;
+    var sec = Math.max(1, Math.round(e0 - s0));
+    var durLabel = formatDuration(sec) || (sec + '초');
+    var title = ((song && song.title) ? song.title : '곡') + ' (' + trimClock(s0) + '~' + trimClock(e0) + ')';
+    var id = 'trim-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    var rec = { id: id, blob: enc.blob, fileName: enc.fileName, mimeType: 'audio/wav', size: enc.blob.size, savedAt: new Date().toISOString() };
+    idbPut(rec).then(function () {
+      revokeLocalUrl(id);
+      localAudioIds[id] = true;
+      localAudioSizes[id] = rec.size;
+      localAudioMeta[id] = { fileName: rec.fileName, mimeType: rec.mimeType, size: rec.size, savedAt: rec.savedAt };
+      storageQuotaHit = false;
+      libraryRaw = loadLibraryRaw();
+      var raw = {
+        id: id, title: title,
+        genre: (song && song.genre) || '',
+        duration: durLabel, durationSec: sec,
+        moods: (song && song.moods ? song.moods : []).slice(),
+        vocal: (song && song.vocal) || '',
+        instruments: (song && song.instruments ? song.instruments : []).slice(),
+        artistStyle: (song && song.artistStyle) || null,
+        theme: (song && song.theme) || '',
+        lyrics: (song && song.lyrics) || '',
+        audioPath: '', sourceType: 'local', source: 'local',
+        createdAt: new Date().toISOString(), favorite: false,
+        tags: ['구간 편집', 'WAV'],
+        trimmedFrom: (song && song.id) || '', trimStart: s0, trimEnd: e0
+      };
+      libraryRaw.push(raw);
+      safeSet(LS.library, libraryRaw);
+      trimSetBusy(false);
+      closeTrimEditor();
+      libState.q = ''; libState.genre = ''; libState.mood = ''; libState.artist = ''; libState.length = ''; libState.fav = false; libState.src = 'all';
+      var sEl = $('#inLibSearch'); if (sEl) sEl.value = '';
+      renderLibraryPanel();
+      updateStorageInfo();
+      showToast('📚 보관함에 새 곡으로 추가했어요 (' + durLabel + ')');
+    }).catch(function (err) {
+      if (isQuotaError(err)) storageQuotaHit = true;
+      trimSetBusy(false);
+      trimShowError(describeTrimError(err), 'add');
+      renderStorageUI();
+    });
+  }
+
+  function blobToArrayBuffer(blob) {
+    if (blob && typeof blob.arrayBuffer === 'function') return blob.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(fr.result); };
+        fr.onerror = function () { reject(fr.error || new Error('file-read-error')); };
+        fr.readAsArrayBuffer(blob);
+      } catch (e) { reject(e); }
+    });
+  }
+  function getTrimArrayBuffer(song) {
+    if (song.audioPath) {
+      return fetch(song.audioPath).then(function (res) {
+        if (!res.ok) throw { trimCode: 'fetch' };
+        return res.arrayBuffer();
+      }, function () { throw { trimCode: 'fetch' }; });
+    }
+    var cached = localAudioBlobs[song.id];
+    if (cached && cached.blob) return blobToArrayBuffer(cached.blob);
+    if (!localDbSupported) return Promise.reject({ trimCode: 'no-indexeddb' });
+    return idbGet(song.id).then(function (rec) {
+      if (!rec || !rec.blob) throw { trimCode: 'missing' };
+      localAudioBlobs[song.id] = { blob: rec.blob, mimeType: rec.mimeType || '', fileName: rec.fileName || '' };
+      return blobToArrayBuffer(rec.blob);
+    });
+  }
+  function decodeTrimBuffer(ab) {
+    return new Promise(function (resolve, reject) {
+      var ctx = trim.ctx;
+      if (!ctx) { reject({ trimCode: 'no-audioctx' }); return; }
+      var done = false;
+      function ok(buf) { if (!done) { done = true; resolve(buf); } }
+      function fail(err) { if (!done) { done = true; reject({ trimCode: 'decode', message: String(err && err.message || err) }); } }
+      try {
+        var p = ctx.decodeAudioData(ab, ok, fail);
+        if (p && typeof p.then === 'function') p.then(ok, fail);
+      } catch (e) { fail(e); }
+    });
+  }
+
+  function loadTrimAudio(song) {
+    if (!song) return;
+    trim.loading = true;
+    trimHideError();
+    var st = $('#trimStatus'); if (st) st.textContent = '🎧 음원을 불러오고 파형을 그리는 중이에요…';
+    var ctl = $('#trimControls'); if (ctl) ctl.classList.add('hidden');
+    var tt = $('#trimTotal'); if (tt) tt.textContent = '총 길이 불러오는 중…';
+    trimSetBusy(false);
+    drawTrimWave();
+    if (!trim.ctx) { trim.loading = false; trimShowError(describeTrimError({ trimCode: 'no-audioctx' }), 'load'); return; }
+    getTrimArrayBuffer(song).then(function (ab) {
+      return decodeTrimBuffer(ab);
+    }).then(function (buf) {
+      if (!trim.open || trim.song !== song) return;
+      var dur = buf ? Number(buf.duration) : 0;
+      if (!buf || !isFinite(dur) || dur <= 0) throw { trimCode: 'decode' };
+      trim.buffer = buf;
+      trim.total = Math.max(TRIM_MIN_SEC, Math.floor(dur * 10) / 10);
+      if (dur < TRIM_MIN_SEC) trim.total = dur;
+      trim.peaks = trimComputePeaks(buf, 180);
+      trim.start = 0;
+      trim.end = trim.total;
+      trim.encoded = null;
+      trim.loading = false;
+      var ctl2 = $('#trimControls'); if (ctl2) ctl2.classList.remove('hidden');
+      trimSyncUI();
+      trimSetBusy(false);
+      var st2 = $('#trimStatus'); if (st2) st2.textContent = '파형을 준비했어요. 시작·끝을 조정한 뒤 미리듣거나 WAV로 저장해 보세요.';
+      drawTrimWave();
+    }).catch(function (err) {
+      if (!trim.open || trim.song !== song) return;
+      trim.loading = false;
+      var tt2 = $('#trimTotal'); if (tt2) tt2.textContent = '총 길이 —';
+      var st3 = $('#trimStatus'); if (st3) st3.textContent = '';
+      trimShowError(describeTrimError(err), 'load');
+    });
+  }
+
+  function trimResetUI() {
+    trimStopPreview();
+    trimHideError();
+    trimSetMsg('');
+    trimSetSaveStatus('', '');
+    var st = $('#trimStatus'); if (st) st.textContent = '';
+    var ctl = $('#trimControls'); if (ctl) ctl.classList.add('hidden');
+    var tt = $('#trimTotal'); if (tt) tt.textContent = '총 길이 —';
+    var info = $('#trimRangeInfo'); if (info) info.textContent = '';
+    trimSetBusy(false);
+  }
+
+  function openTrimEditor(song) {
+    if (!song) return;
+    trimStopPreview();
+    if (trim.ctx && trim.ctx.state !== 'closed') { try { trim.ctx.close(); } catch (e) {} }
+    trim.ctx = null;
+    trim.buffer = null; trim.peaks = null; trim.total = 0; trim.start = 0; trim.end = 0;
+    trim.song = song; trim.loading = true; trim.open = true; trim.lastAction = 'load'; trim.encoded = null;
+    trim.lastFocus = document.activeElement;
+    var AC = trimCtxClass();
+    if (AC) {
+      try { trim.ctx = new AC(); } catch (e) { trim.ctx = null; }
+      if (trim.ctx && trim.ctx.state === 'suspended' && trim.ctx.resume) { try { trim.ctx.resume(); } catch (e) {} }
+    }
+    var nm = $('#trimSongName');
+    if (nm) nm.textContent = '🎵 ' + song.title + (song.durationLabel ? ' · ' + song.durationLabel : '');
+    $('#trimOverlay').classList.remove('hidden');
+    document.body.classList.add('trim-open');
+    trimResetUI();
+    var sheet = $('#trimSheet'); if (sheet) sheet.scrollTop = 0;
+    drawTrimWave();
+    if (!trim.ctx) {
+      trim.loading = false;
+      trimShowError(describeTrimError({ trimCode: 'no-audioctx' }), 'load');
+      return;
+    }
+    loadTrimAudio(song);
+    setTimeout(function () { var cb = $('#btnTrimClose'); if (cb && cb.focus) { try { cb.focus(); } catch (e) {} } }, 30);
+  }
+
+  function closeTrimEditor() {
+    if (!trim.open && $('#trimOverlay').classList.contains('hidden')) return;
+    trimStopPreview();
+    trim.open = false;
+    trim.song = null;
+    trim.buffer = null; trim.peaks = null; trim.total = 0; trim.loading = false; trim.busy = false;
+    trim.encoded = null;
+    if (trim.ctx && trim.ctx.state !== 'closed') { try { trim.ctx.close(); } catch (e) {} }
+    trim.ctx = null;
+    $('#trimOverlay').classList.add('hidden');
+    document.body.classList.remove('trim-open');
+    if (trim.lastFocus && trim.lastFocus.focus) { try { trim.lastFocus.focus(); } catch (e) {} }
+    trim.lastFocus = null;
+  }
+
+  $('#btnTrimClose').addEventListener('click', closeTrimEditor);
+  $('#trimOverlay').addEventListener('click', function (e) { if (e.target === $('#trimOverlay')) closeTrimEditor(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && trim.open) closeTrimEditor(); });
+  window.addEventListener('resize', function () { if (trim.open) drawTrimWave(); });
+  $('#trimStartRange').addEventListener('input', function (e) {
+    if (!trim.buffer) return;
+    trimStopPreview();
+    trimSetRange(parseFloat(e.target.value), trim.end, { clamp: true, which: 'start' });
+  });
+  $('#trimEndRange').addEventListener('input', function (e) {
+    if (!trim.buffer) return;
+    trimStopPreview();
+    trimSetRange(trim.start, parseFloat(e.target.value), { clamp: true, which: 'end' });
+  });
+  $('#trimStartInput').addEventListener('change', function () { trimCommitInputs(); });
+  $('#trimEndInput').addEventListener('change', function () { trimCommitInputs(); });
+  ['#trimStartInput', '#trimEndInput'].forEach(function (sel) {
+    $(sel).addEventListener('input', function () { trimSetMsg(''); });
+    $(sel).addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); trimCommitInputs(); try { e.target.blur(); } catch (er) {} }
+    });
+  });
+  $('#btnTrimPreview').addEventListener('click', trimStartPreview);
+  $('#btnTrimDownload').addEventListener('click', trimDownloadWav);
+  $('#btnTrimAddLib').addEventListener('click', trimAddToLibrary);
+  $('#btnTrimRetry').addEventListener('click', function () {
+    trimHideError();
+    if (trim.lastAction === 'add') { trimAddToLibrary(); return; }
+    if (trim.lastAction === 'download') { trimDownloadWav(); return; }
+    if (trim.lastAction === 'preview') { trimStartPreview(); return; }
+    if (trim.song) {
+      if (!trim.ctx) {
+        var AC = trimCtxClass();
+        if (AC) { try { trim.ctx = new AC(); } catch (e) { trim.ctx = null; } }
+        if (trim.ctx && trim.ctx.state === 'suspended' && trim.ctx.resume) { try { trim.ctx.resume(); } catch (e) {} }
+      }
+      loadTrimAudio(trim.song);
+    }
   });
 
   // ============================================================
