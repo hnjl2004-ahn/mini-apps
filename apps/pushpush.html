@@ -526,9 +526,67 @@
             z-index: 9999; text-align: center;
         }
         #nav-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* ---------- 오프닝 화면 (2G 피처폰 LCD 감성) ---------- */
+        #opening-screen { position: fixed; inset: 0; z-index: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 38%, #2a3348 0%, #121826 55%, #070a10 100%); padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 10px); overflow: hidden; touch-action: manipulation; transition: opacity .22s ease, transform .22s ease; }
+        #opening-screen.opening-leave { opacity: 0; transform: scale(.97); pointer-events: none; }
+        #opening-screen.opening-stopped * { animation: none !important; }
+        .op-phone { width: 100%; max-width: 396px; height: 100%; max-height: 820px; display: flex; flex-direction: column; background: linear-gradient(145deg, #e3e8f0 0%, #b5bfce 50%, #96a2b5 100%); border-radius: 34px 34px 40px 40px; border: 3px solid #7c8799; padding: 12px 14px 12px; box-shadow: 0 18px 44px rgba(0, 0, 0, .7), inset 0 2px 4px rgba(255, 255, 255, .9), inset 0 -4px 8px rgba(40, 50, 70, .5); }
+        .op-earpiece { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 8px; }
+        .op-speaker { width: 60px; height: 6px; border-radius: 4px; background: #2b3240; box-shadow: inset 0 2px 2px #000, 0 1px 0 rgba(255, 255, 255, .6); }
+        .op-brand { font-weight: 900; font-size: 11px; letter-spacing: 3px; color: #364154; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+        .op-bezel { flex: 1; min-height: 0; display: flex; background: #1c222e; border-radius: 18px; padding: 9px; border: 2px solid #485369; box-shadow: inset 0 3px 10px rgba(0, 0, 0, .9); overflow: hidden; }
+        .op-lcd { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #eef4eb; border-radius: 8px; border: 2px solid #0d1117; overflow: hidden; }
+        .op-status { flex: none; height: 22px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; background: linear-gradient(180deg, #1b365d 0%, #0f213d 100%); color: #fff; font-size: 10.5px; letter-spacing: .5px; white-space: nowrap; }
+        .op-status .op-sig { color: #4cd137; letter-spacing: 1px; }
+        .op-head { flex: none; text-align: center; padding: 12px 10px 6px; background: linear-gradient(180deg, #dcebd3 0%, #cde0c2 100%); border-bottom: 2px solid #8ea684; }
+        .op-title { font-family: Galmuri11, 'Press Start 2P', Pretendard, sans-serif; font-weight: 900; font-size: clamp(34px, 11vw, 46px); line-height: 1.05; letter-spacing: 2px; color: #16301a; text-shadow: 2px 2px 0 #9fce8d, 4px 4px 0 #f6fff1; }
+        .op-sub { margin-top: 5px; font-size: 12px; font-weight: 800; color: #2c5e20; letter-spacing: -.01em; }
+        .op-stage { position: relative; flex: 1; min-height: 140px; background: #b9cfa9; overflow: hidden; }
+        #opening-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+        .op-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(20, 40, 20, .10) 0 1px, rgba(255, 255, 255, 0) 1px 3px); mix-blend-mode: multiply; }
+        .op-chips { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 8px 8px 0; background: #dce8d5; }
+        .op-chip { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 28px; padding: 2px 4px; border-radius: 7px; border: 1.5px solid #7d9973; background: #f6fbf3; color: #1d2b1a; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+        .op-cta-wrap { flex: none; padding: 8px 8px 9px; background: #dce8d5; }
+        .opening-cta { width: 100%; min-height: 58px; border-radius: 13px; border: 2px solid #0d3310; background: linear-gradient(180deg, #ff9a1f 0%, #e85d00 100%); color: #fff; font-family: 'Pretendard', sans-serif; font-weight: 900; font-size: 19px; letter-spacing: -.01em; text-shadow: 1px 1px 0 #6b2500; box-shadow: 0 4px 0 #8a3300, 0 8px 16px rgba(180, 70, 0, .35); animation: openingCtaPulse 1.25s ease-in-out infinite; touch-action: manipulation; }
+        .opening-cta:active { animation: none; transform: translateY(3px); box-shadow: 0 1px 0 #8a3300; }
+        @keyframes openingCtaPulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.02); } }
+        .op-keypad { flex: none; height: 8px; display: flex; justify-content: center; gap: 26px; align-items: center; margin-top: 8px; }
+        .op-keypad span { width: 34px; height: 5px; border-radius: 4px; background: #6f7b90; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .35); }
+        @media (prefers-reduced-motion: reduce) { .opening-cta { animation: none; } }
     </style>
 </head>
 <body>
+
+<!-- ================= 오프닝 화면 (2G 피처폰 LCD) ================= -->
+<section id="opening-screen" aria-label="푸쉬푸쉬 시작 화면">
+    <div class="op-phone">
+        <div class="op-earpiece"><div class="op-speaker"></div><div class="op-brand">ANYCALL 2G</div></div>
+        <div class="op-bezel">
+            <div class="op-lcd">
+                <div class="op-status"><span class="op-sig">▂▄▆█ 011</span><span>PUSH PUSH</span><span>🔋■■■</span></div>
+                <div class="op-head">
+                    <h1 class="op-title">푸쉬푸쉬</h1>
+                    <p class="op-sub">2002 추억의 2G 피처폰 명작 퍼즐</p>
+                </div>
+                <div class="op-stage">
+                    <canvas id="opening-canvas" aria-label="작업자 캐릭터가 상자를 목표 지점으로 미는 픽셀 데모"></canvas>
+                    <div class="op-scan" aria-hidden="true"></div>
+                </div>
+                <div class="op-chips" aria-label="게임 특징">
+                    <span class="op-chip">📦 상자 밀기 퍼즐</span>
+                    <span class="op-chip">★ 목표 지점 도전</span>
+                    <span class="op-chip">↩ 한 수 무르기</span>
+                    <span class="op-chip">🎯 50개 스테이지</span>
+                </div>
+                <div class="op-cta-wrap">
+                    <button id="opening-start" class="opening-cta" type="button">👆 화면을 터치해서 시작하기</button>
+                </div>
+            </div>
+        </div>
+        <div class="op-keypad" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+</section>
 
 <div id="feature-phone">
     <!-- 수화부 스피커 & 브랜드 로고 -->
@@ -1952,6 +2010,7 @@ function renderStageGridUI() {
 
 // 키보드 조작 (방향키 이동, Z 무르기, R 재시작, Enter/Space 확인)
 window.addEventListener('keydown', (e) => {
+    if (window.__ppOpeningActive) return; // 오프닝 화면 동안에는 게임 키 입력을 막는다
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
     }
@@ -2178,6 +2237,220 @@ if (!window.__ppNavBound) {
     window.addEventListener('popstate', navOnPop);
 }
 
+</script>
+<script>
+/* =========================================================
+   오프닝 화면 — 2G 피처폰 LCD 픽셀 데모 루프
+   ========================================================= */
+(function () {
+    var screenEl = document.getElementById('opening-screen');
+    var canvasEl = document.getElementById('opening-canvas');
+    var g = canvasEl.getContext('2d');
+    var raf = null, loopOn = false, active = true, leaving = false, done = false;
+    var frames = 0, loopT0 = 0;
+
+    var COLS = 7, ROWS = 5, TS = 0, OX = 0, OY = 0;
+    var GOAL = { x: 4, y: 3 };
+    var START = { px: 2, bx: 3, py: 3, by: 3 };
+    var T_PUSH0 = 600, T_PUSH1 = 1150, T_HOLD1 = 3150, T_LOOP = 3900;
+    var CLEAR_TEXT = '★ CLEAR! ★';
+
+    function layout() {
+        var r = canvasEl.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4) return false;
+        var w = Math.max(120, Math.round(r.width));
+        var h = Math.max(100, Math.round(r.height));
+        if (canvasEl.width !== w || canvasEl.height !== h) { canvasEl.width = w; canvasEl.height = h; }
+        TS = Math.max(16, Math.floor(Math.min((w - 20) / COLS, (h - 20) / ROWS)));
+        OX = Math.floor((w - TS * COLS) / 2);
+        OY = Math.floor((h - TS * ROWS) / 2);
+        g.imageSmoothingEnabled = false;
+        return true;
+    }
+
+    function drawWall(x, y, s) {
+        g.fillStyle = '#8c3b2b'; g.fillRect(x, y, s, s);
+        g.fillStyle = '#b5523e';
+        var pad = Math.max(1, Math.floor(s * 0.08)), half = Math.floor(s / 2);
+        g.fillRect(x + pad, y + pad, half - pad * 1.5, half - pad * 1.5);
+        g.fillRect(x + half + pad * 0.5, y + pad, s - half - pad * 1.5, half - pad * 1.5);
+        g.fillRect(x + pad, y + half + pad * 0.5, s - pad * 2, s - half - pad * 1.5);
+        g.fillStyle = '#d97a66'; g.fillRect(x + pad, y + pad, s - pad * 2, Math.max(2, Math.floor(s * 0.05)));
+    }
+    function drawFloor(x, y, s, goal, t) {
+        g.fillStyle = '#d5e6cb'; g.fillRect(x, y, s, s);
+        g.strokeStyle = '#bdd4b0'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+        if (goal) {
+            var pulse = Math.sin(t * 0.006) * 0.5 + 0.5;
+            var cx = x + s / 2, cy = y + s / 2, rr = Math.max(5, s * (0.20 + pulse * 0.05));
+            g.fillStyle = 'rgba(255, 46, 76, 0.22)';
+            g.beginPath(); g.arc(cx, cy, rr + s * 0.12, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#ff2e4c';
+            g.beginPath(); g.moveTo(cx, cy - rr); g.lineTo(cx + rr, cy); g.lineTo(cx, cy + rr); g.lineTo(cx - rr, cy); g.closePath(); g.fill();
+            g.fillStyle = '#fff'; g.fillRect(Math.round(cx - 1.5), Math.round(cy - 1.5), 3, 3);
+        }
+    }
+    function drawBox(x, y, s, onGoal) {
+        var m = Math.max(2, Math.floor(s * 0.08));
+        var bx = x + m, by = y + m, bs = s - m * 2;
+        var main = onGoal ? '#2ecc71' : '#e69d35';
+        var dark = onGoal ? '#1e8449' : '#9c5a14';
+        var light = onGoal ? '#82e0aa' : '#fad7a0';
+        g.fillStyle = 'rgba(0, 0, 0, 0.28)'; g.fillRect(bx + 2, by + 3, bs, bs);
+        g.fillStyle = dark; g.fillRect(bx, by, bs, bs);
+        var bd = Math.max(3, Math.floor(bs * 0.14));
+        g.fillStyle = main; g.fillRect(bx + bd, by + bd, bs - bd * 2, bs - bd * 2);
+        g.strokeStyle = dark; g.lineWidth = Math.max(2, Math.floor(bs * 0.1));
+        g.beginPath(); g.moveTo(bx + bd, by + bd); g.lineTo(bx + bs - bd, by + bs - bd); g.stroke();
+        g.beginPath(); g.moveTo(bx + bs - bd, by + bd); g.lineTo(bx + bd, by + bs - bd); g.stroke();
+        g.fillStyle = light; g.fillRect(bx + 1, by + 1, bs - 2, 2);
+        if (onGoal) {
+            g.fillStyle = '#ffffff';
+            g.font = '900 ' + Math.floor(bs * 0.55) + 'px Pretendard, sans-serif';
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText('★', x + s / 2, y + s / 2 + 1);
+        }
+    }
+    function drawPlayer(x, y, s, t, hop) {
+        var cx = x + s / 2, cy = y + s / 2;
+        var bob = Math.sin(t * 0.012) * Math.max(1, s * 0.035) - hop;
+        g.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        g.beginPath(); g.ellipse(cx, y + s * 0.86, s * 0.26, s * 0.09, 0, 0, Math.PI * 2); g.fill();
+        var bw = s * 0.46, bh = s * 0.36;
+        g.fillStyle = '#1e88e5'; g.fillRect(cx - bw / 2, cy - bh * 0.1 + bob, bw, bh);
+        g.strokeStyle = '#0d2b45'; g.lineWidth = Math.max(1.5, s * 0.035);
+        g.strokeRect(cx - bw / 2, cy - bh * 0.1 + bob, bw, bh);
+        var hr = s * 0.24;
+        g.fillStyle = '#ffcc99';
+        g.beginPath(); g.arc(cx, cy - s * 0.16 + bob, hr, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#ff2e4c';
+        g.beginPath(); g.arc(cx, cy - s * 0.21 + bob, hr * 1.02, Math.PI, 0); g.fill();
+        g.fillRect(cx - hr * 1.1, cy - s * 0.22 + bob, hr * 2.2, Math.max(2, s * 0.07));
+        g.fillStyle = '#111';
+        g.fillRect(cx + hr * 0.05, cy - s * 0.16 + bob, Math.max(2, s * 0.055), Math.max(2.5, s * 0.085));
+        g.fillRect(cx + hr * 0.42, cy - s * 0.16 + bob, Math.max(2, s * 0.055), Math.max(2.5, s * 0.085));
+    }
+    function drawSparkle(cx, cy, r, color) {
+        g.fillStyle = color;
+        g.fillRect(Math.round(cx - r), Math.round(cy - Math.max(1, r * 0.25)), Math.round(r * 2), Math.max(1, Math.round(r * 0.5)));
+        g.fillRect(Math.round(cx - Math.max(1, r * 0.25)), Math.round(cy - r), Math.max(1, Math.round(r * 0.5)), Math.round(r * 2));
+    }
+
+    function drawScene(t, fade) {
+        if (!layout()) return;
+        var w = canvasEl.width, h = canvasEl.height;
+        var pushed = t >= T_PUSH1 && t < T_HOLD1 + 200;
+        var pushing = t >= T_PUSH0 && t < T_PUSH1;
+        var p = pushing ? (t - T_PUSH0) / (T_PUSH1 - T_PUSH0) : 0;
+        var e = pushing ? p * p * (3 - 2 * p) : (pushed ? 1 : 0);
+        var px = START.px + e;
+        var bx = START.bx + e;
+        var onGoal = (pushed) || (pushing && bx >= GOAL.x - 0.001);
+        var hop = 0;
+        if (t >= T_PUSH1 && t < T_HOLD1) hop = Math.abs(Math.sin((t - T_PUSH1) * 0.011)) * TS * 0.16;
+
+        g.save();
+        g.globalAlpha = fade;
+        g.fillStyle = '#b9cfa9'; g.fillRect(0, 0, w, h);
+        g.fillStyle = 'rgba(77, 107, 71, .16)';
+        for (var gy = 0; gy < h; gy += 6) for (var gx = 0; gx < w; gx += 6) g.fillRect(gx, gy, 1, 1);
+
+        var s = TS;
+        for (var r = 0; r < ROWS; r++) {
+            for (var c = 0; c < COLS; c++) {
+                var tx = OX + c * s, ty = OY + r * s;
+                var isWall = (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1);
+                if (isWall) drawWall(tx, ty, s);
+                else drawFloor(tx, ty, s, c === GOAL.x && r === GOAL.y, t);
+            }
+        }
+        drawBox(OX + bx * s, OY + START.by * s, s, onGoal);
+        drawPlayer(OX + px * s, OY + START.py * s, s, t, hop);
+
+        if (t >= T_PUSH1 && t < T_HOLD1) {
+            var boxCx = OX + GOAL.x * s + s / 2, boxCy = OY + GOAL.y * s + s / 2;
+            for (var k = 0; k < 12; k++) {
+                var life = (((t - T_PUSH1) / 900) + k / 12) % 1;
+                if (life > 0.9) continue;
+                var ang = k * Math.PI / 6 + 0.3;
+                var rad = s * (0.55 + life * 1.05);
+                var sr = Math.max(2, Math.round(s * 0.09 * (1 - life)));
+                drawSparkle(boxCx + Math.cos(ang) * rad, boxCy + Math.sin(ang) * rad * 0.85 - life * s * 0.25, sr, (k % 2 === 0) ? '#ffd43b' : '#ffffff');
+            }
+            var ca = Math.min(1, (t - T_PUSH1) / 180) * (t > T_HOLD1 - 300 ? Math.max(0, (T_HOLD1 - t) / 300) : 1);
+            g.globalAlpha = fade * ca;
+            var fs = Math.max(13, Math.floor(s * 0.42));
+            g.font = '900 ' + fs + 'px Galmuri11, Pretendard, sans-serif';
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            var tw = g.measureText(CLEAR_TEXT).width;
+            var bh2 = fs + 10;
+            g.fillStyle = 'rgba(255, 255, 255, .93)';
+            g.fillRect(Math.round(w / 2 - tw / 2 - 9), Math.round(OY + 2), Math.round(tw + 18), bh2);
+            g.strokeStyle = '#8c3b2b'; g.lineWidth = 2;
+            g.strokeRect(Math.round(w / 2 - tw / 2 - 9) + 1, Math.round(OY + 2) + 1, Math.round(tw + 18) - 2, bh2 - 2);
+            g.fillStyle = '#d93800';
+            g.fillText(CLEAR_TEXT, w / 2, Math.round(OY + 2 + bh2 / 2) + 1);
+            g.globalAlpha = fade;
+        }
+        g.restore();
+    }
+
+    function drawFrame(ts) {
+        if (!loopT0) loopT0 = ts;
+        var t = (ts - loopT0) % T_LOOP;
+        var fade = 1;
+        if (t >= T_HOLD1 && t < T_HOLD1 + 200) fade = Math.max(0, 1 - (t - T_HOLD1) / 200);
+        else if (t >= T_HOLD1 + 200 && t < T_HOLD1 + 400) fade = Math.min(1, (t - (T_HOLD1 + 200)) / 200);
+        drawScene(t, fade);
+    }
+
+    function tick(ts) {
+        if (!loopOn) { raf = null; return; }
+        frames++;
+        drawFrame(ts);
+        raf = requestAnimationFrame(tick);
+    }
+    function startLoop() {
+        if (loopOn) return;
+        loopOn = true; loopT0 = 0;
+        raf = requestAnimationFrame(tick);
+    }
+    function stopLoop() {
+        loopOn = false;
+        if (raf) { try { cancelAnimationFrame(raf); } catch (err) {} }
+        raf = null;
+    }
+
+    function enterFromOpening() {
+        if (!active || leaving || done) return;
+        leaving = true;
+        stopLoop();
+        window.__ppOpeningActive = false;
+        try { audio.unlock(); } catch (err) {}
+        screenEl.classList.add('opening-stopped', 'opening-leave');
+        setTimeout(function () {
+            screenEl.classList.add('hidden');
+            active = false; leaving = false; done = true;
+            try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (err) {}
+        }, 220);
+    }
+
+    window.__ppOpeningActive = true;
+    screenEl.addEventListener('click', enterFromOpening);
+    window.addEventListener('keydown', function (e) {
+        if (!active || done) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space') enterFromOpening();
+    }, true);
+    window.addEventListener('resize', function () { if (active && loopOn) layout(); });
+    window.__openingState = function () {
+        return { active: active, loopOn: loopOn, leaving: leaving, done: done, frames: frames, canvasW: canvasEl.width, canvasH: canvasEl.height };
+    };
+
+    layout();
+    startLoop();
+})();
 </script>
 
 <!-- PWA_HOME_BEGIN -->

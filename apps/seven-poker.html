@@ -813,9 +813,86 @@ table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
         z-index: 9999; text-align: center;
     }
     #nav-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- 오프닝 화면 (딥그린 카지노 테이블 · 로열 스트레이트 플러시) ---------- */
+    #opening-screen { position: fixed; inset: 0; z-index: 500; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); background: radial-gradient(ellipse at 50% 24%, #0f5132 0%, #0b3d24 52%, #06281a 100%); overflow: hidden; touch-action: manipulation; transition: opacity .22s ease, transform .22s ease; }
+    #opening-screen.opening-leave { opacity: 0; transform: scale(.97); pointer-events: none; }
+    #opening-screen.opening-stopped * { animation: none !important; }
+    #opening-screen.opening-hidden { display: none !important; }
+    .op-table { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 12px 12px; border-radius: 26px; border: 5px solid #3e1f0d; background: radial-gradient(ellipse at 50% 42%, rgba(15, 81, 50, .96) 0%, rgba(11, 61, 36, .96) 58%, rgba(6, 40, 26, .98) 100%); box-shadow: inset 0 0 60px rgba(0, 0, 0, .75), 0 18px 44px rgba(0, 0, 0, .6); overflow: hidden; }
+    .op-head { flex: none; text-align: center; }
+    .op-pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: linear-gradient(180deg, #059669 0%, #065f46 100%); color: #fff; font-size: 12px; font-weight: 900; letter-spacing: .03em; box-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+    .op-title { margin: 8px 0 0; font-family: Jua, 'Pretendard', sans-serif; font-weight: 900; font-size: clamp(26px, 8.2vw, 34px); line-height: 1.12; color: #fde68a; letter-spacing: -.01em; text-shadow: 0 3px 0 rgba(0, 0, 0, .55), 0 0 22px rgba(251, 191, 36, .4); }
+    .op-sub { margin: 4px 0 0; font-size: 12.5px; font-weight: 700; color: #bbf7d0; }
+    .op-stage { position: relative; flex: 1; min-height: 230px; width: 100%; overflow: hidden; border-radius: 18px; }
+    .op-royal-glow { position: absolute; left: 50%; top: 50%; width: 300px; height: 210px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(253, 224, 71, .44) 0%, rgba(253, 224, 71, .13) 45%, rgba(253, 224, 71, 0) 70%); pointer-events: none; animation: opRoyalGlow 5.8s ease-in-out infinite; }
+    .op-royal-label { position: absolute; left: 50%; top: 10%; transform: translate(-50%, 0); white-space: nowrap; padding: 5px 14px; border-radius: 999px; background: rgba(2, 6, 23, .72); border: 1.5px solid #fbbf24; color: #fde68a; font-size: 12.5px; font-weight: 900; letter-spacing: .02em; box-shadow: 0 0 18px rgba(251, 191, 36, .35); opacity: 0; pointer-events: none; animation: opRoyalLabel 5.8s ease-in-out infinite; }
+    .op-card { position: absolute; left: 50%; top: 50%; width: 78px; height: 112px; border-radius: 9px; background: linear-gradient(160deg, #ffffff 0%, #eef2f7 100%); border: 1.5px solid #cbd5e1; box-shadow: 0 6px 12px rgba(0, 0, 0, .5), inset 0 0 0 2px #fff; opacity: 0; will-change: transform, opacity; animation: opPokerDeal 5.8s ease-out infinite; animation-delay: calc(var(--i) * 0.14s); }
+    .op-corner { position: absolute; left: 5px; top: 4px; min-width: 20px; display: flex; flex-direction: column; align-items: center; line-height: 1; color: #0f172a; font-family: 'Bodoni Moda', Georgia, 'Times New Roman', serif; font-weight: 900; }
+    .op-corner b { font-size: 17px; letter-spacing: -.02em; }
+    .op-corner i { font-style: normal; font-size: 13px; margin-top: 2px; }
+    .op-pip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -42%); font-size: 34px; line-height: 1; color: #0f172a; }
+    @keyframes opPokerDeal {
+        0% { opacity: 0; transform: translate(-50%, -50%) translateX(150px) translateY(90px) rotate(38deg) scale(.55); }
+        8% { opacity: 1; }
+        26% { opacity: 1; transform: translate(-50%, -50%) translateX(calc((var(--i) - 2) * 54px)) translateY(calc(var(--y) - 11px)) rotate(var(--r)) scale(1.05); }
+        34%, 76% { opacity: 1; transform: translate(-50%, -50%) translateX(calc((var(--i) - 2) * 54px)) translateY(var(--y)) rotate(var(--r)) scale(1); }
+        88%, 100% { opacity: 0; transform: translate(-50%, -50%) translateX(150px) translateY(90px) rotate(38deg) scale(.55); }
+    }
+    @keyframes opRoyalGlow { 0%, 30% { opacity: 0; } 42%, 76% { opacity: 1; } 88%, 100% { opacity: 0; } }
+    @keyframes opRoyalLabel { 0%, 34% { opacity: 0; transform: translate(-50%, 6px) scale(.92); } 44%, 76% { opacity: 1; transform: translate(-50%, 0) scale(1); } 86%, 100% { opacity: 0; transform: translate(-50%, 6px) scale(.92); } }
+    .op-chip { position: absolute; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--c); background: repeating-conic-gradient(var(--c) 0 14deg, #f8fafc 14deg 28deg); box-shadow: 0 4px 0 rgba(0, 0, 0, .45), 0 6px 12px rgba(0, 0, 0, .4), inset 0 0 0 2px #fff; display: grid; place-items: center; animation: opChipFloat 2.4s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+    .op-chip::after { content: attr(data-v); width: 27px; height: 27px; border-radius: 50%; background: var(--c); border: 1.5px dashed rgba(255, 255, 255, .75); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10.5px; font-weight: 900; line-height: 1; }
+    @keyframes opChipFloat { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6px) rotate(3deg); } }
+    .op-spark { position: absolute; font-size: 18px; line-height: 1; color: #fde047; text-shadow: 0 0 12px rgba(253, 224, 71, .95); opacity: 0; pointer-events: none; animation: opTwinkle 2.1s ease-in-out infinite; animation-delay: var(--d, 0s); }
+    @keyframes opTwinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(25deg); } }
+    .op-chips { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    .op-chips .op-chip { position: static; width: auto; height: auto; min-height: 32px; border-radius: 12px; border: 1px solid rgba(251, 191, 36, .35); background: rgba(2, 6, 23, .42); box-shadow: none; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 6px; font-size: 12px; font-weight: 800; color: #fef3c7; white-space: nowrap; animation: none; }
+    .op-chips .op-chip::after { content: none; }
+    .opening-cta { flex: none; width: 100%; min-height: 60px; border: none; border-radius: 18px; font-family: Jua, 'Pretendard', sans-serif; font-size: 21px; font-weight: 900; color: #241a00; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); box-shadow: 0 5px 0 #92400e, 0 12px 24px rgba(0, 0, 0, .45); text-shadow: 0 1px 0 rgba(255, 255, 255, .4); animation: openingCtaPulse 1.25s ease-in-out infinite; touch-action: manipulation; }
+    .opening-cta:active { animation: none; transform: translateY(4px); box-shadow: 0 1px 0 #92400e; }
+    @keyframes openingCtaPulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.022); } }
+    @media (prefers-reduced-motion: reduce) { .opening-cta { animation: none; } }
     </style>
 </head>
 <body>
+<!-- ================= 오프닝 화면 (딥그린 카지노 테이블) ================= -->
+<section id="opening-screen" aria-label="한게임 클래식 세븐포커 시작 화면">
+    <div class="op-table">
+        <div class="op-head">
+            <span class="op-pill">♠ CLASSIC 7 POKER</span>
+            <h1 class="op-title">한게임 클래식 세븐포커</h1>
+            <p class="op-sub">AI 4명과 펼치는 정통 7장 세븐포커</p>
+        </div>
+        <div class="op-stage" aria-hidden="true">
+            <div class="op-royal-glow"></div>
+            <div class="op-royal-label">♠ 로열 스트레이트 플러시 ♠</div>
+            <div class="op-card" style="--i:0;--r:-12deg;--y:18px"><span class="op-corner"><b>10</b><i>♠</i></span><span class="op-pip">♠</span></div>
+            <div class="op-card" style="--i:1;--r:-6deg;--y:8px"><span class="op-corner"><b>J</b><i>♠</i></span><span class="op-pip">♠</span></div>
+            <div class="op-card" style="--i:2;--r:0deg;--y:0px"><span class="op-corner"><b>Q</b><i>♠</i></span><span class="op-pip">♠</span></div>
+            <div class="op-card" style="--i:3;--r:6deg;--y:8px"><span class="op-corner"><b>K</b><i>♠</i></span><span class="op-pip">♠</span></div>
+            <div class="op-card" style="--i:4;--r:12deg;--y:18px"><span class="op-corner"><b>A</b><i>♠</i></span><span class="op-pip">♠</span></div>
+            <div class="op-chip" style="--c:#dc2626;--d:0s;left:7%;bottom:14%" data-v="100"></div>
+            <div class="op-chip" style="--c:#2563eb;--d:.6s;left:24%;bottom:4%" data-v="500"></div>
+            <div class="op-chip" style="--c:#f59e0b;--d:.3s;right:8%;bottom:14%" data-v="1K"></div>
+            <div class="op-chip" style="--c:#16a34a;--d:.9s;right:25%;bottom:4%" data-v="50"></div>
+            <div class="op-chip" style="--c:#7c3aed;--d:.45s;left:6%;top:34%" data-v="5K"></div>
+            <span class="op-spark" style="left:14%;top:10%;--d:0s">✦</span>
+            <span class="op-spark" style="left:82%;top:9%;--d:-.5s">✦</span>
+            <span class="op-spark" style="left:50%;top:4%;--d:-.9s">✧</span>
+            <span class="op-spark" style="left:90%;top:52%;--d:-1.3s">✧</span>
+            <span class="op-spark" style="left:8%;top:62%;--d:-.7s">✦</span>
+        </div>
+        <div class="op-chips" aria-label="게임 특징">
+            <span class="op-chip">♠ 정통 7장 세븐포커</span>
+            <span class="op-chip">👥 AI 4명 · 5인 테이블</span>
+            <span class="op-chip">🃏 7구 카드 쪼기</span>
+            <span class="op-chip">💰 파산 시 1억 구제</span>
+        </div>
+        <button id="opening-start" class="opening-cta" type="button">👆 화면을 터치해서 시작하기</button>
+    </div>
+</section>
+
     <!-- 상단 게임 헤더 (로고, 보유 머니, 난이도/카드 쪼기/음성/족보 가이드) -->
     <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-y-1 bg-slate-900/95 border border-slate-700 rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 mb-1 sm:mb-1.5 shadow-lg">
         <div class="flex items-center gap-1.5 sm:gap-2">
@@ -3087,6 +3164,46 @@ document.getElementById('btn-to-title-poker').addEventListener('click', () => {
 window.addEventListener('popstate', navOnPop);
 navInit();
 
+</script>
+<script>
+/* =========================================================
+   오프닝 화면 — 로열 스트레이트 플러시 카드 · 칩 (CSS 루프) · 터치 입장
+   ========================================================= */
+(function () {
+    var screenEl = document.getElementById('opening-screen');
+    var active = true, leaving = false, done = false, entries = 0;
+
+    function enterFromOpening() {
+        if (!active || leaving || done) return;
+        leaving = true; entries++;
+        screenEl.classList.add('opening-stopped', 'opening-leave');
+        try { audio.unlock(); } catch (err) {}
+        setTimeout(function () {
+            screenEl.classList.add('opening-hidden');
+            active = false; leaving = false; done = true;
+            try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (err) {}
+        }, 220);
+    }
+
+    screenEl.addEventListener('click', enterFromOpening);
+    window.addEventListener('keydown', function (e) {
+        if (!active || done) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space') enterFromOpening();
+    }, true);
+    window.__openingState = function () {
+        var card = screenEl.querySelector('.op-card');
+        return {
+            active: active, leaving: leaving, done: done, entries: entries,
+            stopped: screenEl.classList.contains('opening-stopped'),
+            hidden: screenEl.classList.contains('opening-hidden'),
+            cards: screenEl.querySelectorAll('.op-card').length,
+            chips: screenEl.querySelectorAll('.op-stage .op-chip').length,
+            cardAnim: card ? getComputedStyle(card).animationName : null
+        };
+    };
+})();
 </script>
 
 <!-- PWA_HOME_BEGIN -->

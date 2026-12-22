@@ -777,9 +777,81 @@
             z-index: 9999; text-align: center;
         }
         #nav-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* ---------- 오프닝 화면 (녹색 화투판 · 화투패 부채 펼치기) ---------- */
+        #opening-screen { position: fixed; inset: 0; z-index: 500; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); background: radial-gradient(ellipse at 50% 22%, #1b6b3a 0%, #0f4c27 46%, #06371b 100%); overflow: hidden; touch-action: manipulation; transition: opacity .22s ease, transform .22s ease; }
+        #opening-screen.opening-leave { opacity: 0; transform: scale(.97); pointer-events: none; }
+        #opening-screen.opening-stopped * { animation: none !important; }
+        #opening-screen.opening-hidden { display: none !important; }
+        .op-table { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 12px 12px; border-radius: 26px; border: 5px solid #3e1f0d; background: radial-gradient(ellipse at 50% 38%, rgba(22, 101, 52, .95) 0%, rgba(15, 76, 39, .95) 62%, rgba(6, 55, 27, .98) 100%); box-shadow: inset 0 0 60px rgba(0, 0, 0, .75), 0 18px 44px rgba(0, 0, 0, .6); overflow: hidden; }
+        .op-head { flex: none; text-align: center; }
+        .op-pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%); color: #fff; font-size: 12px; font-weight: 900; box-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+        .op-title { margin: 8px 0 0; font-family: Jua, 'Pretendard', sans-serif; font-weight: 900; font-size: clamp(26px, 8.2vw, 34px); line-height: 1.12; color: #fde68a; letter-spacing: -.01em; text-shadow: 0 3px 0 rgba(0, 0, 0, .55), 0 0 22px rgba(251, 191, 36, .4); }
+        .op-sub { margin: 4px 0 0; font-size: 12.5px; font-weight: 700; color: #bbf7d0; }
+        .op-stage { position: relative; flex: 1; min-height: 230px; width: 100%; overflow: hidden; border-radius: 18px; }
+        .op-glow { position: absolute; left: 50%; top: 50%; width: 290px; height: 290px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(253, 224, 71, .30) 0%, rgba(253, 224, 71, .10) 42%, rgba(253, 224, 71, 0) 68%); pointer-events: none; animation: opFeltGlow 5.6s ease-in-out infinite; }
+        .op-fan { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+        .op-card { position: absolute; left: -48px; top: -72px; width: 96px; height: 144px; opacity: 0; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .45)); animation: opCardDeal 5.6s ease-out infinite; animation-delay: var(--d, 0s); }
+        .op-card svg { display: block; width: 100%; height: 100%; }
+        @keyframes opCardDeal {
+            0% { opacity: 0; transform: translateY(96px) rotate(0deg) scale(.55); }
+            7% { opacity: 1; }
+            20% { opacity: 1; transform: translateX(calc((var(--i) - 2) * 50px)) translateY(calc(var(--arc) * 1px - 10px)) rotate(var(--r)) scale(1.05); }
+            28%, 72% { opacity: 1; transform: translateX(calc((var(--i) - 2) * 50px)) translateY(calc(var(--arc) * 1px)) rotate(var(--r)) scale(1); }
+            82% { opacity: 0; transform: translateY(84px) rotate(0deg) scale(.58); }
+            100% { opacity: 0; transform: translateY(96px) rotate(0deg) scale(.55); }
+        }
+        @keyframes opFeltGlow { 0%, 20% { opacity: 0; } 32%, 72% { opacity: 1; } 84%, 100% { opacity: 0; } }
+        .op-spark { position: absolute; font-size: 18px; line-height: 1; color: #fde047; text-shadow: 0 0 12px rgba(253, 224, 71, .95); opacity: 0; pointer-events: none; animation: opTwinkle 2.1s ease-in-out infinite; animation-delay: var(--d, 0s); }
+        @keyframes opTwinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(25deg); } }
+        .op-petal { position: absolute; top: -18px; font-size: 16px; opacity: 0; pointer-events: none; animation: opPetal 5.6s linear infinite; animation-delay: var(--d, 0s); }
+        @keyframes opPetal { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 12% { opacity: .9; } 80% { opacity: .85; } 100% { opacity: 0; transform: translate(var(--dx, 24px), 320px) rotate(220deg); } }
+        .op-chips { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+        .op-chip { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 3px 6px; border-radius: 12px; background: rgba(2, 6, 23, .42); border: 1px solid rgba(253, 224, 71, .35); font-size: 12px; font-weight: 800; color: #fef3c7; white-space: nowrap; }
+        .opening-cta { flex: none; width: 100%; min-height: 60px; border: none; border-radius: 18px; font-family: Jua, 'Pretendard', sans-serif; font-size: 21px; font-weight: 900; color: #1c1917; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); box-shadow: 0 5px 0 #92400e, 0 12px 24px rgba(0, 0, 0, .45); text-shadow: 0 1px 0 rgba(255, 255, 255, .4); animation: openingCtaPulse 1.25s ease-in-out infinite; touch-action: manipulation; }
+        .opening-cta:active { animation: none; transform: translateY(4px); box-shadow: 0 1px 0 #92400e; }
+        @keyframes openingCtaPulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.022); } }
+        @media (prefers-reduced-motion: reduce) { .opening-cta { animation: none; } }
     </style>
 </head>
 <body class="mode-lobby">
+<!-- ================= 오프닝 화면 (녹색 화투판) ================= -->
+<section id="opening-screen" aria-label="한게임 클래식 고스톱 시작 화면">
+    <div class="op-table">
+        <div class="op-head">
+            <span class="op-pill">🌸🃏 한게임 클래식</span>
+            <h1 class="op-title">한게임 클래식 고스톱</h1>
+            <p class="op-sub">정통 화투 48장 맞고 · 3고 · 흔들기 · 폭탄</p>
+        </div>
+        <div class="op-stage" aria-hidden="true">
+            <div class="op-glow"></div>
+            <span class="op-petal" style="left:10%;--dx:26px;--d:-0.9s">🌸</span>
+            <span class="op-petal" style="left:36%;--dx:-22px;--d:-2.6s">🌸</span>
+            <span class="op-petal" style="left:64%;--dx:24px;--d:-1.6s">🌸</span>
+            <span class="op-petal" style="left:88%;--dx:-18px;--d:-3.4s">🌸</span>
+            <div class="op-fan">
+                <div class="op-card" style="--i:0;--r:-14deg;--arc:18;--d:0s"><svg viewBox="0 0 96 144"><rect x="1.5" y="1.5" width="93" height="141" rx="9" fill="#fdf8ec" stroke="#b91c1c" stroke-width="3"/><rect x="6" y="6" width="84" height="132" rx="6" fill="none" stroke="#e7cfa0" stroke-width="1.2"/><circle cx="28" cy="70" r="15" fill="#dc2626"/><g stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"><line x1="28" y1="46" x2="28" y2="52"/><line x1="28" y1="88" x2="28" y2="94"/><line x1="8" y1="70" x2="13" y2="70"/><line x1="43" y1="70" x2="48" y2="70"/><line x1="13" y1="55" x2="18" y2="60"/><line x1="43" y1="55" x2="38" y2="60"/><line x1="13" y1="85" x2="18" y2="80"/><line x1="43" y1="85" x2="38" y2="80"/></g><text x="28" y="76" font-size="17" font-weight="900" fill="#fde68a" text-anchor="middle">光</text><rect x="7" y="8" width="42" height="19" rx="9.5" fill="#7f1d1d"/><text x="28" y="21.5" font-size="10.5" font-weight="900" fill="#fde68a" text-anchor="middle">광</text></svg></div>
+                <div class="op-card" style="--i:1;--r:-7deg;--arc:4;--d:.1s"><svg viewBox="0 0 96 144"><rect x="1.5" y="1.5" width="93" height="141" rx="9" fill="#fdf8ec" stroke="#b91c1c" stroke-width="3"/><rect x="6" y="6" width="84" height="132" rx="6" fill="none" stroke="#e7cfa0" stroke-width="1.2"/><g transform="rotate(-5 28 67)"><rect x="6" y="40" width="44" height="11" rx="3.5" fill="#dc2626"/><rect x="6" y="62" width="44" height="11" rx="3.5" fill="#dc2626"/><rect x="6" y="84" width="44" height="11" rx="3.5" fill="#dc2626"/><circle cx="11" cy="45.5" r="1.8" fill="#fde68a"/><circle cx="45" cy="45.5" r="1.8" fill="#fde68a"/><circle cx="11" cy="67.5" r="1.8" fill="#fde68a"/><circle cx="45" cy="67.5" r="1.8" fill="#fde68a"/><circle cx="11" cy="89.5" r="1.8" fill="#fde68a"/><circle cx="45" cy="89.5" r="1.8" fill="#fde68a"/></g><rect x="7" y="8" width="42" height="19" rx="9.5" fill="#7f1d1d"/><text x="28" y="21.5" font-size="10.5" font-weight="900" fill="#fde68a" text-anchor="middle">홍단</text></svg></div>
+                <div class="op-card" style="--i:2;--r:0deg;--arc:0;--d:.2s"><svg viewBox="0 0 96 144"><rect x="1.5" y="1.5" width="93" height="141" rx="9" fill="#fdf8ec" stroke="#b91c1c" stroke-width="3"/><rect x="6" y="6" width="84" height="132" rx="6" fill="none" stroke="#e7cfa0" stroke-width="1.2"/><g transform="rotate(-5 28 67)"><rect x="6" y="40" width="44" height="11" rx="3.5" fill="#2563eb"/><rect x="6" y="62" width="44" height="11" rx="3.5" fill="#2563eb"/><rect x="6" y="84" width="44" height="11" rx="3.5" fill="#2563eb"/><circle cx="11" cy="45.5" r="1.8" fill="#bfdbfe"/><circle cx="45" cy="45.5" r="1.8" fill="#bfdbfe"/><circle cx="11" cy="67.5" r="1.8" fill="#bfdbfe"/><circle cx="45" cy="67.5" r="1.8" fill="#bfdbfe"/><circle cx="11" cy="89.5" r="1.8" fill="#bfdbfe"/><circle cx="45" cy="89.5" r="1.8" fill="#bfdbfe"/></g><rect x="7" y="8" width="42" height="19" rx="9.5" fill="#1e3a8a"/><text x="28" y="21.5" font-size="10.5" font-weight="900" fill="#fde68a" text-anchor="middle">청단</text></svg></div>
+                <div class="op-card" style="--i:3;--r:7deg;--arc:4;--d:.3s"><svg viewBox="0 0 96 144"><rect x="1.5" y="1.5" width="93" height="141" rx="9" fill="#fdf8ec" stroke="#b91c1c" stroke-width="3"/><rect x="6" y="6" width="84" height="132" rx="6" fill="none" stroke="#e7cfa0" stroke-width="1.2"/><g transform="translate(27 72) scale(.95)"><g fill="#f472b6"><circle cx="0" cy="-9" r="6"/><circle cx="8.5" cy="-2.8" r="6"/><circle cx="5.3" cy="7.3" r="6"/><circle cx="-5.3" cy="7.3" r="6"/><circle cx="-8.5" cy="-2.8" r="6"/></g><circle cx="0" cy="0" r="3.6" fill="#fde68a"/></g><g transform="translate(13 104) scale(.5)"><g fill="#fb7185"><circle cx="0" cy="-9" r="6"/><circle cx="8.5" cy="-2.8" r="6"/><circle cx="5.3" cy="7.3" r="6"/><circle cx="-5.3" cy="7.3" r="6"/><circle cx="-8.5" cy="-2.8" r="6"/></g><circle cx="0" cy="0" r="3.6" fill="#fde68a"/></g><g transform="translate(41 104) scale(.5)"><g fill="#f472b6"><circle cx="0" cy="-9" r="6"/><circle cx="8.5" cy="-2.8" r="6"/><circle cx="5.3" cy="7.3" r="6"/><circle cx="-5.3" cy="7.3" r="6"/><circle cx="-8.5" cy="-2.8" r="6"/></g><circle cx="0" cy="0" r="3.6" fill="#fde68a"/></g><rect x="7" y="8" width="42" height="19" rx="9.5" fill="#7f1d1d"/><text x="28" y="21.5" font-size="10.5" font-weight="900" fill="#fde68a" text-anchor="middle">벚꽃</text></svg></div>
+                <div class="op-card" style="--i:4;--r:14deg;--arc:18;--d:.4s"><svg viewBox="0 0 96 144"><rect x="1.5" y="1.5" width="93" height="141" rx="9" fill="#fdf8ec" stroke="#b91c1c" stroke-width="3"/><rect x="6" y="6" width="84" height="132" rx="6" fill="none" stroke="#e7cfa0" stroke-width="1.2"/><rect x="6" y="36" width="56" height="68" rx="5" fill="#1e3a8a"/><circle cx="28" cy="66" r="14" fill="#fde047"/><circle cx="23" cy="61" r="3" fill="#facc15" opacity=".8"/><circle cx="34" cy="72" r="2.4" fill="#facc15" opacity=".8"/><g stroke="#fdba74" stroke-width="2" stroke-linecap="round" fill="none"><path d="M9 102 Q19 84 14 70"/><path d="M16 102 Q25 86 23 74"/><path d="M15 90 Q22 87 26 88"/></g><rect x="7" y="8" width="42" height="19" rx="9.5" fill="#1e3a8a"/><text x="28" y="21.5" font-size="10.5" font-weight="900" fill="#fde68a" text-anchor="middle">달</text></svg></div>
+            </div>
+            <span class="op-spark" style="left:12%;top:10%;--d:0s">✦</span>
+            <span class="op-spark" style="left:80%;top:8%;--d:-.5s">✦</span>
+            <span class="op-spark" style="left:88%;top:46%;--d:-1s">✧</span>
+            <span class="op-spark" style="left:6%;top:52%;--d:-1.5s">✧</span>
+            <span class="op-spark" style="left:46%;top:5%;--d:-.8s">✦</span>
+            <span class="op-spark" style="left:28%;top:32%;--d:-1.3s">✦</span>
+        </div>
+        <div class="op-chips" aria-label="게임 특징">
+            <span class="op-chip">🎴 정통 화투 48장</span>
+            <span class="op-chip">🔥 3고 · 흔들기 · 폭탄</span>
+            <span class="op-chip">🃏 섯다 모드</span>
+            <span class="op-chip">💰 파산 시 1억 구제</span>
+        </div>
+        <button id="opening-start" class="opening-cta" type="button">👆 화면을 터치해서 시작하기</button>
+    </div>
+</section>
     <div id="gostop-screen" class="sd-screen">
     <!-- 상단 게임 헤더 (로고, 난이도 상/중/하, 보유 머니, 족보/음성) -->
     <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-y-1 bg-slate-900/95 border border-slate-700 rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 mb-1 shadow-lg">
@@ -4400,6 +4472,45 @@ document.getElementById('btn-gostop-modal-lobby').addEventListener('click', () =
 window.addEventListener('popstate', navOnPop);
 navInit();
 
+</script>
+<script>
+/* =========================================================
+   오프닝 화면 — 화투패 부채 펼치기(CSS 루프) · 터치 입장
+   ========================================================= */
+(function () {
+    var screenEl = document.getElementById('opening-screen');
+    var active = true, leaving = false, done = false, entries = 0;
+
+    function enterFromOpening() {
+        if (!active || leaving || done) return;
+        leaving = true; entries++;
+        screenEl.classList.add('opening-stopped', 'opening-leave');
+        try { audio.unlock(); } catch (err) {}
+        setTimeout(function () {
+            screenEl.classList.add('opening-hidden');
+            active = false; leaving = false; done = true;
+            try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (err) {}
+        }, 220);
+    }
+
+    screenEl.addEventListener('click', enterFromOpening);
+    window.addEventListener('keydown', function (e) {
+        if (!active || done) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space') enterFromOpening();
+    }, true);
+    window.__openingState = function () {
+        var card = screenEl.querySelector('.op-card');
+        return {
+            active: active, leaving: leaving, done: done, entries: entries,
+            stopped: screenEl.classList.contains('opening-stopped'),
+            hidden: screenEl.classList.contains('opening-hidden'),
+            cards: screenEl.querySelectorAll('.op-card').length,
+            cardAnim: card ? getComputedStyle(card).animationName : null
+        };
+    };
+})();
 </script>
 
 <!-- PWA_HOME_BEGIN -->
