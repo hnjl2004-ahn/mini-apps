@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b14">
+<meta name="color-scheme" content="dark">
+<title>달빛 이야기극장</title>
+<style>
+/* ============================================================
+   달빛 이야기극장 — 페이지의 모습
+   될 수 있었던 것 셋: (1) 한지 등불 아래 펼친 옛이야기 책,
+   (2) 달빛 드는 한옥 마당의 밤 무대, (3) 먹빛 하늘에 뜬 보름달과 산 그림자.
+   고른 것: 달빛 드는 한옥 마당의 밤 무대.
+   지면은 짙은 쪽빛 밤하늘(#080b14), 이야기 본문은 그 위에 얹힌 한지 두루마리(#f3e8d0)에
+   먹빛 글씨(#231a10), 등불은 호박빛(#f0b75e). 장르마다 밤 기운이 다르다 —
+   전설(horror)=푸른 안개와 찬 먼지, 민담(folk)=등불 불티와 반딧불, 영웅담(heroic)=눈과 불티.
+   버튼·카드·내비게이션은 모두 이 밤하늘 위에 뜬 등불·한지 조각처럼 보이게 둔다.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --night: #080b14;
+  --night-2: #0e1322;
+  --hanji: #f3e8d0;
+  --hanji-deep: #e4d3b0;
+  --ink: #231a10;
+  --ink-soft: #4b3c28;
+  --amber: #f0b75e;
+  --amber-2: #ffd28a;
+  --amber-ink: #2a1a05;
+  --moon: #f8ecc6;
+  --text: #f1e7d2;
+  --quiet: #cdc1a8;
+  --faint: #a89b82;
+  --line: rgba(240, 183, 94, .24);
+  --card: rgba(243, 232, 208, .055);
+  --card-2: rgba(243, 232, 208, .09);
+  --ok: #7ee0a8;
+  --odd: #8fd4e8;
+  --twist: #ff8f8f;
+  --serif: Hahmlet, "Nanum Myeongjo", "Noto Serif KR", Georgia, "Times New Roman", serif;
+  --sans: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --bg-a: #070a13;
+  --bg-b: #101730;
+  --glow: rgba(248, 220, 150, .16);
+  --accent: #f0b75e;
+  --radius: 20px;
+}
+body.genre-horror { --accent: #9ad9ec; --bg-a: #040a12; --bg-b: #0b1926; --glow: rgba(110, 180, 220, .2); }
+body.genre-folk { --accent: #ffbe6b; --bg-a: #120b05; --bg-b: #24160a; --glow: rgba(255, 165, 70, .2); }
+body.genre-heroic { --accent: #f0d27a; --bg-a: #090c19; --bg-b: #131b33; --glow: rgba(150, 175, 235, .18); }
+body.genre-ai { --accent: #c9a8ff; --bg-a: #0c0818; --bg-b: #1a1430; --glow: rgba(180, 150, 255, .2); }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  background-color: var(--night);
+  background-image:
+    radial-gradient(120% 70% at 78% 2%, var(--glow), transparent 62%),
+    linear-gradient(180deg, var(--bg-a) 0%, var(--bg-b) 52%, #05070e 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  overflow-x: hidden;
+  transition: background-color .6s ease;
+}
+body.reader-open { overflow: hidden; }
+body::before {
+  /* 한지 결 같은 아주 옅은 세로결 */
+  content: "";
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .014) 0 1px, transparent 1px 9px);
+}
+.hidden { display: none !important; }
+button, input, textarea, a { font-family: inherit; }
+button { color: inherit; }
+:focus-visible { outline: 2px solid var(--amber-2); outline-offset: 2px; }
+
+/* ---------- 분위기 캔버스 · 비네트 ---------- */
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#vignette {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  box-shadow: inset 0 0 120px 24px rgba(2, 4, 9, .78);
+  background: radial-gradient(110% 90% at 50% 42%, transparent 52%, rgba(3, 5, 11, .55) 100%);
+}
+
+/* ---------- 오프닝 화면 ---------- */
+#opening-screen {
+  position: fixed; inset: 0; z-index: 10000; overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 26px 22px calc(26px + var(--safe-b));
+  text-align: center;
+  background-color: #050812;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 14%, rgba(255, 250, 230, .85), transparent 100%),
+    radial-gradient(1.2px 1.2px at 26% 8%, rgba(255, 250, 230, .7), transparent 100%),
+    radial-gradient(1.6px 1.6px at 44% 17%, rgba(255, 250, 230, .8), transparent 100%),
+    radial-gradient(1.1px 1.1px at 58% 6%, rgba(255, 250, 230, .65), transparent 100%),
+    radial-gradient(1.4px 1.4px at 72% 22%, rgba(255, 250, 230, .75), transparent 100%),
+    radial-gradient(1.1px 1.1px at 88% 9%, rgba(255, 250, 230, .7), transparent 100%),
+    radial-gradient(1.3px 1.3px at 8% 34%, rgba(255, 250, 230, .55), transparent 100%),
+    radial-gradient(1.2px 1.2px at 93% 33%, rgba(255, 250, 230, .6), transparent 100%),
+    radial-gradient(90% 55% at 80% 12%, rgba(248, 226, 160, .34), transparent 60%),
+    linear-gradient(180deg, #050812 0%, #0c1730 48%, #1b2540 74%, #090c16 100%);
+  animation: opFadeIn .5s ease both;
+}
+@keyframes opFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.op-moon {
+  position: absolute; top: 8.5%; right: 11%; width: 112px; height: 112px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fffbe6 0%, #f7e7ac 55%, #d9be72 100%);
+  box-shadow: 0 0 48px 14px rgba(248, 232, 170, .38), 0 0 150px 56px rgba(248, 232, 170, .16);
+  pointer-events: none;
+}
+.op-hanok {
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 37vh; max-height: 330px;
+  pointer-events: none; display: block;
+}
+.op-inner { position: relative; z-index: 3; max-width: 430px; display: flex; flex-direction: column; align-items: center; gap: 13px; margin-top: -6vh; }
+.op-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13.5px; font-weight: 700; letter-spacing: .06em; color: #ffe0a8;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(240, 183, 94, .12); border: 1px solid rgba(240, 183, 94, .4);
+}
+.op-title {
+  margin: 0; font-family: var(--serif); font-weight: 800;
+  font-size: clamp(38px, 11.5vw, 50px); line-height: 1.16; letter-spacing: -.01em;
+  color: #fbeecb;
+  text-shadow: 0 0 28px rgba(248, 220, 150, .42), 0 2px 0 rgba(0, 0, 0, .45);
+}
+.op-tagline { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 18px; color: #f2d79b; letter-spacing: .01em; }
+.op-desc { margin: 0; font-size: 15px; line-height: 1.65; color: #d8ccb4; }
+.op-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 2px; }
+.op-chip { font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; background: rgba(243, 232, 208, .08); border: 1px solid rgba(240, 183, 94, .28); color: #f3e3c2; }
+#btnStart {
+  margin-top: 10px; min-height: 62px; padding: 0 26px; border: none; border-radius: 999px; cursor: pointer;
+  font-weight: 800; font-size: 18px; letter-spacing: -.01em; color: var(--amber-ink);
+  background: linear-gradient(180deg, #ffdc96 0%, #efb257 55%, #d4912f 100%);
+  box-shadow: 0 10px 30px rgba(240, 170, 70, .34), inset 0 1px 0 rgba(255, 255, 255, .55);
+  animation: ctaPulse 2.6s ease-in-out infinite;
+}
+#btnStart:active { transform: scale(.97); }
+@keyframes ctaPulse {
+  0%, 100% { transform: translateY(0); box-shadow: 0 10px 30px rgba(240, 170, 70, .32), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  50% { transform: translateY(-3px); box-shadow: 0 16px 42px rgba(240, 170, 70, .5), inset 0 1px 0 rgba(255, 255, 255, .55); }
+}
+.op-note { margin: 0; font-size: 13px; color: #b9ad95; }
+
+/* ---------- 앱 셸 ---------- */
+#app { position: relative; z-index: 5; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+#app-header {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px 8px;
+  background: linear-gradient(180deg, rgba(7, 10, 19, .92) 0%, rgba(7, 10, 19, .6) 72%, transparent 100%);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand-icon { font-size: 21px; line-height: 1; }
+.brand h1 { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 20px; letter-spacing: .01em; color: var(--moon); white-space: nowrap; }
+#btnOpening {
+  flex: none; min-height: 44px; padding: 0 12px; border-radius: 13px;
+  background: rgba(243, 232, 208, .06); border: 1px solid var(--line); color: var(--text);
+  font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+#main { flex: 1; width: 100%; max-width: 600px; margin: 0 auto; padding: 4px 16px calc(104px + var(--safe-b)); }
+
+.tab-panel { animation: panelIn .28s ease both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 8px 2px 12px; }
+.tab-head h2 { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 26px; color: #fbf0d6; letter-spacing: -.01em; }
+.tab-head p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--quiet); }
+.head-count { flex: none; font-size: 12.5px; font-weight: 700; color: #ffe0a8; padding: 6px 11px; border-radius: 999px; background: rgba(240, 183, 94, .12); border: 1px solid rgba(240, 183, 94, .32); white-space: nowrap; }
+
+/* ---------- 서재 ---------- */
+.filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px 6px; scrollbar-width: none; -ms-overflow-style: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-pill {
+  flex: none; min-height: 44px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+  background: rgba(243, 232, 208, .05); border: 1px solid var(--line); color: var(--quiet);
+  font-size: 14.5px; font-weight: 600; white-space: nowrap;
+}
+.filter-pill.on { background: linear-gradient(180deg, #ffd98f, #e9a94c); border-color: transparent; color: var(--amber-ink); font-weight: 800; box-shadow: 0 6px 18px rgba(240, 170, 70, .26); }
+
+.story-card {
+  position: relative; overflow: hidden;
+  background: linear-gradient(160deg, rgba(243, 232, 208, .085) 0%, rgba(243, 232, 208, .032) 100%);
+  border: 1px solid rgba(240, 183, 94, .22); border-radius: var(--radius);
+  padding: 16px 16px 15px; margin-bottom: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+.story-card[data-genre="horror"] { border-color: rgba(154, 217, 236, .26); }
+.story-card[data-genre="folk"] { border-color: rgba(255, 190, 107, .28); }
+.story-card[data-genre="heroic"] { border-color: rgba(240, 210, 122, .28); }
+.story-card[data-genre="ai"] { border-color: rgba(201, 168, 255, .3); }
+.sc-head { display: flex; align-items: flex-start; gap: 12px; }
+.sc-seal {
+  flex: none; width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center;
+  font-size: 25px; background: rgba(240, 183, 94, .12); border: 1px solid rgba(240, 183, 94, .32);
+  box-shadow: inset 0 0 18px rgba(240, 183, 94, .16);
+}
+.story-card[data-genre="horror"] .sc-seal { background: rgba(154, 217, 236, .11); border-color: rgba(154, 217, 236, .34); box-shadow: inset 0 0 18px rgba(154, 217, 236, .16); }
+.sc-headtext { min-width: 0; }
+.sc-genre { font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--accent); }
+.story-card[data-genre="horror"] .sc-genre { color: #9ad9ec; }
+.sc-new { font-weight: 700; color: #a4f2b0; }
+.sc-title { margin: 3px 0 0; font-family: var(--serif); font-weight: 800; font-size: 21px; line-height: 1.3; color: #fbf0d7; letter-spacing: -.01em; }
+.sc-summary { margin: 10px 0 0; font-size: 14.5px; line-height: 1.66; color: var(--quiet); }
+.sc-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.sc-chip { font-size: 12.5px; font-weight: 600; color: var(--faint); padding: 4px 9px; border-radius: 999px; background: rgba(243, 232, 208, .05); border: 1px solid rgba(243, 232, 208, .1); }
+.sc-ends { color: #ffe0a8; border-color: rgba(240, 183, 94, .28); background: rgba(240, 183, 94, .1); }
+.sc-progress { margin-top: 10px; font-size: 13px; color: #ffd9a0; }
+.sc-progress b { font-weight: 700; }
+.sc-actions { display: flex; gap: 8px; margin-top: 14px; }
+.sc-primary {
+  flex: 1; min-height: 50px; padding: 0 14px; border: none; border-radius: 15px; cursor: pointer;
+  font-size: 16px; font-weight: 800; color: var(--amber-ink);
+  background: linear-gradient(180deg, #ffdb93 0%, #eaab4e 100%);
+  box-shadow: 0 8px 20px rgba(240, 170, 70, .26), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.sc-primary:active { transform: scale(.985); }
+.sc-secondary {
+  flex: none; min-height: 50px; padding: 0 14px; border-radius: 15px; cursor: pointer;
+  background: rgba(243, 232, 208, .07); border: 1px solid var(--line); color: var(--text);
+  font-size: 14px; font-weight: 700;
+}
+.empty-note { padding: 28px 16px; text-align: center; color: var(--quiet); font-size: 15px; border: 1px dashed var(--line); border-radius: 18px; }
+.honesty-note { margin-top: 4px; padding: 13px 14px; border-radius: 15px; font-size: 13px; line-height: 1.65; color: var(--faint); background: rgba(243, 232, 208, .035); border: 1px solid rgba(243, 232, 208, .1); }
+
+/* ---------- 엔딩 도감 ---------- */
+.col-hero {
+  border-radius: var(--radius); padding: 18px 16px 16px; margin-bottom: 16px;
+  background: linear-gradient(160deg, rgba(243, 232, 208, .09), rgba(243, 232, 208, .03));
+  border: 1px solid rgba(240, 183, 94, .26); box-shadow: 0 12px 32px rgba(0, 0, 0, .36);
+}
+.col-hero-top { display: flex; align-items: baseline; gap: 8px; }
+.col-hero-label { font-size: 13.5px; font-weight: 700; color: var(--quiet); }
+#colTotal { margin-left: auto; font-family: var(--serif); font-weight: 800; font-size: 38px; line-height: 1; color: #ffe2a6; font-variant-numeric: tabular-nums; }
+#colTotal span { font-size: 20px; color: var(--faint); font-weight: 700; }
+.col-bar { margin-top: 12px; height: 9px; border-radius: 999px; background: rgba(243, 232, 208, .1); overflow: hidden; }
+#colBarFill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #e3a043, #ffe2a6); transition: width .6s ease; }
+#colMsg { margin: 11px 0 0; font-size: 14px; line-height: 1.6; color: var(--quiet); }
+.col-story { margin-bottom: 18px; }
+.col-story-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 9px; }
+.csh-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.csh-seal { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 16px; background: rgba(240, 183, 94, .12); border: 1px solid rgba(240, 183, 94, .3); }
+.col-story-head h3 { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 18px; color: #fbf0d7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col-count { flex: none; font-size: 12.5px; font-weight: 700; color: #ffe0a8; padding: 4px 10px; border-radius: 999px; background: rgba(240, 183, 94, .1); border: 1px solid rgba(240, 183, 94, .28); font-variant-numeric: tabular-nums; }
+.col-slots { display: flex; flex-direction: column; gap: 9px; }
+.ending-slot { border-radius: 17px; padding: 13px 14px 14px; background: rgba(243, 232, 208, .045); border: 1px solid rgba(243, 232, 208, .11); }
+.ending-slot.unlocked { background: linear-gradient(160deg, rgba(243, 232, 208, .085), rgba(243, 232, 208, .028)); border-color: rgba(240, 183, 94, .26); box-shadow: 0 8px 22px rgba(0, 0, 0, .28); }
+.ending-slot.unlocked.type-기묘 { border-color: rgba(143, 212, 232, .36); }
+.ending-slot.unlocked.type-반전 { border-color: rgba(255, 143, 143, .36); }
+.ending-slot.locked { border-style: dashed; border-color: rgba(243, 232, 208, .18); opacity: .82; }
+.es-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800; letter-spacing: .05em; border: 1px solid transparent; }
+.badge.t-해피 { background: rgba(126, 224, 168, .16); color: #a4f2c2; border-color: rgba(126, 224, 168, .45); }
+.badge.t-기묘 { background: rgba(143, 212, 232, .16); color: #b4e8f5; border-color: rgba(143, 212, 232, .45); }
+.badge.t-반전 { background: rgba(255, 143, 143, .16); color: #ffbcbc; border-color: rgba(255, 143, 143, .45); }
+.badge.t-locked { background: rgba(243, 232, 208, .07); color: var(--faint); border-color: rgba(243, 232, 208, .18); letter-spacing: .14em; }
+.es-story { font-size: 12px; color: var(--faint); }
+.es-title { margin: 8px 0 0; font-family: var(--serif); font-weight: 800; font-size: 18px; line-height: 1.35; color: #fbf0d7; }
+.ending-slot.locked .es-title { color: var(--faint); font-family: var(--sans); letter-spacing: .1em; font-size: 16px; }
+.es-summary { margin: 6px 0 0; font-size: 14px; line-height: 1.62; color: var(--quiet); }
+.es-quote { margin: 10px 0 0; padding-top: 9px; border-top: 1px solid rgba(240, 183, 94, .2); font-family: var(--serif); font-size: 14px; line-height: 1.65; color: #f0d59d; }
+
+/* ---------- 새 이야기 ---------- */
+.create-hero { margin: 8px 2px 14px; }
+.create-hero h2 { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 26px; color: #fbf0d6; letter-spacing: -.01em; }
+.create-hero p { margin: 7px 0 0; font-size: 14.5px; line-height: 1.62; color: var(--quiet); }
+.notice-box {
+  margin: 0 0 16px; padding: 13px 14px; border-radius: 15px;
+  background: rgba(240, 183, 94, .075); border: 1px dashed rgba(240, 183, 94, .45);
+  font-size: 14px; line-height: 1.66; color: #f3e2c0;
+}
+.notice-box b { color: #ffe0a8; }
+.field { margin-bottom: 15px; }
+.field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 7px; font-size: 14.5px; font-weight: 700; color: #f4e8d2; }
+.field-label .opt { font-weight: 500; font-size: 12.5px; color: var(--faint); }
+.field-label .req { font-weight: 700; font-size: 12px; color: #ffcf98; padding: 2px 8px; border-radius: 999px; background: rgba(240, 183, 94, .14); border: 1px solid rgba(240, 183, 94, .3); }
+.field input[type="text"], .field textarea {
+  width: 100%; display: block; padding: 13px 14px; border-radius: 15px;
+  background: rgba(243, 232, 208, .06); border: 1px solid var(--line); color: var(--text);
+  font-size: 16px; line-height: 1.55; -webkit-appearance: none; appearance: none;
+}
+.field input[type="text"] { min-height: 52px; }
+.field textarea { min-height: 126px; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: #8e836e; }
+.field input:focus, .field textarea:focus { outline: 2px solid var(--amber); outline-offset: 1px; border-color: var(--amber); }
+.field [aria-invalid="true"] { border-color: #ff9c95; }
+.char-count { text-align: right; font-size: 12.5px; color: var(--faint); margin: 5px 2px 0; font-variant-numeric: tabular-nums; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick-chip {
+  min-height: 46px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  background: rgba(243, 232, 208, .05); border: 1px solid var(--line); color: var(--quiet);
+  font-size: 14.5px; font-weight: 600;
+}
+.pick-chip.on { background: linear-gradient(180deg, #ffd98f, #e9a94c); border-color: transparent; color: var(--amber-ink); font-weight: 800; box-shadow: 0 6px 16px rgba(240, 170, 70, .24); }
+.field-error { margin: 4px 2px 0; font-size: 13.5px; font-weight: 700; color: #ffada6; line-height: 1.5; }
+.cta {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 58px; padding: 12px 16px; margin-top: 4px; border-radius: 17px;
+  font-size: 17px; font-weight: 800; letter-spacing: -.01em; text-decoration: none; cursor: pointer;
+  color: var(--amber-ink); background: linear-gradient(180deg, #ffdc96 0%, #eaab4e 100%);
+  box-shadow: 0 10px 26px rgba(240, 170, 70, .28), inset 0 1px 0 rgba(255, 255, 255, .5);
+  border: none; text-align: center;
+}
+.cta:active { transform: scale(.985); }
+.req-saved {
+  margin-top: 15px; padding: 15px 14px 14px; border-radius: 17px;
+  background: rgba(126, 224, 168, .075); border: 1px solid rgba(126, 224, 168, .34);
+}
+.req-saved h3 { margin: 0; font-size: 15.5px; font-weight: 800; color: #b4f4cb; }
+.req-saved .saved-meta { margin: 4px 0 0; font-size: 13px; color: var(--quiet); }
+.req-saved .saved-tip { margin: 9px 0 0; font-size: 13.5px; line-height: 1.62; color: #e9dcc2; }
+#promptPreview {
+  margin: 10px 0 0; padding: 11px 12px; max-height: 190px; overflow: auto; border-radius: 12px;
+  background: rgba(3, 5, 11, .45); border: 1px solid rgba(243, 232, 208, .1);
+  font-family: var(--sans); font-size: 13px; line-height: 1.6; color: #d9cdb5; white-space: pre-wrap; word-break: break-word;
+  -webkit-user-select: text; user-select: text; cursor: text;
+}
+#btnCopyPrompt {
+  margin-top: 10px; min-height: 46px; width: 100%; border-radius: 13px; cursor: pointer;
+  background: rgba(243, 232, 208, .08); border: 1px solid var(--line); color: var(--text);
+  font-size: 14.5px; font-weight: 700;
+}
+.req-history-wrap { margin-top: 18px; }
+.req-history-wrap h3 { margin: 0 2px 8px; font-size: 14.5px; font-weight: 700; color: var(--quiet); }
+.req-item { padding: 12px 13px; border-radius: 15px; background: rgba(243, 232, 208, .04); border: 1px solid rgba(243, 232, 208, .1); margin-bottom: 8px; }
+.req-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.req-line b { font-size: 14.5px; color: #f6ebd4; }
+.req-time { flex: none; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.req-sub { margin-top: 2px; font-size: 12.5px; color: var(--accent); }
+.req-sum { margin-top: 5px; font-size: 13.5px; line-height: 1.55; color: var(--quiet); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.req-status { display: inline-block; margin-top: 7px; font-size: 12px; font-weight: 700; color: #ffd9a0; padding: 3px 9px; border-radius: 999px; background: rgba(240, 183, 94, .12); border: 1px solid rgba(240, 183, 94, .28); }
+
+/* ---------- 하단 내비게이션 ---------- */
+#bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; justify-content: center; gap: 6px;
+  padding: 10px 10px calc(9px + var(--safe-b));
+  background: linear-gradient(180deg, rgba(7, 10, 19, 0) 0%, rgba(7, 10, 19, .86) 38%, #06080f 100%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.navtab {
+  flex: 1; max-width: 190px; min-height: 56px; border-radius: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: transparent; border: 1px solid transparent; color: var(--faint);
+  font-size: 14.5px; font-weight: 700; white-space: nowrap;
+}
+.navtab.active { color: #ffe0a8; background: rgba(240, 183, 94, .11); border-color: rgba(240, 183, 94, .32); }
+
+/* ---------- 리더 ---------- */
+#reader { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; }
+#reader-top {
+  flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 10px 8px;
+  background: linear-gradient(180deg, rgba(5, 8, 15, .92) 0%, rgba(5, 8, 15, .58) 72%, transparent 100%);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+#btnReaderBack, #btnRestart {
+  flex: none; min-height: 44px; border-radius: 13px; cursor: pointer;
+  background: rgba(243, 232, 208, .07); border: 1px solid var(--line); color: var(--text);
+  font-size: 14px; font-weight: 700;
+}
+#btnReaderBack { padding: 0 12px; }
+#btnRestart { width: 44px; padding: 0; font-size: 19px; }
+.rt-center { flex: 1; min-width: 0; text-align: center; padding: 0 2px; }
+#readerStoryTitle { font-family: var(--serif); font-weight: 800; font-size: 16px; color: var(--moon); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.rt-sub { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; min-width: 0; }
+#readerChapter { font-size: 12.5px; font-weight: 600; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#readerScene { flex: none; font-size: 11.5px; font-weight: 700; color: var(--quiet); padding: 2px 8px; border-radius: 999px; background: rgba(243, 232, 208, .08); border: 1px solid rgba(243, 232, 208, .12); }
+#reader-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; width: 100%; max-width: 620px; margin: 0 auto; padding: 6px 16px calc(34px + var(--safe-b)); }
+
+#story-panel {
+  position: relative; overflow: hidden; cursor: pointer;
+  border-radius: 22px; padding: 17px 18px 19px;
+  color: var(--ink);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, .38), transparent 46%),
+    linear-gradient(160deg, #f7eed9 0%, #efdfc1 55%, #e4d1ab 100%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(120, 90, 40, .2), inset 0 0 70px rgba(170, 128, 64, .16);
+}
+#story-panel::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .55;
+  background-image:
+    repeating-linear-gradient(92deg, rgba(120, 90, 40, .055) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(3deg, rgba(255, 255, 255, .3) 0 1px, transparent 1px 10px);
+  mix-blend-mode: multiply;
+}
+#story-panel.tense-shake { animation: tenseShake .5s ease 1; }
+@keyframes tenseShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2px, 1px); }
+  40% { transform: translate(2px, -1px); }
+  60% { transform: translate(-2px, -1px); }
+  80% { transform: translate(1px, 1px); }
+}
+.panel-moon { position: absolute; top: 12px; right: 14px; font-size: 15px; color: rgba(90, 64, 24, .45); pointer-events: none; }
+#speakerBadges { position: relative; display: flex; flex-wrap: wrap; gap: 6px; padding-right: 26px; }
+.speaker-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; letter-spacing: .01em;
+  color: #4a3414; background: rgba(70, 48, 18, .1); border: 1px solid rgba(70, 48, 18, .26);
+}
+.speaker-badge.is-dialogue { background: rgba(140, 84, 18, .16); border-color: rgba(120, 70, 14, .4); color: #5a3408; }
+#storyText { position: relative; margin-top: 2px; }
+.story-line {
+  margin: 13px 0 0; font-family: var(--serif); font-weight: 500;
+  font-size: 17.5px; line-height: 1.86; letter-spacing: -.003em; color: #241a0f;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.story-line.is-dialogue { padding: 2px 0 2px 12px; border-left: 3px solid rgba(150, 92, 24, .45); color: #2a1a08; font-weight: 600; }
+.line-tag { display: block; font-family: var(--sans); font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: #8a5a1c; margin-bottom: 1px; }
+.tw-caret { display: inline-block; margin-left: 1px; color: #8a5a1c; animation: caretBlink .8s steps(2, start) infinite; }
+@keyframes caretBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+#tapHint { margin: 13px 0 0; text-align: right; font-size: 12px; font-weight: 600; color: #7c6844; }
+
+/* 음성 플레이어 */
+#voice-player {
+  display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px;
+  background: rgba(8, 12, 22, .74); border: 1px solid var(--line); border-radius: 19px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .32);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+#btnPlay {
+  flex: none; width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
+  display: grid; place-items: center; font-size: 20px; font-weight: 900; color: var(--amber-ink);
+  background: linear-gradient(180deg, #ffdc96 0%, #e3a043 100%);
+  box-shadow: 0 6px 16px rgba(240, 170, 70, .3), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+#btnPlay:active { transform: scale(.95); }
+#btnReplay {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  background: rgba(243, 232, 208, .07); border: 1px solid var(--line); color: var(--text); font-size: 18px;
+}
+.vp-mid { flex: 1; min-width: 0; }
+#vpTrack { position: relative; height: 30px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.vp-bar { position: relative; width: 100%; height: 6px; border-radius: 999px; background: rgba(243, 232, 208, .16); overflow: visible; }
+#vpFill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #e3a043, #ffe2a6); position: relative; }
+#vpFill::after { content: ""; position: absolute; right: -6px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%; background: #fff1cf; box-shadow: 0 0 10px rgba(255, 220, 150, .8); }
+#vpTime { margin-top: 1px; font-size: 12.5px; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+#reader-toggles { display: flex; gap: 8px; margin-top: 10px; }
+.toggle-btn {
+  flex: 1; min-height: 46px; padding: 0 8px; border-radius: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: rgba(243, 232, 208, .05); border: 1px solid var(--line); color: var(--quiet);
+  font-size: 13.5px; font-weight: 700;
+}
+.toggle-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(243, 232, 208, .3); flex: none; }
+.toggle-btn[aria-pressed="true"] { color: var(--amber-ink); background: linear-gradient(180deg, #ffd98f, #e9a94c); border-color: transparent; font-weight: 800; box-shadow: 0 6px 16px rgba(240, 170, 70, .22); }
+.toggle-btn[aria-pressed="true"] .toggle-dot { background: #7a4a08; box-shadow: 0 0 0 3px rgba(122, 74, 8, .18); }
+
+/* 선택지 */
+#choices { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+#choices.show { opacity: 1; transform: none; pointer-events: auto; }
+.choice-btn {
+  width: 100%; min-height: 58px; padding: 12px 15px; border-radius: 17px; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 11px;
+  background: linear-gradient(160deg, rgba(243, 232, 208, .1), rgba(243, 232, 208, .042));
+  border: 1px solid rgba(240, 183, 94, .36); color: #f9efd9;
+  font-size: 16px; font-weight: 700; line-height: 1.45; letter-spacing: -.01em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  transition: transform .12s ease, background .2s ease;
+}
+.choice-btn:active { transform: scale(.985); background: rgba(240, 183, 94, .18); }
+.choice-idx {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 800; color: #ffe0a8;
+  background: rgba(240, 183, 94, .2); border: 1px solid rgba(240, 183, 94, .5);
+}
+
+/* 엔딩 카드 */
+#ending-card {
+  margin-top: 16px; border-radius: 22px; padding: 20px 17px 17px; text-align: center;
+  background: linear-gradient(170deg, rgba(243, 232, 208, .1), rgba(243, 232, 208, .035));
+  border: 1px solid rgba(240, 183, 94, .36);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .45);
+  animation: endingRise .55s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes endingRise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.ending-card.type-해피 { border-color: rgba(126, 224, 168, .46); background: linear-gradient(170deg, rgba(126, 224, 168, .1), rgba(243, 232, 208, .035)); }
+.ending-card.type-기묘 { border-color: rgba(143, 212, 232, .46); background: linear-gradient(170deg, rgba(143, 212, 232, .11), rgba(243, 232, 208, .03)); }
+.ending-card.type-반전 { border-color: rgba(255, 143, 143, .46); background: linear-gradient(170deg, rgba(255, 143, 143, .1), rgba(243, 232, 208, .03)); }
+.ec-label { font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--faint); }
+.ec-type { display: inline-block; margin-top: 8px; padding: 5px 17px; border-radius: 999px; font-size: 15px; font-weight: 900; letter-spacing: .1em; border: 1px solid transparent; }
+.ec-type.t-해피 { background: rgba(126, 224, 168, .17); color: #a6f3c4; border-color: rgba(126, 224, 168, .55); }
+.ec-type.t-기묘 { background: rgba(143, 212, 232, .17); color: #b8eaf6; border-color: rgba(143, 212, 232, .55); }
+.ec-type.t-반전 { background: rgba(255, 143, 143, .17); color: #ffc0c0; border-color: rgba(255, 143, 143, .55); }
+.ec-title { margin: 12px 0 0; font-family: var(--serif); font-weight: 800; font-size: 24px; line-height: 1.32; color: #fbf0d7; letter-spacing: -.01em; }
+.ec-summary { margin: 10px 0 0; font-size: 15px; line-height: 1.68; color: var(--quiet); }
+.ec-reflection {
+  margin: 14px 0 0; padding: 11px 10px; font-family: var(--serif); font-size: 15.5px; line-height: 1.7; color: #f2d9a4;
+  border-top: 1px solid rgba(240, 183, 94, .25); border-bottom: 1px solid rgba(240, 183, 94, .25);
+}
+.ec-new { margin-top: 12px; font-size: 13.5px; font-weight: 800; color: #a6f3c4; }
+.ec-new.seen { color: var(--faint); font-weight: 600; }
+.ec-progress { margin-top: 7px; font-size: 12.5px; color: var(--faint); }
+.ec-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.ec-actions button { min-height: 52px; border-radius: 15px; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+.ec-actions .primary { border: none; color: var(--amber-ink); background: linear-gradient(180deg, #ffdc96 0%, #eaab4e 100%); box-shadow: 0 8px 20px rgba(240, 170, 70, .24); }
+.ec-actions .ghost { background: rgba(243, 232, 208, .07); border: 1px solid var(--line); color: var(--text); }
+
+/* ---------- 모달 · 토스트 ---------- */
+#modal {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 22px;
+  background: rgba(2, 4, 9, .74); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.modal-box {
+  width: 100%; max-width: 345px; padding: 21px 19px 18px; border-radius: 23px; text-align: center;
+  background: linear-gradient(170deg, #1c2338 0%, #111726 100%);
+  border: 1px solid rgba(240, 183, 94, .32); box-shadow: 0 24px 60px rgba(0, 0, 0, .64);
+  animation: endingRise .25s ease both;
+}
+.modal-box h3 { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 20px; color: #fbf0d7; }
+.modal-box p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.66; color: var(--quiet); }
+.modal-actions { display: flex; gap: 8px; margin-top: 17px; }
+.modal-actions button { flex: 1; min-height: 50px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+#modalCancel { background: rgba(243, 232, 208, .08); border: 1px solid var(--line); color: var(--text); }
+#modalOk { background: linear-gradient(180deg, #ffdc96 0%, #eaab4e 100%); border: none; color: var(--amber-ink); }
+#toast {
+  position: fixed; left: 50%; bottom: calc(98px + var(--safe-b)); transform: translate(-50%, 12px); z-index: 400;
+  max-width: calc(100vw - 36px); padding: 11px 17px; border-radius: 999px;
+  background: rgba(245, 235, 214, .97); color: #241a0f; font-size: 14px; font-weight: 700; text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5); opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 서재 검색 ---------- */
+.search-box { position: relative; display: flex; align-items: center; margin: 0 0 10px; }
+.search-icon { position: absolute; left: 13px; font-size: 15px; pointer-events: none; opacity: .8; }
+#librarySearch {
+  width: 100%; min-height: 50px; padding: 0 46px 0 38px; border-radius: 15px;
+  background: rgba(243, 232, 208, .06); border: 1px solid var(--line); color: var(--text);
+  font-size: 15.5px; -webkit-appearance: none; appearance: none;
+}
+#librarySearch::placeholder { color: #8e836e; }
+#librarySearch:focus { outline: 2px solid var(--amber); outline-offset: 1px; border-color: var(--amber); }
+.search-clear {
+  position: absolute; right: 6px; width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(243, 232, 208, .12); color: var(--text); font-size: 14px; font-weight: 700;
+}
+.empty-actions { margin-top: 12px; display: flex; justify-content: center; }
+.story-card.flash-target { animation: cardFlash 1.15s ease 1; }
+@keyframes cardFlash {
+  0% { box-shadow: 0 0 0 0 rgba(255, 214, 120, 0); }
+  25% { box-shadow: 0 0 0 3px rgba(255, 214, 120, .7), 0 0 34px rgba(240, 183, 94, .5); }
+  100% { box-shadow: 0 12px 32px rgba(0, 0, 0, .38); }
+}
+
+/* ---------- 옛이야기 36선 목록 ---------- */
+.catalog-box {
+  margin: 0 0 16px; padding: 14px 13px 13px; border-radius: 18px;
+  background: linear-gradient(160deg, rgba(243, 232, 208, .075), rgba(243, 232, 208, .03));
+  border: 1px solid rgba(240, 183, 94, .26);
+}
+.catalog-head h3 { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 18px; color: #fbf0d7; }
+.catalog-head p { margin: 5px 0 10px; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+#catalogSearch {
+  width: 100%; min-height: 48px; padding: 0 13px; border-radius: 13px;
+  background: rgba(243, 232, 208, .06); border: 1px solid var(--line); color: var(--text);
+  font-size: 15.5px; -webkit-appearance: none; appearance: none;
+}
+#catalogSearch::placeholder { color: #8e836e; }
+#catalogSearch:focus { outline: 2px solid var(--amber); outline-offset: 1px; border-color: var(--amber); }
+.catalog-pills { margin: 10px -2px 8px; }
+.catalog-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cat-chip {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+  min-height: 48px; padding: 8px 11px; border-radius: 13px; cursor: pointer; text-align: left;
+  background: rgba(243, 232, 208, .055); border: 1px solid var(--line); color: #f4e8d2;
+  font-size: 14.5px; font-weight: 700; line-height: 1.3;
+}
+.cat-chip:active { transform: scale(.98); background: rgba(240, 183, 94, .15); }
+.cat-chip.selected { background: linear-gradient(180deg, #ffd98f, #e9a94c); color: var(--amber-ink); border-color: transparent; box-shadow: 0 6px 16px rgba(240, 170, 70, .25); }
+.cat-chip.is-added { background: rgba(243, 232, 208, .025); border-style: dashed; border-color: rgba(243, 232, 208, .16); color: var(--faint); font-weight: 600; }
+.cat-chip.is-added.selected { background: rgba(243, 232, 208, .06); color: var(--quiet); box-shadow: none; }
+.cat-chip-title { word-break: keep-all; }
+.cat-added-badge {
+  display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; color: #a4f2b0;
+  padding: 1px 7px; border-radius: 999px; background: rgba(126, 224, 168, .12); border: 1px solid rgba(126, 224, 168, .3);
+}
+.catalog-empty { margin: 8px 0 0; text-align: center; font-size: 14px; color: var(--quiet); padding: 12px; }
+#createForm { scroll-margin-top: 66px; }
+#createForm.form-flash { animation: formFlash .95s ease 1; }
+@keyframes formFlash {
+  0% { box-shadow: 0 0 0 0 rgba(240, 183, 94, 0); }
+  25% { box-shadow: 0 0 0 3px rgba(255, 214, 120, .6), 0 0 28px rgba(240, 183, 94, .42); }
+  100% { box-shadow: 0 0 0 0 rgba(240, 183, 94, 0); }
+}
+.field input.auto-filled, .field textarea.auto-filled { animation: fieldFlash .95s ease 1; }
+@keyframes fieldFlash {
+  0% { border-color: rgba(255, 214, 120, .95); box-shadow: 0 0 0 2px rgba(255, 214, 120, .45); }
+  100% { border-color: var(--line); box-shadow: none; }
+}
+
+/* ---------- 풀버전 이어 듣기 ---------- */
+#fullstory { position: fixed; inset: 0; z-index: 210; display: flex; flex-direction: column; }
+#fs-top {
+  flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 10px 8px;
+  background: linear-gradient(180deg, rgba(5, 8, 15, .94) 0%, rgba(5, 8, 15, .6) 75%, transparent 100%);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+#btnFsBack {
+  flex: none; min-height: 44px; padding: 0 12px; border-radius: 13px; cursor: pointer;
+  background: rgba(243, 232, 208, .07); border: 1px solid var(--line); color: var(--text);
+  font-size: 14px; font-weight: 700;
+}
+.fs-routes { flex: none; display: flex; gap: 8px; overflow-x: auto; padding: 2px 14px 8px; scrollbar-width: none; -ms-overflow-style: none; }
+.fs-routes::-webkit-scrollbar { display: none; }
+.fs-route-pill {
+  flex: none; min-height: 44px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+  background: rgba(243, 232, 208, .05); border: 1px solid var(--line); color: var(--quiet);
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+}
+.fs-route-pill.on { background: linear-gradient(180deg, #ffd98f, #e9a94c); border-color: transparent; color: var(--amber-ink); font-weight: 800; box-shadow: 0 6px 16px rgba(240, 170, 70, .24); }
+#fs-progress-wrap { flex: none; padding: 0 16px 8px; }
+#fsProgressText { font-size: 12.5px; font-weight: 700; color: #ffd9a0; font-variant-numeric: tabular-nums; margin-bottom: 5px; }
+.fs-bar { height: 7px; border-radius: 999px; background: rgba(243, 232, 208, .12); overflow: hidden; }
+#fsProgressFill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #e3a043, #ffe2a6); transition: width .25s linear; }
+#fs-scroll { flex: 1; position: relative; overflow-y: auto; -webkit-overflow-scrolling: touch; width: 100%; max-width: 620px; margin: 0 auto; padding: 6px 14px 20px; }
+.fs-bridge { margin: 12px 0 8px; text-align: center; font-size: 12.5px; font-weight: 700; color: #ffd9a0; letter-spacing: .01em; }
+.fs-bridge span { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(240, 183, 94, .1); border: 1px dashed rgba(240, 183, 94, .36); }
+.fs-chapter {
+  position: relative; margin-bottom: 12px; padding: 15px 16px 16px; border-radius: 20px; cursor: pointer;
+  color: var(--ink);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, .36), transparent 46%),
+    linear-gradient(160deg, #f7eed9 0%, #efdfc1 55%, #e4d1ab 100%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .46), inset 0 0 0 1px rgba(120, 90, 40, .2);
+  border: 2px solid transparent; opacity: .78;
+  transition: opacity .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.fs-chapter.active {
+  opacity: 1; border-color: #ffcf7a; transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(255, 207, 122, .5), 0 0 28px rgba(240, 183, 94, .45), 0 16px 40px rgba(0, 0, 0, .5);
+}
+.fs-chapter.active.playing {
+  border-color: #ffd98f;
+  box-shadow: 0 0 0 1px rgba(255, 217, 143, .7), 0 0 36px rgba(255, 200, 100, .6), 0 16px 40px rgba(0, 0, 0, .5);
+}
+.fs-ch-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.fs-ch-num { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #8a5a1c; }
+.fs-ch-title { font-family: var(--serif); font-weight: 800; font-size: 18px; color: #241a0f; }
+.fs-ch-state {
+  margin-left: auto; font-size: 11.5px; font-weight: 800; color: #6b4512; padding: 2px 9px; border-radius: 999px;
+  background: rgba(240, 183, 94, .25); border: 1px solid rgba(150, 100, 30, .4); opacity: 0; transition: opacity .2s;
+}
+.fs-chapter.active .fs-ch-state { opacity: 1; }
+.fs-ch-speakers { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.fs-line {
+  margin: 10px 0 0; font-family: var(--serif); font-weight: 500;
+  font-size: 16.5px; line-height: 1.8; color: #241a0f; word-break: keep-all; overflow-wrap: anywhere;
+}
+.fs-line.is-dialogue { padding: 1px 0 1px 11px; border-left: 3px solid rgba(150, 92, 24, .45); font-weight: 600; }
+.fs-who { display: block; font-family: var(--sans); font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: #8a5a1c; margin-bottom: 1px; }
+.fs-end-note {
+  margin: 6px 0 4px; padding: 14px; border-radius: 16px; text-align: center; font-size: 14px; color: #ffe0a8;
+  background: rgba(240, 183, 94, .08); border: 1px dashed rgba(240, 183, 94, .4);
+}
+#fs-controls {
+  flex: none; padding: 8px 14px calc(10px + var(--safe-b));
+  background: linear-gradient(180deg, rgba(7, 10, 19, 0) 0%, rgba(7, 10, 19, .9) 35%, #06080f 100%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.fs-ctrl-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+#fsPrev, #fsNext {
+  width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+  background: rgba(243, 232, 208, .08); border: 1px solid var(--line); color: var(--text); font-size: 17px;
+}
+#fsPlay {
+  width: 62px; height: 62px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center;
+  font-size: 23px; font-weight: 900; color: var(--amber-ink);
+  background: linear-gradient(180deg, #ffdc96 0%, #e3a043 100%);
+  box-shadow: 0 6px 18px rgba(240, 170, 70, .32), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+#fsPlay:active, #fsPrev:active, #fsNext:active { transform: scale(.95); }
+#fsCtrlTitle {
+  margin-top: 5px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--quiet);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#fsAmb {
+  width: 100%; margin-top: 8px; min-height: 44px; border-radius: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: rgba(243, 232, 208, .05); border: 1px solid var(--line); color: var(--quiet); font-size: 13px; font-weight: 700;
+}
+#fsAmb[aria-pressed="true"] { color: var(--amber-ink); background: linear-gradient(180deg, #ffd98f, #e9a94c); border-color: transparent; font-weight: 800; }
+#fsAmb[aria-pressed="true"] .toggle-dot { background: #7a4a08; box-shadow: 0 0 0 3px rgba(122, 74, 8, .18); }
+
+/* ---------- 리더 헤더 · 선택지 · 엔딩 연출 ---------- */
+#btnReaderFull {
+  flex: none; min-height: 44px; padding: 0 9px; border-radius: 13px; cursor: pointer;
+  background: rgba(240, 183, 94, .12); border: 1px solid rgba(240, 183, 94, .36); color: #ffe0a8;
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+#reader-toggles .toggle-btn { font-size: 12.5px; gap: 5px; padding: 0 5px; }
+#choice-banner {
+  position: fixed; left: 50%; top: calc(66px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -10px); z-index: 260;
+  max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; text-align: center;
+  font-family: var(--serif); font-weight: 700; font-size: 14.5px; color: #ffe6b0;
+  background: rgba(10, 14, 26, .92); border: 1px solid rgba(240, 183, 94, .55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .5), 0 0 22px rgba(240, 183, 94, .2);
+  opacity: 0; pointer-events: none; transition: opacity .28s ease, transform .28s ease;
+}
+#choice-banner.show { opacity: 1; transform: translate(-50%, 0); }
+.choice-btn.picked {
+  animation: choicePicked .3s ease 1;
+  background: linear-gradient(160deg, rgba(255, 215, 130, .28), rgba(240, 183, 94, .14));
+  border-color: #ffd98f; box-shadow: 0 0 24px rgba(255, 200, 90, .45);
+}
+@keyframes choicePicked { 0% { transform: scale(1); } 35% { transform: scale(.97); } 70% { transform: scale(1.015); } 100% { transform: scale(1); } }
+#fx-overlay { position: fixed; inset: 0; z-index: 340; pointer-events: none; }
+#ending-flash { position: fixed; inset: 0; z-index: 345; pointer-events: none; opacity: 0; }
+#ending-flash.flash-red {
+  background: radial-gradient(circle at 50% 45%, rgba(255, 60, 60, .62), rgba(180, 0, 0, .3) 60%, transparent 100%);
+  animation: flashFx .55s ease-out 1 both;
+}
+#ending-flash.flash-gold {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 228, 150, .55), rgba(255, 190, 80, .2) 60%, transparent 100%);
+  animation: flashFx .75s ease-out 1 both;
+}
+#ending-flash.flash-violet {
+  background: radial-gradient(circle at 50% 42%, rgba(176, 140, 255, .48), rgba(110, 70, 200, .22) 60%, transparent 100%);
+  animation: flashFx .8s ease-out 1 both;
+}
+@keyframes flashFx { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
+#reader.fx-shake { animation: fxShake .55s cubic-bezier(.36, .07, .19, .97) 1 both; }
+@keyframes fxShake {
+  10%, 90% { transform: translate(-3px, 1px); }
+  20%, 80% { transform: translate(5px, -2px); }
+  30%, 50%, 70% { transform: translate(-7px, 2px); }
+  40%, 60% { transform: translate(7px, -1px); }
+}
+.ending-card.type-해피 {
+  border-color: rgba(255, 214, 110, .82);
+  background: linear-gradient(170deg, rgba(255, 205, 100, .14), rgba(243, 232, 208, .035));
+  box-shadow: 0 0 0 1px rgba(255, 214, 110, .35), 0 0 32px rgba(255, 190, 80, .32), 0 16px 42px rgba(0, 0, 0, .45);
+  animation: endingRise .55s cubic-bezier(.2, .8, .2, 1) both, goldGlow 2.8s ease-in-out .8s infinite;
+}
+@keyframes goldGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 214, 110, .35), 0 0 26px rgba(255, 190, 80, .3), 0 16px 42px rgba(0, 0, 0, .45); }
+  50% { box-shadow: 0 0 0 1px rgba(255, 226, 142, .65), 0 0 46px rgba(255, 200, 90, .55), 0 16px 42px rgba(0, 0, 0, .45); }
+}
+.ending-card.type-기묘 {
+  border-color: rgba(180, 150, 255, .74);
+  background: linear-gradient(170deg, rgba(150, 110, 255, .15), rgba(243, 232, 208, .03));
+  box-shadow: 0 0 0 1px rgba(180, 150, 255, .28), 0 0 30px rgba(150, 110, 255, .3), 0 16px 42px rgba(0, 0, 0, .45);
+  animation: endingRise .55s cubic-bezier(.2, .8, .2, 1) both, oddGlow 3.2s ease-in-out .8s infinite;
+}
+@keyframes oddGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(180, 150, 255, .28), 0 0 24px rgba(150, 110, 255, .28), 0 16px 42px rgba(0, 0, 0, .45); }
+  50% { box-shadow: 0 0 0 1px rgba(200, 175, 255, .55), 0 0 42px rgba(160, 120, 255, .5), 0 16px 42px rgba(0, 0, 0, .45); }
+}
+.ending-card.type-반전 {
+  border-color: rgba(255, 120, 120, .82);
+  background: linear-gradient(170deg, rgba(255, 90, 90, .14), rgba(243, 232, 208, .03));
+  box-shadow: 0 0 0 1px rgba(255, 120, 120, .35), 0 0 32px rgba(255, 80, 80, .34), 0 16px 42px rgba(0, 0, 0, .45);
+}
+.ending-card.type-반전.fx-slam { animation: cardSlam .55s cubic-bezier(.2, 1.2, .3, 1) both; }
+@keyframes cardSlam {
+  0% { transform: scale(1.06) translate(4px, -2px); }
+  25% { transform: scale(.98) translate(-6px, 2px); }
+  50% { transform: scale(1.02) translate(5px, -1px); }
+  75% { transform: scale(.99) translate(-3px, 1px); }
+  100% { transform: none; }
+}
+.ending-stamp {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 10px auto 2px; padding: 8px 20px; border-radius: 14px;
+  font-family: var(--serif); font-weight: 900; font-size: 24px; letter-spacing: .02em;
+  border: 2.5px solid currentColor; white-space: nowrap;
+}
+.ending-stamp.stamp-happy {
+  color: #ffe08a; background: rgba(255, 200, 80, .12);
+  text-shadow: 0 0 18px rgba(255, 210, 90, .6);
+  box-shadow: 0 0 26px rgba(255, 200, 90, .35), inset 0 0 18px rgba(255, 215, 120, .18);
+  animation: stampDrop .7s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.ending-stamp.stamp-odd {
+  color: #cbb0ff; background: rgba(160, 120, 255, .12); border-style: dashed;
+  text-shadow: 0 0 16px rgba(180, 150, 255, .6);
+  box-shadow: 0 0 22px rgba(150, 120, 255, .28);
+  animation: stampSway 3.4s ease-in-out infinite;
+}
+.ending-stamp.stamp-twist {
+  color: #ff8080; background: rgba(255, 90, 90, .14);
+  text-shadow: 0 0 20px rgba(255, 90, 90, .6);
+  box-shadow: 0 0 30px rgba(255, 90, 90, .42);
+  animation: stampSlam .55s cubic-bezier(.2, 1.5, .3, 1) both;
+}
+@keyframes stampDrop {
+  0% { opacity: 0; transform: translateY(-46px) rotate(-12deg) scale(1.5); }
+  60% { opacity: 1; transform: translateY(4px) rotate(2deg) scale(.96); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes stampSway { 0%, 100% { transform: rotate(-2.2deg) translateY(0); } 50% { transform: rotate(2.2deg) translateY(-3px); } }
+@keyframes stampSlam {
+  0% { opacity: 0; transform: scale(2.6) rotate(-8deg); }
+  55% { opacity: 1; transform: scale(.92) rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+.ec-journey {
+  margin-top: 13px; padding: 11px 10px 10px; border-radius: 14px; text-align: left;
+  background: rgba(8, 12, 22, .42); border: 1px solid rgba(240, 183, 94, .22);
+}
+.ec-journey-head { font-size: 12.5px; font-weight: 800; letter-spacing: .02em; color: #ffd9a0; margin-bottom: 7px; }
+.journey-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.journey-pill {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 5px 10px; border-radius: 12px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.4; color: #f3e6cc;
+  background: rgba(243, 232, 208, .07); border: 1px solid rgba(243, 232, 208, .14); word-break: keep-all;
+}
+.journey-pill b {
+  flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+  font-size: 10.5px; font-weight: 800; color: var(--amber-ink); background: #ffd98f;
+}
+.ec-tally { margin-top: 10px; font-size: 12.5px; font-weight: 700; color: #ffe0a8; letter-spacing: .01em; }
+.col-tally { margin-top: 9px; font-size: 13px; font-weight: 700; color: #ffe0a8; letter-spacing: .01em; }
+.ec-actions .ghost.warm { border-color: rgba(240, 183, 94, .55); color: #ffe0a8; background: rgba(240, 183, 94, .12); }
+.sc-full { flex: none; font-size: 13px; padding: 0 10px; white-space: nowrap; }
+
+/* ---------- 분량 4단계 선택 · 보유 분량 배지 ---------- */
+.length-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.length-opt {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  min-height: 84px; padding: 11px 12px 10px; border-radius: 15px; cursor: pointer; text-align: left;
+  background: rgba(243, 232, 208, .05); border: 1.5px solid var(--line); color: var(--quiet);
+  font-size: 13px; line-height: 1.35;
+  transition: background .18s ease, border-color .18s ease, transform .12s ease;
+}
+.length-opt:active { transform: scale(.98); }
+.length-opt .lo-label { font-size: 16px; font-weight: 800; color: #f4e8d2; font-family: var(--serif); letter-spacing: -.01em; }
+.length-opt .lo-dur { font-size: 12.5px; font-weight: 700; color: #ffd9a0; }
+.length-opt .lo-size { font-size: 12px; font-weight: 600; color: var(--faint); }
+.length-opt.on { background: linear-gradient(180deg, #ffd98f, #e9a94c); border-color: transparent; box-shadow: 0 6px 16px rgba(240, 170, 70, .24); }
+.length-opt.on .lo-label, .length-opt.on .lo-dur { color: var(--amber-ink); }
+.length-opt.on .lo-size { color: #5a4320; }
+.epic-warning {
+  margin-top: 9px; padding: 11px 13px; border-radius: 13px;
+  background: rgba(255, 143, 143, .1); border: 1px solid rgba(255, 143, 143, .42);
+  font-size: 13.5px; font-weight: 700; line-height: 1.55; color: #ffc9c2;
+}
+.cat-chip.is-partial { background: rgba(243, 232, 208, .065); border-style: solid; border-color: rgba(240, 183, 94, .32); color: #f4e8d2; }
+.cat-chip.is-partial.selected { background: linear-gradient(180deg, #ffd98f, #e9a94c); color: var(--amber-ink); }
+.cat-own-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.cat-own-badge {
+  display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; color: #a4f2b0;
+  padding: 1px 6px; border-radius: 999px; background: rgba(126, 224, 168, .12); border: 1px solid rgba(126, 224, 168, .32); white-space: nowrap;
+}
+.cat-chip.is-complete { background: rgba(243, 232, 208, .03); border-style: dashed; border-color: rgba(243, 232, 208, .2); color: var(--quiet); }
+.cat-chip.is-complete.selected { background: rgba(243, 232, 208, .07); color: #f4e8d2; box-shadow: none; }
+.cat-complete-badge {
+  display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; color: #b9e9c7;
+  padding: 1px 7px; border-radius: 999px; background: rgba(126, 224, 168, .16); border: 1px solid rgba(126, 224, 168, .36); white-space: nowrap;
+}
+.sc-len { color: #ffe0a8; border-color: rgba(240, 183, 94, .3); background: rgba(240, 183, 94, .1); }
+
+/* ---------- 분량 선택 모달 ---------- */
+#tierModal {
+  position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center;
+  padding: 16px 14px calc(16px + var(--safe-b));
+  background: rgba(2, 4, 9, .76); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.tier-modal-box {
+  width: 100%; max-width: 372px; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 18px 15px 15px; border-radius: 22px;
+  background: linear-gradient(170deg, #1c2338 0%, #111726 100%);
+  border: 1px solid rgba(240, 183, 94, .34); box-shadow: 0 24px 60px rgba(0, 0, 0, .64);
+  animation: endingRise .25s ease both;
+}
+.tier-modal-kicker { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #ffd9a0; margin-bottom: 3px; }
+.tier-modal-box h3 { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 21px; line-height: 1.32; color: #fbf0d7; }
+.tier-modal-sub { margin: 7px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+.tier-list { display: flex; flex-direction: column; gap: 8px; margin-top: 13px; }
+.tier-row {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+  padding: 11px 12px; border-radius: 15px; min-height: 62px;
+  background: rgba(243, 232, 208, .055); border: 1.5px solid var(--line); color: var(--text);
+}
+.tier-row:active { transform: scale(.985); }
+.tier-row .tr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tier-row .tr-label { font-family: var(--serif); font-size: 16.5px; font-weight: 800; color: #fbf0d7; }
+.tier-row .tr-meta { font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+.tier-row .tr-state { flex: none; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.tier-row .tr-request { display: block; font-size: 12.5px; font-weight: 800; color: #ffd9a0; margin-top: 2px; }
+.tier-row.is-owned { background: linear-gradient(160deg, rgba(240, 183, 94, .16), rgba(243, 232, 208, .045)); border-color: rgba(240, 183, 94, .6); }
+.tier-row.is-owned .tr-state { color: var(--amber-ink); background: linear-gradient(180deg, #ffd98f, #e9a94c); }
+.tier-row.is-unowned { border-style: dashed; border-color: rgba(243, 232, 208, .22); background: rgba(243, 232, 208, .028); }
+.tier-row.is-unowned .tr-label { color: var(--quiet); }
+.tier-row.is-unowned .tr-state { color: var(--faint); background: rgba(243, 232, 208, .07); border: 1px solid rgba(243, 232, 208, .16); }
+.tier-resume {
+  width: 100%; display: flex; align-items: center; gap: 9px; margin-top: 11px; padding: 11px 12px; border-radius: 15px; cursor: pointer; text-align: left;
+  background: linear-gradient(160deg, rgba(255, 215, 130, .2), rgba(240, 183, 94, .09));
+  border: 1.5px solid rgba(240, 183, 94, .62); color: #ffe8bd; font-size: 14.5px; font-weight: 800;
+}
+.tier-resume small { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); margin-top: 2px; }
+.tier-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--faint); }
+.tier-modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.tier-modal-actions .tm-btn { width: 100%; min-height: 50px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+.tm-primary { border: none; color: var(--amber-ink); background: linear-gradient(180deg, #ffdc96 0%, #eaab4e 100%); box-shadow: 0 8px 20px rgba(240, 170, 70, .24); }
+.tm-ghost { background: rgba(243, 232, 208, .07); border: 1px solid var(--line); color: var(--text); }
+.pm-section { margin-top: 13px; }
+.pm-section-title { font-size: 12.5px; font-weight: 800; color: #ffd9a0; margin-bottom: 6px; letter-spacing: .02em; }
+.pm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pm-owned-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 800; color: #a4f2b0; background: rgba(126, 224, 168, .14); border: 1px solid rgba(126, 224, 168, .4); }
+.pm-missing-list { display: flex; flex-direction: column; gap: 7px; }
+.pm-missing-btn {
+  width: 100%; display: flex; align-items: center; gap: 9px; text-align: left; cursor: pointer;
+  padding: 10px 11px; border-radius: 14px; min-height: 56px;
+  background: rgba(243, 232, 208, .05); border: 1.5px dashed rgba(240, 183, 94, .45); color: #f4e8d2;
+}
+.pm-missing-btn:active { transform: scale(.985); }
+.pm-missing-btn .pmb-main { flex: 1; min-width: 0; }
+.pm-missing-btn .pmb-label { display: block; font-family: var(--serif); font-size: 15.5px; font-weight: 800; color: #fbf0d7; }
+.pm-missing-btn .pmb-meta { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); }
+.pm-missing-btn .pmb-add { flex: none; font-size: 12px; font-weight: 800; color: var(--amber-ink); padding: 4px 8px; border-radius: 999px; background: linear-gradient(180deg, #ffd98f, #e9a94c); white-space: nowrap; }
+
+/* ---------- 넓은 화면 ---------- */
+@media (min-width: 720px) {
+  #app-header, #main { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
+  .op-hanok { height: 40vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+  #btnStart { animation: none; }
+}
+</style>
+</head>
+<body class="genre-none">
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+<canvas id="fx-overlay" aria-hidden="true"></canvas>
+<div id="ending-flash" aria-hidden="true"></div>
+
+<!-- ============ 오프닝 화면 ============ -->
+<section id="opening-screen" aria-label="달빛 이야기극장 시작 화면">
+  <div class="op-moon" aria-hidden="true"></div>
+  <svg class="op-hanok" viewBox="0 0 390 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="opRoof" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1d2942"/><stop offset="1" stop-color="#0a0e18"/>
+      </linearGradient>
+      <radialGradient id="opLan" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#ffe6ad" stop-opacity=".95"/>
+        <stop offset=".45" stop-color="#f0a94c" stop-opacity=".5"/>
+        <stop offset="1" stop-color="#f0a94c" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <path d="M0 172 L58 120 L108 152 L170 98 L232 150 L286 114 L340 154 L390 130 L390 260 L0 260 Z" fill="#0c1425" opacity=".88"/>
+    <path d="M28 178 Q195 128 362 178 L344 192 Q195 152 46 192 Z" fill="url(#opRoof)"/>
+    <path d="M56 192 L334 192 L334 260 L56 260 Z" fill="#0a0f1b"/>
+    <rect x="76" y="198" width="10" height="62" fill="#121a2b"/>
+    <rect x="150" y="198" width="10" height="62" fill="#121a2b"/>
+    <rect x="230" y="198" width="10" height="62" fill="#121a2b"/>
+    <rect x="304" y="198" width="10" height="62" fill="#121a2b"/>
+    <rect x="94" y="212" width="42" height="48" fill="#f2b45c" opacity=".2"/>
+    <rect x="254" y="212" width="42" height="48" fill="#f2b45c" opacity=".2"/>
+    <circle cx="127" cy="177" r="30" fill="url(#opLan)"/>
+    <circle cx="263" cy="177" r="30" fill="url(#opLan)"/>
+    <ellipse cx="127" cy="177" rx="7" ry="9.5" fill="#ffd182"/>
+    <ellipse cx="263" cy="177" rx="7" ry="9.5" fill="#ffd182"/>
+    <line x1="127" y1="156" x2="127" y2="167" stroke="#3a2c18" stroke-width="1.5"/>
+    <line x1="263" y1="156" x2="263" y2="167" stroke="#3a2c18" stroke-width="1.5"/>
+  </svg>
+  <div class="op-inner">
+    <div class="op-badge">🏮 옛이야기 음성극장</div>
+    <h1 class="op-title">달빛 이야기극장</h1>
+    <p class="op-tagline">달빛이 드는 밤, 옛이야기가 깨어난다</p>
+    <p class="op-desc" id="opDesc">성우의 목소리로 듣는 가지 치는 옛이야기<br>3편의 이야기 · 9가지 결말이 기다려요</p>
+    <div class="op-chips">
+      <span class="op-chip">🌙 전설의 고향</span>
+      <span class="op-chip">📖 구전동화·민담</span>
+      <span class="op-chip">⚔️ 설화·영웅담</span>
+    </div>
+    <button id="btnStart" type="button">👆 화면을 터치해서 시작하기</button>
+    <p class="op-note">🎧 소리를 켜고 들으면 이야기가 더 생생해요</p>
+  </div>
+</section>
+
+<!-- ============ 앱 셸 ============ -->
+<div id="app" class="hidden">
+  <header id="app-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🏮</span>
+      <h1>달빛 이야기극장</h1>
+    </div>
+    <button id="btnOpening" type="button">🏮 오프닝</button>
+  </header>
+
+  <main id="main">
+    <!-- 📚 서재 -->
+    <section id="tab-library" class="tab-panel">
+      <div class="tab-head">
+        <div>
+          <h2>달빛 서재</h2>
+          <p>밤이 깊을수록 이야기는 진해집니다.<br>한 편을 골라 귀를 기울여 보세요.</p>
+        </div>
+        <span id="libraryProgress" class="head-count">도전할 엔딩 9가지</span>
+      </div>
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="librarySearch" type="text" placeholder="제목·내용·분위기로 이야기 찾기" autocomplete="off" aria-label="서재에서 이야기 검색">
+        <button id="btnClearSearch" type="button" class="search-clear hidden" aria-label="검색 지우기">✕</button>
+      </div>
+      <div id="filterPills" class="filter-row" role="group" aria-label="분위기 필터"></div>
+      <div id="storyList"></div>
+      <p class="honesty-note">🎙 성우 음성은 미리 녹음해 둔 21개의 MP3로 재생돼요. 직접 만든 새 이야기는 <b>✨ 새 이야기</b>에서 신청하면 양이가 대본과 음성을 만들어 서재에 올려 드려요.</p>
+    </section>
+
+    <!-- 🏆 엔딩 도감 -->
+    <section id="tab-collection" class="tab-panel hidden">
+      <div class="tab-head">
+        <div>
+          <h2>엔딩 도감</h2>
+          <p>다른 선택은 다른 결말을 부릅니다.<br>모은 결말은 이곳에 차곡차곡 남아요.</p>
+        </div>
+      </div>
+      <div class="col-hero">
+        <div class="col-hero-top">
+          <span class="col-hero-label">🏆 모은 엔딩</span>
+          <span id="colTotal">0<span>/9</span></span>
+        </div>
+        <div class="col-bar"><div id="colBarFill"></div></div>
+        <div id="colTally" class="col-tally" aria-live="polite">🎉 성공 0 · 🌀 기묘 0 · ⚡ 반전 0</div>
+        <p id="colMsg">아직 첫 결말이 기다리고 있어요. 서재에서 이야기를 펼쳐 보세요.</p>
+      </div>
+      <div id="colStories"></div>
+    </section>
+
+    <!-- ✨ 새 이야기 -->
+    <section id="tab-create" class="tab-panel hidden">
+      <div class="create-hero">
+        <h2>✨ 새 이야기 신청</h2>
+        <p>어떤 밤을 이야기로 만들까요?<br>떠오른 옛이야기나 AI 창작 아이디어를 적어 주세요.</p>
+      </div>
+      <div class="notice-box">
+        <b>안내 — 앱 안에서 AI가 바로 대본을 쓰거나 녹음하지는 못해요.</b><br>
+        아래 내용을 적고 <b>‘양이에게 맡기기’</b>를 누르면 신청 내용이 저장되고 양이와의 채팅이 열려요. 양이가 고른 분량의 대본과 성우 음성 MP3를 만들어 이 서재에 새 이야기로 올려 드려요.
+      </div>
+      <div id="catalogBox" class="catalog-box">
+        <div class="catalog-head">
+          <h3>📚 옛이야기 36선 골라 담기</h3>
+          <p>제목을 누르면 제목·줄거리·분위기·목소리가 자동으로 채워져요. 이미 가진 분량은 ✓, 4가지를 다 모으면 ✅ 4/4 완료로 표시돼요.</p>
+        </div>
+        <input id="catalogSearch" type="text" placeholder="옛이야기 검색 (예: 도깨비, 효녀, 홍길동)" autocomplete="off" aria-label="옛이야기 36선 검색">
+        <div id="catalogPills" class="filter-row catalog-pills" role="group" aria-label="옛이야기 갈래"></div>
+        <div id="catalogList" class="catalog-list" role="group" aria-label="옛이야기 36선"></div>
+        <p id="catalogEmpty" class="catalog-empty hidden">🔍 검색어에 맞는 옛이야기가 없어요.</p>
+      </div>
+      <form id="createForm" novalidate>
+        <div class="field">
+          <label class="field-label" for="inTitle"><span>제목 <span class="opt">(선택)</span></span></label>
+          <input id="inTitle" type="text" maxlength="40" placeholder="예: 달빛 아래 우물의 비밀 (비우면 양이가 지어요)" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="field-label" for="inSummary"><span>주요 내용·줄거리</span><span class="req">필수</span></label>
+          <textarea id="inSummary" maxlength="600" placeholder="예: 눈 내린 밤, 마을 우물에서 울리는 노랫소리를 따라간 나무꾼이 달빛 아래 백발 노인을 만난다. 노인은 우물 속에 잠든 옛 도깨비를 깨우지 말라고 경고하는데…"></textarea>
+          <div id="summaryCount" class="char-count">0자</div>
+          <p id="formError" class="field-error hidden" role="alert"></p>
+        </div>
+        <div class="field">
+          <div class="field-label" id="genreLabel"><span>분위기</span></div>
+          <div id="genreChips" class="chip-group" role="group" aria-labelledby="genreLabel">
+            <button type="button" class="pick-chip" data-value="horror" aria-pressed="false">🌙 전설의 고향</button>
+            <button type="button" class="pick-chip" data-value="folk" aria-pressed="false">📖 구전동화·민담</button>
+            <button type="button" class="pick-chip" data-value="heroic" aria-pressed="false">⚔️ 설화·영웅담</button>
+            <button type="button" class="pick-chip" data-value="ai" aria-pressed="false">🪄 AI 창작 자유</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label" id="voiceLabel"><span>목소리</span></div>
+          <div id="voiceChips" class="chip-group" role="group" aria-labelledby="voiceLabel">
+            <button type="button" class="pick-chip" data-value="man" aria-pressed="false">남자 이야기꾼</button>
+            <button type="button" class="pick-chip" data-value="woman" aria-pressed="false">여자 이야기꾼</button>
+            <button type="button" class="pick-chip" data-value="duo" aria-pressed="false">2인 대화</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label" id="lengthLabel"><span>분량</span><span class="opt">4단계 중 하나를 골라요</span></div>
+          <div id="lengthChips" class="length-grid" role="group" aria-labelledby="lengthLabel">
+            <button type="button" class="length-opt" data-value="short" aria-pressed="false"><span class="lo-label">🌿 단편</span><span class="lo-dur">약 3분 (7장면)</span><span class="lo-size">약 1.15MB</span></button>
+            <button type="button" class="length-opt" data-value="medium" aria-pressed="false"><span class="lo-label">📖 중편</span><span class="lo-dur">약 5~6분 (8~9장면)</span><span class="lo-size">약 1.8~2.2MB</span></button>
+            <button type="button" class="length-opt" data-value="long" aria-pressed="false"><span class="lo-label">🏮 장편</span><span class="lo-dur">약 8~10분 (11~12장면)</span><span class="lo-size">약 2.9~3.6MB</span></button>
+            <button type="button" class="length-opt" data-value="epic" aria-pressed="false"><span class="lo-label">📜 초장편</span><span class="lo-dur">약 15분+ (15~18장면)</span><span class="lo-size">약 5.4MB+</span></button>
+          </div>
+          <div id="epicWarning" class="epic-warning hidden" role="note">⚠️ 제작 시간과 사용량(크레딧)·앱 용량이 많이 들 수 있어요.</div>
+        </div>
+        <a id="btnRequestStory" class="cta" href="#" data-pickle-only="1">🏮 이 이야기, 양이에게 맡기기</a>
+      </form>
+      <div id="requestSaved" class="req-saved hidden" aria-live="polite">
+        <h3>✅ 신청 내용을 저장했어요</h3>
+        <p class="saved-meta"><b id="savedTitle">제목 미정</b> · <span id="savedMeta"></span></p>
+        <p class="saved-tip">양이와의 채팅 창이 열리면 그대로 보내 주세요. 채팅이 열리지 않았다면 아래 문구를 <b>길게 눌러 복사</b>한 뒤 양이에게 붙여넣어 주세요.</p>
+        <pre id="promptPreview"></pre>
+        <button id="btnCopyPrompt" type="button">📋 신청 문구 복사하기</button>
+      </div>
+      <div id="requestHistoryWrap" class="req-history-wrap hidden">
+        <h3>📜 최근 신청한 이야기</h3>
+        <div id="requestHistory"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" role="tablist" aria-label="주요 메뉴">
+    <button type="button" class="navtab active" data-tab="library" role="tab" aria-selected="true">📚 서재</button>
+    <button type="button" class="navtab" data-tab="collection" role="tab" aria-selected="false">🏆 엔딩 도감</button>
+    <button type="button" class="navtab" data-tab="create" role="tab" aria-selected="false">✨ 새 이야기</button>
+  </nav>
+</div>
+
+<!-- ============ 이야기 리더 ============ -->
+<section id="reader" class="hidden" aria-label="이야기 읽기 화면">
+  <header id="reader-top">
+    <button id="btnReaderBack" type="button" aria-label="서재로 돌아가기">‹ 서재</button>
+    <div class="rt-center">
+      <div id="readerStoryTitle"></div>
+      <div class="rt-sub">
+        <span id="readerChapter"></span>
+        <span id="readerScene">장면 1</span>
+      </div>
+    </div>
+    <button id="btnReaderFull" type="button" aria-label="이 이야기 풀버전으로 이어 듣기">📖 풀버전</button>
+    <button id="btnRestart" type="button" aria-label="처음부터 다시 읽기">↺</button>
+  </header>
+  <div id="choice-banner" role="status" aria-live="polite"></div>
+  <div id="reader-body">
+    <div id="story-panel" role="button" tabindex="0" aria-label="이야기 본문 — 탭하면 글자가 바로 나타납니다">
+      <span class="panel-moon" aria-hidden="true">☾</span>
+      <div id="speakerBadges"></div>
+      <div id="storyText"></div>
+      <div id="tapHint">✍️ 화면을 탭하면 글자가 바로 나타나요</div>
+    </div>
+
+    <div id="voice-player" aria-label="성우 음성 플레이어">
+      <button id="btnPlay" type="button" aria-label="음성 재생">▶</button>
+      <button id="btnReplay" type="button" aria-label="처음부터 다시 듣기">↺</button>
+      <div class="vp-mid">
+        <div id="vpTrack" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="vp-bar"><div id="vpFill"></div></div>
+        </div>
+        <div id="vpTime">00:00 / 00:00</div>
+      </div>
+    </div>
+
+    <div id="reader-toggles">
+      <button id="toggleAuto" type="button" class="toggle-btn" aria-pressed="true"><span class="toggle-dot" aria-hidden="true"></span>음성 자동재생</button>
+      <button id="toggleAmb" type="button" class="toggle-btn" aria-pressed="false"><span class="toggle-dot" aria-hidden="true"></span>분위기 배경음</button>
+      <button id="toggleSfx" type="button" class="toggle-btn" aria-pressed="true"><span class="toggle-dot" aria-hidden="true"></span>효과음</button>
+    </div>
+
+    <div id="choices"></div>
+    <div id="ending-card" class="ending-card hidden"></div>
+  </div>
+</section>
+
+<!-- ============ 풀버전 이어 듣기 ============ -->
+<section id="fullstory" class="hidden" aria-label="풀버전 이어 듣기">
+  <header id="fs-top">
+    <button id="btnFsBack" type="button" aria-label="풀버전 닫기">‹ 닫기</button>
+    <div class="rt-center">
+      <div id="fsTitle"></div>
+      <div class="rt-sub"><span id="fsSub"></span></div>
+    </div>
+  </header>
+  <div id="fsRoutes" class="fs-routes" role="group" aria-label="결말 갈래 선택"></div>
+  <div id="fs-progress-wrap">
+    <div id="fsProgressText">장면 1 / 1 · 00:00 / 00:00</div>
+    <div class="fs-bar" role="progressbar" aria-label="풀버전 듣기 진행률"><div id="fsProgressFill"></div></div>
+  </div>
+  <div id="fs-scroll">
+    <div id="fsChapters"></div>
+    <div id="fsEndNote" class="fs-end-note hidden">🌙 이야기의 끝까지 함께하셨어요. 다른 갈래도 이어 들어 보세요.</div>
+  </div>
+  <footer id="fs-controls">
+    <div class="fs-ctrl-row">
+      <button id="fsPrev" type="button" aria-label="이전 장면">⏮</button>
+      <button id="fsPlay" type="button" aria-label="재생">▶</button>
+      <button id="fsNext" type="button" aria-label="다음 장면">⏭</button>
+    </div>
+    <div id="fsCtrlTitle"></div>
+    <button id="fsAmb" type="button" class="toggle-btn" aria-pressed="false"><span class="toggle-dot" aria-hidden="true"></span>🎋 분위기 배경음</button>
+  </footer>
+</section>
+
+<!-- ============ 모달 · 토스트 · 오디오 ============ -->
+<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <p id="modalMsg"></p>
+    <div class="modal-actions">
+      <button id="modalCancel" type="button">계속 보기</button>
+      <button id="modalOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+<div id="tierModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tierModalTitle">
+  <div class="modal-box tier-modal-box">
+    <span class="tier-modal-kicker" id="tierModalKicker"></span>
+    <h3 id="tierModalTitle"></h3>
+    <div id="tierModalBody"></div>
+    <div id="tierModalActions" class="tier-modal-actions"></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<audio id="voiceAudio" preload="auto"></audio>
+<audio id="fullAudio" preload="auto"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORIES = [{"id":"fox-sister","title":"여우 누이와 밤길","genre":"horror","genreLabel":"🌙 전설의 고향","genreName":"전설의 고향","tagline":"해 질 무렵 고갯길, 숨진 줄 알았던 누이가 달빛 아래 당신을 부른다.","summary":"해가 지자 안개가 내려앉은 산모퉁이. 등 뒤에서 낯익은 목소리가 발걸음을 붙잡는다. 어젯밤 숨진 줄 알았던 누이가 달빛 아래 서 있다.","voiceLabel":"2인 대화 · 남자 이야기꾼 + 여자 이야기꾼","voices":["ko-kr-storyteller-1","ko-kr-storyteller-9"],"speakers":{"이야기꾼":"ko-kr-storyteller-1","누이":"ko-kr-storyteller-9"},"start":"intro","nodes":{"intro":{"title":"해 질 무렵, 고갯길","chapter":"제1장","lines":[{"who":"이야기꾼","text":"해가 지자 산모퉁이에 안개가 내려앉았다. 당신은 서둘러 고갯길을 오르는데, 등 뒤에서 낯익은 목소리가 발걸음을 붙잡았다."},{"who":"누이","text":"오빠, 나야. <short pause> 날 두고 먼저 가면 어떻게 해."},{"who":"이야기꾼","text":"돌아보니 붉은 치마를 입은 누이가 달빛 아래 서 있었다. 어젯밤 숨진 줄 알았던, 바로 그 누이가."}],"choices":[{"text":"누이의 손을 잡는다","next":"a"},{"text":"모른 척 걸음을 옮긴다","next":"b"}],"dur":29.3},"a":{"title":"장승 곁의 촛불","chapter":"제2장","lines":[{"who":"이야기꾼","text":"당신은 누이의 손을 잡았다. 손끝이 썩은 나뭇잎처럼 차가웠지만, 누이는 환하게 웃으며 앞장섰다."},{"who":"누이","text":"오빠, 저 장승 앞에 촛불이 켜져 있어. <short pause> 저 불을 꺼야 우리 집에 들어갈 수 있어."},{"who":"이야기꾼","text":"길가 장승 앞에는 누가 켜 놓은 듯 붉은 촛불이 흔들리고 있었다. 불꽃 그림자가 꼬리처럼 길게 늘어졌다."}],"choices":[{"text":"촛불을 끈다","next":"c"},{"text":"장승에게 말을 건다","next":"end_odd"}],"dur":24.0},"b":{"title":"붉은 고무신","chapter":"제2장","lines":[{"who":"이야기꾼","text":"당신은 모른 척 고갯길을 걸었다. 그런데 세 걸음도 못 가서 발이 땅에 붙은 듯 멈췄다. 길 한가운데에 붉은 고무신 한 짝이 놓여 있었다."},{"who":"누이","text":"오빠, 신발을 벗고 오면 안 돼? <sigh> 그냥 나를 업고 가면 되잖아."},{"who":"이야기꾼","text":"뒤따라오던 발소리가 뚝 끊겼다. 고요 속에서 멀리 절에서 새벽 종이 한 번 울렸다."}],"choices":[{"text":"고개를 돌아 누이를 본다","next":"end_odd"},{"text":"고무신을 주워 든다","next":"end_twist"}],"dur":26.9},"c":{"title":"빈집의 아궁이","chapter":"제3장","lines":[{"who":"이야기꾼","text":"촛불이 꺼지자 장승의 얼굴이 검게 물들었다. 누이는 당신의 손을 끌어 산기슭의 빈집으로 들어갔다."},{"who":"누이","text":"여기서 새벽만 기다리면 돼. <short pause> 오빠, 아궁이에 불 좀 지펴 줘. 내가 쌀 씻을게."},{"who":"이야기꾼","text":"부엌에는 쌀이 반 됫박, 다 식은 아궁이, 그리고 아직 사람 냄새가 남은 방이 있었다."}],"choices":[{"text":"아궁이에 불을 지핀다","next":"end_happy"},{"text":"방 안의 자물쇠를 연다","next":"end_twist"}],"dur":23.3},"end_odd":{"title":"달빛 아래 사라진 붉은 꼬리","chapter":"종장","lines":[{"who":"이야기꾼","text":"장승에게 말을 건 순간, 누이의 눈에서 붉은 빛이 번쩍였다. 장승은 나직이 '꼭 묻지 마라'고, 바람 같은 소리로 속삭였다."},{"who":"누이","text":"오빠, <short pause> 너는 알고 있으면서 모르는 척하는구나."},{"who":"이야기꾼","text":"달빛이 구름을 벗어나자 누이의 그림자에서 길고 붉은 꼬리 하나가 미끄러져 사라졌다. 고갯길에는 가느다란 웃음소리만 남았다."}],"ending":{"type":"기묘","title":"달빛 아래 사라진 붉은 꼬리","summary":"달 아래 드러난 누이의 정체. 꼬리는 사라지고 웃음만 남았다.","reflection":"여우는 사람을 속이는 게 아니라, 사람이 보고 싶은 것만 보여 준다."},"dur":29.7},"end_twist":{"title":"여우보다 더 무서운 소원의 대가","chapter":"종장","lines":[{"who":"이야기꾼","text":"누이는 당신이 그것을 손에 쥐자마자 무릎을 꿇고 기뻐했다. '약속했지, 오빠. 내가 하루만 살게 해 주면 네 소원을 하나 들어 준다고.'"},{"who":"누이","text":"오빠가 바란 건 <short pause> 내가 아니었잖아. <sigh> 그 아이는 이제 네 것이야."},{"who":"이야기꾼","text":"새벽, 빈집 뒤편에서 아기 울음이 터졌다. 누이가 아니라, 당신이 여우에게 목숨을 팔아 산 셈이었다."}],"ending":{"type":"반전","title":"여우보다 더 무서운 소원의 대가","summary":"여우를 등에 업고 소원을 빈 대가. 새벽의 울음소리는 누이의 것이 아니었다.","reflection":"가장 무서운 것은 여우의 꼬리가 아니라, 그 앞에서 빈 손을 내미는 욕심이다."},"dur":30.7},"end_happy":{"title":"무사히 고개를 넘은 새벽","chapter":"종장","lines":[{"who":"이야기꾼","text":"장작이 타닥, 아궁이에 불이 붙자 방에서 인기척이 사라졌다. 누이는 창가에 앉아 새벽 별을 오래 바라보았다."},{"who":"누이","text":"오빠, <short pause> 예전에 네가 나를 업고 고개를 넘어 준 걸 기억해? <sigh> 나는 이제 혼자 갈 수 있어."},{"who":"이야기꾼","text":"첫닭이 울자 누이의 몸이 달빛처럼 옅어졌다. 당신은 무사히 고개를 넘어, 해 뜨는 장터에서 멍하니 서 있었다."}],"ending":{"type":"해피","title":"무사히 고개를 넘은 새벽","summary":"아궁이 불이 이끈 새벽. 누이는 달빛처럼 옅어지며 길을 열어 주었다.","reflection":"한밤의 두려움은, 따뜻한 불 한 줌에 길을 내주고 물러난다."},"dur":34.1}},"totalSec":198.0,"tense":["end_odd","end_twist"],"builtin":true,"availableLengths":["short"]},{"id":"goblin-tavern","title":"도깨비 방망이와 달빛 주막","genre":"folk","genreLabel":"📖 구전동화·민담","genreName":"구전동화·민담","tagline":"눈 내린 밤 산모퉁이에 나타난 달빛 주막과 도깨비들의 요술 방망이.","summary":"눈 내리던 밤, 산모퉁이에 초록 불을 밝힌 '달빛 주막'이 나타났다. 그 안에는 도깨비들과 요술 방망이, 그리고 메밀묵 냄새가 가득했다.","voiceLabel":"1인 서술 · 여자 이야기꾼","voices":["ko-kr-storyteller-9"],"speakers":{"이야기꾼":"ko-kr-storyteller-9"},"start":"intro","nodes":{"intro":{"title":"눈 내리던 밤, 달빛 주막","chapter":"제1장","lines":[{"who":"이야기꾼","text":"눈 내리던 밤, 장작을 지고 가던 당신은 산모퉁이에서 초록 불을 밝힌 주막을 발견했습니다. 간판에는 '달빛 주막'이라 적혀 있었지요."},{"who":"이야기꾼","text":"문 안에서는 씩씩한 웃음소리와 구수한 메밀묵 냄새가 새어 나왔습니다. <short pause> 손잡이를 잡기 전, 당신은 잠시 멈춰 섰습니다."}],"choices":[{"text":"주막 문을 밀고 들어간다","next":"a"},{"text":"마구간에 숨어 지켜본다","next":"b"}],"dur":25.3},"a":{"title":"주막 안의 도깨비들","chapter":"제2장","lines":[{"who":"이야기꾼","text":"문을 여니 방망이를 든 도깨비들이 둥그렇게 둘러앉아 있었습니다. 놀란 당신을 보더니, 제일 큰 도깨비가 퉁명스레 말했습니다."},{"who":"이야기꾼","text":"'어이, 눈길에 지친 사람이구나. <short pause> 여기 앉아. 대신 우리랑 한 판 놀아야 주지.'"},{"who":"이야기꾼","text":"탁자 위에는 요술 방망이 하나가 달빛을 받아 반짝이고 있었습니다."}],"choices":[{"text":"도깨비 씨름에 나선다","next":"c"},{"text":"방망이를 슬쩍 집어 든다","next":"end_odd"}],"dur":23.7},"b":{"title":"마구간 문틈","chapter":"제2장","lines":[{"who":"이야기꾼","text":"당신은 마구간에 몸을 숨기고 문틈으로 안을 들여다보았습니다. 도깨비들은 방망이로 탁자를 치며 노래를 불렀지요."},{"who":"이야기꾼","text":"'나와라 뚝딱, 메밀묵 나와라! 나와라 뚝딱, 장작 한 짐 나와라!'"},{"who":"이야기꾼","text":"그때 등 뒤에서 누군가 어깨를 툭 쳤습니다. 고개를 돌리니, 코가 방망이만 한 도깨비가 키득거리고 있었습니다."}],"choices":[{"text":"방망이를 빼앗는다","next":"end_odd"},{"text":"도깨비에게 장작을 바친다","next":"end_twist"}],"dur":26.2},"c":{"title":"씨름판 한 판","chapter":"제3장","lines":[{"who":"이야기꾼","text":"도깨비는 씨름을 좋아합니다. 당신은 도깨비의 허리춤을 잡았고, 구경하던 도깨비들이 북을 두드리며 환호했습니다."},{"who":"이야기꾼","text":"'한 판만 이겨 봐라! 이기면 방망이를 빌려주지. <short pause> 대신 지면, 네 장작은 우리 몫이다!'"},{"who":"이야기꾼","text":"힘겹게 마지막 한 판을 넘기자, 도깨비들이 웃으며 방망이를 내밀었습니다. '자, 무엇을 만들고 싶으냐?'"}],"choices":[{"text":"마을 사람들과 나눌 장작을 만들며 '나와라 뚝딱!'","next":"end_happy"},{"text":"욕심껏 금고를 만들며 '나와라 뚝딱!'","next":"end_twist"}],"dur":25.3},"end_odd":{"title":"도깨비 씨름 한 판과 은빛 엽전","chapter":"종장","lines":[{"who":"이야기꾼","text":"당신이 방망이를 쥐자, 도깨비들은 화내기는커녕 배를 잡고 웃었습니다. '그 방망이는 우리도 잘 못 다루지!'"},{"who":"이야기꾼","text":"큰 도깨비가 씨름판을 벌였고, 당신은 어느새 엉덩방아를 찧고 말았지요. 대신 은빛 엽전 한 꾸러미가 손에 쥐어졌습니다."},{"who":"이야기꾼","text":"'달빛이 질 때까지 딱 한 판. <short pause> 다음에는 꼭 이겨 오너라!'"},{"who":"이야기꾼","text":"날이 밝자 주막은 사라지고, 손에는 은빛 엽전만 남아 있었습니다."}],"ending":{"type":"기묘","title":"도깨비 씨름 한 판과 은빛 엽전","summary":"한 판 씨름의 값으로 받은 은빛 엽전. 주막은 새벽과 함께 사라졌다.","reflection":"도깨비의 시합은 이겨도 지는 것, 그게 사람을 웃게 만든다."},"dur":35.5},"end_twist":{"title":"욕심쟁이 이웃에게 넘어간 방망이","chapter":"종장","lines":[{"who":"이야기꾼","text":"욕심을 부린 그 순간, 방망이는 당신의 손을 빠져나가 이웃집 담장 너머로 휭 하고 날아가 버렸습니다."},{"who":"이야기꾼","text":"'아이고, 고맙다! <short pause> 이 방망이 내 것이로구나!'"},{"who":"이야기꾼","text":"알고 보니 이웃집 욕심쟁이가 도깨비로 변장해 주막을 차린 것이었습니다. 그는 방망이로 마을의 장작을 모두 빼앗아 갔고, 당신은 그저 눈만 멍하니 바라볼 수밖에 없었습니다."}],"ending":{"type":"반전","title":"욕심쟁이 이웃에게 넘어간 방망이","summary":"욕심이 부른 방망이 도난. 정체는 도깨비가 아닌 욕심쟁이 이웃이었다.","reflection":"남의 것을 탐내는 순간, 가장 큰 것을 잃는다."},"dur":29.9},"end_happy":{"title":"나눌수록 커지는 장작과 메밀묵","chapter":"종장","lines":[{"who":"이야기꾼","text":"당신은 방망이로 장작 한 짐을 만들고, 메밀묵 한 그릇을 청했습니다. '나와라 뚝딱!' 하고 외칠 때마다, 장작은 두 배로 불어났지요."},{"who":"이야기꾼","text":"도깨비들은 무릎을 치며 좋아했습니다. '사람이 나눌 줄 알면, 우리는 더 많이 만들지!'"},{"who":"이야기꾼","text":"새벽, 당신이 장작을 마을 노인네 집 앞에 내려놓자, 메밀묵 향기가 골목 끝까지 퍼졌습니다. 주막은 달빛 속에 스르르 사라졌습니다."}],"ending":{"type":"해피","title":"나눌수록 커지는 장작과 메밀묵","summary":"나눌수록 불어난 장작과 메밀묵. 도깨비들은 그 마음을 알아보았다.","reflection":"도깨비 방망이는 욕심에는 닫히고, 나눔에는 활짝 열린다."},"dur":30.9}},"totalSec":196.8,"tense":["c","end_twist"],"builtin":true,"availableLengths":["short"]},{"id":"secret-edict","title":"암행어사의 비밀 봉서","genre":"heroic","genreLabel":"⚔️ 설화·영웅담","genreName":"설화·영웅담","tagline":"섣달그믐 밤, 작은 고을에 숨겨진 밀서 한 통과 사라진 세금의 진실.","summary":"눈보라 치는 섣달그믐 밤, 낡은 도포를 입은 당신은 작은 고을에 다다랐다. 품 안에는 봉인이 굳게 닫힌 비밀 봉서 한 통이 있다.","voiceLabel":"2인 대화 · 남자 이야기꾼 + 차분한 남자","voices":["ko-kr-storyteller-1","ko-kr-assistant-5"],"speakers":{"이야기꾼":"ko-kr-storyteller-1","암행어사":"ko-kr-assistant-5"},"start":"intro","nodes":{"intro":{"title":"눈보라 치는 섣달그믐 밤","chapter":"제1장","lines":[{"who":"이야기꾼","text":"눈보라 치는 섣달그믐 밤, 당신은 낡은 도포를 입고 작은 고을에 다다랐습니다. 품 안에는 봉인이 굳게 닫힌 비밀 봉서 한 통."},{"who":"암행어사","text":"<sigh> 이 고을 현감이 세금을 열 배로 걷어 들였다는 상소가 있었다. <short pause> 오늘 밤, 증거를 내 손에 넣어야 한다."},{"who":"이야기꾼","text":"관아 쪽에서 쇠북 소리가 세 번 울렸습니다. 당신은 쓰러진 장승 옆에서 길을 골랐습니다."}],"choices":[{"text":"관아 정문으로 당당히 들어간다","next":"a"},{"text":"장터의 소문꾼을 찾아간다","next":"b"}],"dur":28.8},"a":{"title":"관아 정문과 동헌 잔치","chapter":"제2장","lines":[{"who":"이야기꾼","text":"문지기들이 창을 엇걸고 길을 막았지만, 당신의 낡은 도포와 기개에 한 걸음 물러섰습니다. 동헌 안에서는 현감이 잔치를 벌이고 있었습니다."},{"who":"암행어사","text":"<short pause> 너희 현감께 전해라. 밤길에 지친 선비가 말 한 필을 못 몰아 왔다고."},{"who":"이야기꾼","text":"현감은 술잔을 기울이며 웃었습니다. '거지 선비 하나가 어디서 감히!' 그 순간, 책상 위 꽃병 뒤에서 붉은 봉인이 스쳤습니다."}],"choices":[{"text":"동헌 마당에서 마패를 꺼낸다","next":"c"},{"text":"현감의 서재로 몰래 숨는다","next":"end_odd"}],"dur":30.2},"b":{"title":"장터의 소문꾼","chapter":"제2장","lines":[{"who":"이야기꾼","text":"장터엔 인적이 드물었지만, 함지박을 쓴 노파가 아직 불을 피우고 있었습니다. 당신이 은화 한 닢을 내밀자, 노파는 목소리를 낮췄습니다."},{"who":"이야기꾼","text":"'현감 어른이 밤마다 서재에 무엇을 숨기는지 아시오? <short pause> 세금 장부를 태운다고 했지만, 우리는 다 알고 있소.'"},{"who":"이야기꾼","text":"노파는 창고 쪽을 손가락으로 가리켰습니다. 그때 장터 어귀에서 횃불 행렬이 다가오고 있었습니다."}],"choices":[{"text":"서재로 숨어든다","next":"end_odd"},{"text":"백성들을 모아 증언을 받는다","next":"end_twist"}],"dur":27.3},"c":{"title":"동헌 마당의 마패","chapter":"제3장","lines":[{"who":"이야기꾼","text":"당신은 잔칫상 앞에 당당히 서서 품에서 마패를 꺼냈다. 달빛 아래 구리빛 마패가 번쩍이자, 잔칫집의 웃음소리가 일시에 멈췄다."},{"who":"암행어사","text":"어명을 받들어 이 고을을 살핀다. <short pause> 현감, 세금 장부와 창고 열쇠를 당장 내려놓아라!"},{"who":"이야기꾼","text":"현감의 얼굴이 흙빛으로 변했다. 그런데 서재 쪽에서 누군가 창문을 넘어 달아나는 소리가 들렸다."}],"choices":[{"text":"현감을 꿇어앉히고 창고를 연다","next":"end_happy"},{"text":"달아나는 그림자를 쫓는다","next":"end_twist"}],"dur":23.9},"end_odd":{"title":"사라진 봉서와 두 번째 밀서","chapter":"종장","lines":[{"who":"이야기꾼","text":"서재에 숨어든 당신은 책상 위 봉서를 집어 들었습니다. 그러나 봉인을 뜯어 보니 안은 비어 있었습니다."},{"who":"암행어사","text":"<short pause> ...분명히 여기 있어야 할 봉서가 왜 비어 있지?"},{"who":"이야기꾼","text":"그때 등 뒤에서 현감의 목소리가 들렸습니다. '찾으시는 봉서는 이미 다른 봉서로 바꾸어 두었습니다.' 돌아보니 그가 손에 든 봉서에는 어명이 아닌, 당신의 이름이 적혀 있었습니다. <short pause> 밀서는 처음부터 당신을 부르는 함정이었습니다."}],"ending":{"type":"기묘","title":"사라진 봉서와 두 번째 밀서","summary":"빈 봉서, 그리고 당신의 이름이 적힌 두 번째 밀서. 함정은 처음부터 당신을 향해 있었다.","reflection":"의심은 칼보다 날카롭다. 밀서를 의심하던 그 순간, 밀서는 이미 당신을 겨눴다."},"dur":30.4},"end_twist":{"title":"백성들의 증언이 바꾼 진짜 진실","chapter":"종장","lines":[{"who":"이야기꾼","text":"당신이 백성들의 증언을 받아 적자, 마을 사람들이 하나둘 모여들었습니다. '현감은 세금을 훔친 게 아니오. <short pause> 굶주린 우리에게 몰래 쌀을 나눠 주었소.'"},{"who":"암행어사","text":"...내가 받은 상소와 정반대군. 그렇다면 세금을 가로챈 자는 따로 있다."},{"who":"이야기꾼","text":"추적 끝에 드러난 것은, 관아 서리와 장터의 큰 상인이 결탁해 현감의 이름으로 세금을 착복한 사실이었습니다. 당신은 현감을 잡는 대신, 그날 밤 서리와 상인을 쇠사슬에 묶었습니다."}],"ending":{"type":"반전","title":"백성들의 증언이 바꾼 진짜 진실","summary":"현감은 도둑이 아니었다. 백성들의 증언이 가리킨 진짜 도둑은 관아 서리와 큰 상인이었다.","reflection":"진실은 높은 곳이 아니라, 가장 낮은 목소리 속에 숨어 있다."},"dur":31.9},"end_happy":{"title":"마패가 울려 퍼진 동헌 마당","chapter":"종장","lines":[{"who":"이야기꾼","text":"창고 문이 열리자, 안에는 등에 '구휼미'라 적힌 쌀가마가 산처럼 쌓여 있었습니다. 현감은 무릎을 꿇고 눈물을 쏟았습니다."},{"who":"암행어사","text":"세금을 나눠 준 일은 내 어명으로 다시 살피겠다. <short pause> 그러나 장부를 속인 죄는 면할 수 없다. 백성 앞에서 직접 말하라."},{"who":"이야기꾼","text":"새벽 종이 울리고, 동헌 마당에 백성들이 모여들었다. 마패가 울려 퍼지는 가운데, 당신은 그 고을에 진짜 새벽을 불러들였습니다."}],"ending":{"type":"해피","title":"마패가 울려 퍼진 동헌 마당","summary":"마패가 울리고, 구휼미 가마가 세상에 드러났다. 고을에 진짜 새벽이 밝았다.","reflection":"권세는 사람을 꿇리지만, 바른 증거는 사람을 일으켜 세운다."},"dur":30.0}},"totalSec":202.5,"tense":["c","end_odd","end_twist"],"builtin":true,"availableLengths":["short"]}];
+  STORIES.forEach(function (s) { if (!Array.isArray(s.availableLengths) || !s.availableLengths.length) s.availableLengths = ['short']; });
+  var GENRES = {
+    horror: { label: '🌙 전설의 고향', name: '전설의 고향', seal: '🌙' },
+    folk:   { label: '📖 구전동화·민담', name: '구전동화·민담', seal: '📖' },
+    heroic: { label: '⚔️ 설화·영웅담', name: '설화·영웅담', seal: '⚔️' },
+    ai:     { label: '🪄 AI 창작 자유', name: 'AI 창작 자유', seal: '🪄' }
+  };
+  var VOICES = { man: '남자 이야기꾼', woman: '여자 이야기꾼', duo: '2인 대화' };
+  var ENDING_ORDER = ['해피', '기묘', '반전'];
+  var LS = { state: 'moonlight_stories_v1', pending: 'story_pending_request', library: 'story_library_v1' };
+  var PROMPT_HREF = '#';
+  var LENGTH_TIERS = {
+    short:  { id: 'short',  name: '단편',   label: '🌿 단편',   duration: '약 3분 (7장면)',         size: '약 1.15MB',    scenes: '7장면',     audio: '7개' },
+    medium: { id: 'medium', name: '중편',   label: '📖 중편',   duration: '약 5~6분 (8~9장면)',   size: '약 1.8~2.2MB', scenes: '8~9장면',   audio: '8~9개' },
+    long:   { id: 'long',   name: '장편',   label: '🏮 장편',   duration: '약 8~10분 (11~12장면)', size: '약 2.9~3.6MB', scenes: '11~12장면', audio: '11~12개' },
+    epic:   { id: 'epic',   name: '초장편', label: '📜 초장편', duration: '약 15분+ (15~18장면)',  size: '약 5.4MB+',    scenes: '15~18장면', audio: '15~18개' }
+  };
+  var LENGTH_ORDER = ['short', 'medium', 'long', 'epic'];
+  var FS_EMOJI = { '해피': '🎉', '기묘': '🌀', '반전': '⚡' };
+  var CATALOG_CATS = [
+    { id: 'all', label: '전체', count: 36 },
+    { id: 'horror', label: '🌙 전설의 고향·괴담', count: 10 },
+    { id: 'folk', label: '📖 구전동화·민담', count: 14 },
+    { id: 'heroic', label: '⚔️ 설화·영웅·고전', count: 12 }
+  ];
+  var CATALOG = [
+    /* ---- 🌙 전설의 고향·괴담 (10) ---- */
+    { id: 'janghwa-hongryeon', title: '장화홍련', genre: 'horror', voice: 'duo', summary: '새어머니 허씨의 모함으로 억울하게 죽은 자매 장화와 홍련. 고을 원님이 부임하자 자매의 원혼이 흰 꽃으로 나타나 진실을 밝히고, 꽃으로 다시 피어난다.' },
+    { id: 'arang', title: '아랑 전설', genre: 'horror', voice: 'duo', summary: '밀양 부사의 아들 도령과 약속한 밤, 아랑은 변소에 갔다가 하인들의 음모로 목숨을 잃는다. 새 부사가 부임하자 흰 옷을 입은 아랑의 넋이 나타나 원한을 풀어 달라 호소한다.' },
+    { id: 'yeou-guseul', title: '구미호 여우구슬', genre: 'horror', voice: 'man', summary: '이웃집 여인에게 반해 밤마다 찾아가던 선비. 그녀가 남긴 구슬을 삼키자 여우의 정체가 보이기 시작하고, 선비는 구미호의 속임수에서 벗어나기 위해 지혜를 짜낸다.' },
+    { id: 'nae-dari', title: '내 다리 내놔', genre: 'horror', voice: 'duo', summary: '장마진 개울의 디딤돌을 건너던 노인이 다리를 붙잡혀 "내 다리 내놔!"라는 소리에 겁에 질린다. 정체는 장난꾸러기 도깨비, 노인은 재치 한마디로 도깨비를 물리친다.' },
+    { id: 'baridegi', title: '바리데기 저승길', genre: 'horror', voice: 'woman', summary: '일곱째 딸로 버림받은 바리데기. 부모의 병을 고칠 약을 찾아 저승길에 오르며, 꽃과 불과 쇠를 건너는 시련을 이겨내고 생명의 꽃을 얻어 돌아온다.' },
+    { id: 'bulgasari', title: '불가사리', genre: 'horror', voice: 'man', summary: '쇠를 먹고 자라는 괴물 불가사리. 먹을 쇠가 없어 사람들을 해치자, 철을 삼킨 소녀가 불가사리를 삼켜 함께 사라진다. 그 뒤로 소아마비가 사라졌다는 이야기.' },
+    { id: 'satto-wongwi', title: '사또와 원귀', genre: 'horror', voice: 'duo', summary: '새로 부임한 사또 앞에 억울하게 죽은 원귀가 나타난다. 사또는 쇠말뚝과 염불로 귀신을 쫓으려 하지만, 밝혀진 진실은 탐욕스러운 아전의 죄였다.' },
+    { id: 'cheonyeo-deungbul', title: '처녀귀신과 등불', genre: 'horror', voice: 'woman', summary: '깊은 산길, 처녀귀신이 등불을 들고 길 잃은 나그네를 이끈다. 겁에 질린 나그네가 받은 등불의 정체를 알고, 한 맺힌 사연을 풀어 주자 귀신은 편히 쉬게 된다.' },
+    { id: 'myoji-dokkaebi', title: '묘지기 도깨비불', genre: 'horror', voice: 'man', summary: '밤마다 묘지를 지키던 묘지기. 무덤 사이를 떠도는 푸른 도깨비불을 따라가 도깨비들의 잔치에 휘말리지만, 김치 한 그릇을 얻어 나눔으로써 탈을 벗는다.' },
+    { id: 'jaringobi-gwisin', title: '자린고비와 귀신', genre: 'horror', voice: 'man', summary: '한 푼도 아끼는 자린고비에게 귀신이 찾아와 목숨을 내놓으라 한다. 자린고비는 아끼고 또 아껴서 귀신마저 지치게 만들고, 마지막엔 엽전 한 닢으로 귀신을 물리친다.' },
+    /* ---- 📖 구전동화·민담 (14) ---- */
+    { id: 'heungbu-nolbu', title: '흥부와 놀부', genre: 'folk', voice: 'man', summary: '제비 다리를 고쳐 준 착한 흥부에게 박씨가 떨어지고, 박을 타자 금은보화가 쏟아진다. 욕심쟁이 놀부가 같은 방법을 쓰지만 박에서는 온갖 괴물이 나와 혼쭐이 난다.' },
+    { id: 'hae-dal-onu-i', title: '해와 달이 된 오누이', genre: 'folk', voice: 'duo', summary: '호랑이에게 엄마를 잃은 오누이. 동아줄과 새끼줄을 타고 하늘로 오르자 동아줄은 굳어 해가, 새끼줄은 달이 됐다는 전설.' },
+    { id: 'kongjwi-patjwi', title: '콩쥐팥쥐', genre: 'folk', voice: 'woman', summary: '새어머니와 팥쥐에게 온갖 궂은일을 떠맡은 콩쥐. 두꺼비와 참새와 소가 도와 잔치에 나아가고, 떨어진 꽃신의 임자로 원님의 아내가 된다.' },
+    { id: 'ureong-gaksi', title: '우렁각시', genre: 'folk', voice: 'man', summary: '홀로 사는 총각이 논에서 큰 우렁이를 주워 와 물독에 넣어 둔다. 밤마다 돌아오면 따뜻한 밥이 차려져 있고, 우렁에서 나온 각시와 행복하게 산다.' },
+    { id: 'geum-dokki-eun-dokki', title: '금도끼 은도끼', genre: 'folk', voice: 'man', summary: '연못에 도끼를 빠뜨린 나무꾼 앞에 산신령이 나타나 금도끼와 은도끼를 내민다. 정직하게 쇠도끼라고 답한 나무꾼은 세 도끼를 모두 받고, 욕심꾸러기 친구는 아무것도 얻지 못한다.' },
+    { id: 'seonnyeo-namukkun', title: '선녀와 나무꾼', genre: 'folk', voice: 'man', summary: '사슴의 부탁으로 선녀의 날개옷을 숨긴 나무꾼. 선녀와 혼인해 아이를 낳았지만 날개옷을 찾아간 선녀를 따라 하늘로 올랐다가 다시 만나지 못한다.' },
+    { id: 'hokburi', title: '혹부리 영감', genre: 'folk', voice: 'man', summary: '혹 달린 노인이 도깨비 집에서 노래를 불러 혹을 떼어 낸다. 욕심내어 따라간 혹 여럿 달린 영감은 도깨비들이 혹을 하나 더 붙여 주어 혹 세 개가 된다.' },
+    { id: 'gachi-eunhye', title: '은혜 갚은 까치', genre: 'folk', voice: 'woman', summary: '다리에 다친 까치를 고쳐 준 총각. 뒤에 까치가 물어다 준 씨앗에서 박이 열리고, 그 박 속에서 나온 보물로 총각은 고난을 벗어난다.' },
+    { id: 'uijoeun-hyeongje', title: '의좋은 형제', genre: 'folk', voice: 'man', summary: '가난하지만 사이좋은 두 형제가 서로 몰래 벼를 옮겨 놓는다. 밤마다 쌀가마가 불어나는 기적 끝에 서로의 마음을 알아차리고, 산신령이 복을 내린다.' },
+    { id: 'banggi-myeoneuri', title: '방귀쟁이 며느리', genre: 'folk', voice: 'woman', summary: '방귀가 세게 나오는 며느리를 들인 집안. 며느리의 방귀가 벽을 무너뜨리고 곳간을 채우자, 소문을 듣고 시험하던 시아버지도 웃음거리가 된다.' },
+    { id: 'so-gaeroi', title: '소가 된 게으름뱅이', genre: 'folk', voice: 'man', summary: '일하기 싫어하는 게으름뱅이가 소가 되어 끌려가 밭을 갈다가, 그 고생을 겪고 돌아와 부지런한 사람이 된다.' },
+    { id: 'tokki-jara', title: '토끼와 자라', genre: 'folk', voice: 'duo', summary: '용왕의 병을 고칠 간을 구하러 나선 자라가 토끼를 꾀어 바다로 데려간다. 위기를 느낀 토끼는 "간을 빼서 말려 두었다"는 꾀로 무사히 살아 돌아온다.' },
+    { id: 'hyonyeo-simcheong', title: '효녀 심청', genre: 'folk', voice: 'woman', summary: '눈 먼 아버지의 눈을 뜨게 하려고 공양미 삼백 석에 몸을 판 심청. 인당수에 몸을 던졌으나 옥황상제에게 돌아와 연꽃에 실려 왕의 아내가 되고, 아버지도 눈을 뜬다.' },
+    { id: 'horangi-gotgam', title: '호랑이와 곶감', genre: 'folk', voice: 'man', summary: '우는 아이를 곶감으로 달랜다는 말에 호랑이가 곶감을 더 무서운 존재로 오해한다. 도둑과 얽힌 소동 끝에 호랑이는 산으로 도망치고, 곶감은 아이 울음 그치게 한 명약이 된다.' },
+    /* ---- ⚔️ 설화·영웅·고전 (12) ---- */
+    { id: 'hong-gildong', title: '홍길동전', genre: 'heroic', voice: 'man', summary: '서자로 태어나 집을 떠난 홍길동. 활빈당을 이끌며 탐관오리를 응징하고, 율도국을 세워 백성을 다스린다.' },
+    { id: 'bak-munsu', title: '박문수 어사 야화', genre: 'heroic', voice: 'man', summary: '암행어사 박문수는 낡은 옷으로 변장해 고을을 돌며 탐관오리의 횡포를 살핀다. 거지·무당·선비로 변해 백성의 소리를 듣고, 마패 한 장으로 정의를 세운다.' },
+    { id: 'ondal-pyeonggang', title: '온달과 평강', genre: 'heroic', voice: 'duo', summary: '바보라 불리던 온달이 평강공주를 만나 글과 무예를 배우고 장군이 된다. 한강 다리에서 성을 되찾는 장군이 되었지만 전장에서 목숨을 잃는다.' },
+    { id: 'jumong', title: '주몽 설화', genre: 'heroic', voice: 'man', summary: '입에서 알이 나와 태어난 주몽. 활을 잘 쏘아 왕자의 시기를 받자 졸본으로 달아나고, 도읍에 백성을 모아 고구려를 세운다.' },
+    { id: 'dangun', title: '단군 신화', genre: 'heroic', voice: 'man', summary: '하늘의 아들 환웅이 웅녀와 혼인해 단군을 낳는다. 단군은 평양성에 도읍하고 조선을 세워 백성을 다스린다.' },
+    { id: 'chunhyang', title: '춘향전', genre: 'heroic', voice: 'duo', summary: '남원 기생의 딸 춘향과 사또의 아들 이몽룡의 사랑. 신임 사또의 횡포에 맞서다 옥에 갇히지만, 과거에 급제한 몽룡이 어사가 되어 춘향을 구한다.' },
+    { id: 'jeon-uchi', title: '전우치전', genre: 'heroic', voice: 'man', summary: '도술을 부리는 전우치. 탐관오리와 요괴를 골탕 먹이고, 오랑캐 침입을 막아 나라를 구하지만 시기를 받아 자취를 감춘다.' },
+    { id: 'gang-gamchan', title: '강감찬과 여우', genre: 'heroic', voice: 'man', summary: '고려 명장 강감찬이 구미호의 속임수에 넘어갈 뻔하지만, 지혜로 여우를 간파하고 마을을 지킨다. 거란 침입을 막아낸 그의 지략을 엿보는 설화.' },
+    { id: 'bongi-kimseondal', title: '봉이 김선달', genre: 'heroic', voice: 'man', summary: '기발한 꾀로 세상을 골탕 먹이는 봉이 김선달. 매품 팔기, 평양감사 도임 잔치 소동 등 재치 넘치는 수법으로 탐욕스러운 관리들을 웃음거리로 만든다.' },
+    { id: 'cheoyongga', title: '처용가', genre: 'heroic', voice: 'man', summary: '용왕의 아들 처용이 신라에 와 벼슬을 살다, 아내를 범한 역신을 노래와 춤으로 물리친다. 그 뒤 역신은 처용의 얼굴을 보고도 다가오지 못해 역병이 사라졌다 한다.' },
+    { id: 'jopsal-chonggak', title: '좁쌀 한 톨 총각', genre: 'heroic', voice: 'man', summary: '좁쌀 한 톨로 시작한 장사가 차곡차곡 불어난 총각. 까치를 살리고 산적과 원수를 지혜로 넘기며 큰 부자가 되어 가난한 이웃을 돕는다.' },
+    { id: 'kim-yusin', title: '김유신의 맹세', genre: 'heroic', voice: 'man', summary: '어린 유신은 예언을 남긴 할아버지와 아버지의 뜻을 이어받아 검을 들고 무술을 닦는다. 세 화랑과 맹세를 다지고 삼국 통일의 주역이 된다.' }
+  ];
+  var catalogFilter = 'all', catalogQuery = '';
+
+  /* ---------- 작은 도구 ---------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function safeGet(key, fb) {
+    try { var raw = localStorage.getItem(key); if (raw == null) return fb; return JSON.parse(raw); } catch (e) { return fb; }
+  }
+  function safeSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function stripTags(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var s = Math.floor(sec); var m = Math.floor(s / 60); s = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function fmtMin(sec) {
+    var s = Math.round(sec || 0); var m = Math.floor(s / 60); var r = s % 60;
+    if (m <= 0) return r + '초';
+    return m + '분' + (r >= 10 ? ' ' + r + '초' : '');
+  }
+  function copyPlainText(text) {
+    // 픽클 화면(Android·iPhone)에는 브라우저 클립보드 API가 없어서, 선택 복사(textarea + execCommand)만 쓴다.
+    // 그래도 안 되면 화면의 문구를 길게 눌러 복사하면 된다(문구는 선택 가능한 평문).
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta); return !!ok;
+    } catch (e) { return false; }
+  }
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('#toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function tryPickleStateSet(key, value) {
+    try {
+      if (window.pickle && window.pickle.state && typeof window.pickle.state.set === 'function') {
+        var r = window.pickle.state.set(key, JSON.stringify(value));
+        if (r && typeof r.then === 'function') r.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- 저장 값 ---------- */
+  function defaultState() {
+    return { opened: false, tab: 'library', progress: {}, unlocked: {}, autoPlay: true, ambience: false, sfx: true, libraryFilter: 'all', libraryQuery: '',
+      draft: { title: '', summary: '', genre: 'horror', voice: 'man', length: 'short', catalogId: '' }, requests: [] };
+  }
+  function loadState() {
+    var s = safeGet(LS.state, null); var d = defaultState();
+    if (!s || typeof s !== 'object') return d;
+    d.opened = !!s.opened;
+    d.tab = (s.tab === 'collection' || s.tab === 'create' || s.tab === 'library') ? s.tab : 'library';
+    d.progress = (s.progress && typeof s.progress === 'object') ? s.progress : {};
+    d.unlocked = (s.unlocked && typeof s.unlocked === 'object') ? s.unlocked : {};
+    d.autoPlay = s.autoPlay !== false;
+    d.ambience = !!s.ambience;
+    d.sfx = s.sfx !== false;
+    d.libraryFilter = typeof s.libraryFilter === 'string' ? s.libraryFilter : 'all';
+    d.libraryQuery = typeof s.libraryQuery === 'string' ? s.libraryQuery : '';
+    if (s.draft && typeof s.draft === 'object') {
+      var dl = s.draft.length;
+      if (dl === 'branch') dl = 'short'; else if (dl === 'full') dl = 'medium';
+      d.draft = {
+        title: String(s.draft.title || ''), summary: String(s.draft.summary || ''),
+        genre: GENRES[s.draft.genre] ? s.draft.genre : 'horror',
+        voice: VOICES[s.draft.voice] ? s.draft.voice : 'man',
+        length: LENGTH_TIERS[dl] ? dl : 'short',
+        catalogId: String(s.draft.catalogId || '')
+      };
+    }
+    d.requests = Array.isArray(s.requests) ? s.requests.slice(0, 10) : [];
+    return d;
+  }
+  var state = loadState();
+  function saveState() { safeSet(LS.state, state); }
+
+  /* ---------- 이야기 목록 · 엔딩 ---------- */
+  var dynamicStories = [];
+  function pickLengths(obj) {
+    var out = [];
+    if (!obj) return out;
+    var a = obj.availableLengths;
+    if (typeof a === 'string') a = [a];
+    if (Array.isArray(a)) a.forEach(function (l) { if (LENGTH_TIERS[l] && out.indexOf(l) < 0) out.push(l); });
+    if (Array.isArray(obj.lengths)) obj.lengths.forEach(function (l) { if (LENGTH_TIERS[l] && out.indexOf(l) < 0) out.push(l); });
+    if (LENGTH_TIERS[obj.length] && out.indexOf(obj.length) < 0) out.push(obj.length);
+    out.sort(function (x, y) { return LENGTH_ORDER.indexOf(x) - LENGTH_ORDER.indexOf(y); });
+    return out;
+  }
+  function getStoryLengths(story) {
+    var out = pickLengths(story);
+    return out.length ? out : ['short'];
+  }
+  function normalizeNode(story, nodeId, n, idx) {
+    if (!n || typeof n !== 'object') return null;
+    var lines = [];
+    if (Array.isArray(n.lines)) {
+      n.lines.forEach(function (l) {
+        if (!l) return;
+        if (typeof l === 'string') lines.push({ who: '이야기꾼', text: l });
+        else if (l.text) lines.push({ who: String(l.who || l.speaker || '이야기꾼'), text: String(l.text) });
+      });
+    } else if (typeof n.text === 'string') {
+      lines.push({ who: String(n.who || n.speaker || '이야기꾼'), text: n.text });
+    }
+    if (!lines.length) return null;
+    var choices = Array.isArray(n.choices) ? n.choices.filter(function (c) { return c && c.next && c.text; }).map(function (c) {
+      return { text: String(c.text), next: String(c.next) };
+    }) : [];
+    var out = {
+      title: String(n.title || ('장면 ' + (idx + 1))), chapter: String(n.chapter || ('제' + (idx + 1) + '장')),
+      lines: lines, choices: choices, audio: String(n.audio || ('audio/' + story.id + '-' + nodeId + '.mp3'))
+    };
+    if (n.ending && typeof n.ending === 'object') {
+      out.ending = {
+        type: String(n.ending.type || '기묘'), title: String(n.ending.title || out.title),
+        summary: String(n.ending.summary || ''), reflection: String(n.ending.reflection || '')
+      };
+    }
+    if (typeof n.dur === 'number') out.dur = n.dur;
+    return out;
+  }
+  function normalizeStory(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var id = String(raw.id || '').trim(); if (!id) return null;
+    if (!raw.nodes || typeof raw.nodes !== 'object') return null;
+    var g = GENRES[raw.genre] ? raw.genre : 'ai';
+    var story = {
+      id: id, title: String(raw.title || '이름 없는 이야기'), genre: g,
+      genreLabel: GENRES[g].label, genreName: GENRES[g].name,
+      tagline: String(raw.tagline || raw.summary || ''), summary: String(raw.summary || raw.tagline || ''),
+      voiceLabel: String(raw.voiceLabel || 'AI 성우'),
+      speakers: (raw.speakers && typeof raw.speakers === 'object') ? raw.speakers : { '이야기꾼': 'ko-kr-storyteller-9' },
+      start: String(raw.start || ''), nodes: {}, totalSec: Number(raw.totalSec) || 0,
+      tense: Array.isArray(raw.tense) ? raw.tense : [], builtin: false,
+      catalogId: raw.catalogId ? String(raw.catalogId) : '',
+      availableLengths: pickLengths(raw), length: LENGTH_TIERS[raw.length] ? raw.length : '',
+      voice: VOICES[raw.voice] ? raw.voice : ''
+    };
+    var keys = Object.keys(raw.nodes); var idx = 0;
+    keys.forEach(function (k) { var nn = normalizeNode(story, k, raw.nodes[k], idx++); if (nn) story.nodes[k] = nn; });
+    if (!Object.keys(story.nodes).length) return null;
+    if (!story.start || !story.nodes[story.start]) story.start = story.nodes.intro ? 'intro' : Object.keys(story.nodes)[0];
+    return story;
+  }
+  function refreshDynamic() {
+    var raw = safeGet(LS.library, null); var arr = [];
+    if (Array.isArray(raw)) arr = raw; else if (raw && Array.isArray(raw.stories)) arr = raw.stories;
+    var byId = {}; STORIES.forEach(function (s) { byId[s.id] = s; });
+    dynamicStories = [];
+    arr.forEach(function (r) {
+      var s = normalizeStory(r); if (!s) return;
+      if (byId[s.id]) {
+        // 같은 id의 항목이 여러 분량으로 겹치면 보유 분량을 모두 합쳐요.
+        var prev = byId[s.id];
+        if (!Array.isArray(prev.availableLengths)) prev.availableLengths = [];
+        if (s.availableLengths && s.availableLengths.length) {
+          s.availableLengths.forEach(function (l) { if (prev.availableLengths.indexOf(l) < 0) prev.availableLengths.push(l); });
+          prev.availableLengths.sort(function (a, b) { return LENGTH_ORDER.indexOf(a) - LENGTH_ORDER.indexOf(b); });
+        }
+        return;
+      }
+      byId[s.id] = s; dynamicStories.push(s);
+    });
+  }
+  function getAllStories() { refreshDynamic(); return STORIES.concat(dynamicStories); }
+  function storyEndings(story) {
+    var list = [];
+    Object.keys(story.nodes).forEach(function (k) {
+      var n = story.nodes[k];
+      if (n.ending) list.push({ type: n.ending.type, nodeId: k, title: n.ending.title || n.title, summary: n.ending.summary || '', reflection: n.ending.reflection || '' });
+    });
+    list.sort(function (a, b) {
+      var ia = ENDING_ORDER.indexOf(a.type), ib = ENDING_ORDER.indexOf(b.type);
+      if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+      return ia - ib;
+    });
+    return list;
+  }
+  function unlockedMap(storyId) { return state.unlocked[storyId] || {}; }
+  function unlockedCount(story) {
+    var u = unlockedMap(story.id); var c = 0;
+    storyEndings(story).forEach(function (e) { if (u[e.type]) c++; });
+    return c;
+  }
+  function totals(stories) {
+    var total = 0, got = 0;
+    stories.forEach(function (s) { total += storyEndings(s).length; got += unlockedCount(s); });
+    return { total: total, got: got };
+  }
+  function stampTally() {
+    var t = { '해피': 0, '기묘': 0, '반전': 0 };
+    getAllStories().forEach(function (s) {
+      var u = unlockedMap(s.id);
+      storyEndings(s).forEach(function (e) { if (u[e.type] && t.hasOwnProperty(e.type)) t[e.type]++; });
+    });
+    return t;
+  }
+  function tallyText() {
+    var t = stampTally();
+    return '🎉 성공 ' + t['해피'] + ' · 🌀 기묘 ' + t['기묘'] + ' · ⚡ 반전 ' + t['반전'];
+  }
+  function stampHTML(type) {
+    if (type === '해피') return '<div class="ending-stamp stamp-happy" data-stamp="해피">✨ 대성공</div>';
+    if (type === '반전') return '<div class="ending-stamp stamp-twist" data-stamp="반전">⚡ 운명 반전!</div>';
+    if (type === '기묘') return '<div class="ending-stamp stamp-odd" data-stamp="기묘">🌙 기이한 여운</div>';
+    return '<div class="ending-stamp stamp-odd" data-stamp="' + esc(type) + '">🌙 ' + esc(type) + '</div>';
+  }
+
+  /* ---------- 분위기 캔버스 ---------- */
+  var FX = (function () {
+    var cv, ctx, W = 0, H = 0, dpr = 1, theme = 'none', parts = [], mists = [], raf = 0, last = 0, reduced = false;
+    var sprites = {};
+    var COLORS = {
+      amber: [255, 190, 90], warm: [255, 150, 60], cold: [160, 215, 240], green: [190, 255, 140],
+      snow: [225, 238, 255], moon: [250, 236, 190], mist: [150, 190, 220], mistWarm: [255, 190, 120]
+    };
+    var CFG = {
+      none:   { mist: 3, mistSprite: 'mist', fireflies: 16, embers: 0, snow: 0, dust: 0 },
+      horror: { mist: 6, mistSprite: 'mist', fireflies: 4, embers: 0, snow: 0, dust: 18 },
+      folk:   { mist: 2, mistSprite: 'mistWarm', fireflies: 10, embers: 24, snow: 0, dust: 0 },
+      heroic: { mist: 2, mistSprite: 'mist', fireflies: 0, embers: 16, snow: 24, dust: 0 },
+      ai:     { mist: 3, mistSprite: 'mist', fireflies: 14, embers: 10, snow: 8, dust: 0 }
+    };
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function makeSprite(r, g, b) {
+      var c = document.createElement('canvas'); c.width = c.height = 64;
+      var x = c.getContext('2d'); var gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',1)');
+      gr.addColorStop(0.35, 'rgba(' + r + ',' + g + ',' + b + ',0.55)');
+      gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
+    }
+    function sprite(name) {
+      if (!sprites[name]) { var c = COLORS[name] || COLORS.amber; sprites[name] = makeSprite(c[0], c[1], c[2]); }
+      return sprites[name];
+    }
+    function build() {
+      parts = []; mists = [];
+      var c = CFG[theme] || CFG.none; var i;
+      for (i = 0; i < c.mist; i++) mists.push({ x: rand(-0.1, 1.1) * W, y: rand(H * 0.15, H * 0.85), r: rand(W * 0.36, W * 0.7), vx: rand(-6, 6), a: rand(0.05, 0.1), sp: c.mistSprite });
+      for (i = 0; i < c.fireflies; i++) parts.push({ kind: 'ff', x: rand(0, W), y: rand(H * 0.08, H * 0.96), r: rand(2.4, 5), vx: rand(-8, 8), vy: rand(-6, 6), ph: rand(0, 6.28), sp: 'green', a: 0.8 });
+      for (i = 0; i < c.embers; i++) parts.push({ kind: 'ember', x: rand(0, W), y: rand(0, H), r: rand(1.5, 3.4), vx: rand(-6, 10), vy: rand(-26, -10), ph: rand(0, 6.28), sp: 'amber', a: 0.9 });
+      for (i = 0; i < c.snow; i++) parts.push({ kind: 'snow', x: rand(0, W), y: rand(0, H), r: rand(1.6, 3.8), vx: rand(-9, 9), vy: rand(14, 36), ph: rand(0, 6.28), sp: 'snow', a: 0.85 });
+      for (i = 0; i < c.dust; i++) parts.push({ kind: 'dust', x: rand(0, W), y: rand(0, H), r: rand(1, 2.6), vx: rand(-4, 4), vy: rand(-6, 4), ph: rand(0, 6.28), sp: 'cold', a: 0.5 });
+    }
+    function draw(ts, dt) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, H);
+      mists.forEach(function (m) {
+        m.x += m.vx * dt; if (m.x < -m.r) m.x = W + m.r; if (m.x > W + m.r) m.x = -m.r;
+        ctx.globalAlpha = m.a; var s = sprite(m.sp);
+        ctx.drawImage(s, m.x - m.r, m.y - m.r * 0.6, m.r * 2, m.r * 1.2);
+      });
+      parts.forEach(function (p) {
+        if (p.kind === 'ff') { p.x += (p.vx + Math.sin(ts / 1700 + p.ph) * 6) * dt; p.y += (p.vy + Math.cos(ts / 2100 + p.ph) * 5) * dt; }
+        else if (p.kind === 'ember') { p.x += (p.vx + Math.sin(ts / 500 + p.ph) * 8) * dt; p.y += p.vy * dt; if (p.y < -12) { p.y = H + 10; p.x = rand(0, W); } }
+        else if (p.kind === 'snow') { p.x += (p.vx + Math.sin(ts / 1300 + p.ph) * 7) * dt; p.y += p.vy * dt; if (p.y > H + 8) { p.y = -8; p.x = rand(0, W); } }
+        else { p.x += p.vx * dt; p.y += p.vy * dt; if (p.y < -8) p.y = H + 8; if (p.x < -8) p.x = W + 8; if (p.x > W + 8) p.x = -8; }
+        if (p.kind === 'ff' || p.kind === 'ember') {
+          p.x = ((p.x % (W + 20)) + (W + 20)) % (W + 20) - 10;
+          if (p.y < -12) p.y = H + 12; if (p.y > H + 12) p.y = -12;
+        }
+        var pulse = (p.kind === 'ff' || p.kind === 'ember') ? (0.45 + 0.55 * Math.abs(Math.sin(ts / (p.kind === 'ff' ? 900 : 320) + p.ph))) : 1;
+        ctx.globalAlpha = p.a * pulse * (p.kind === 'dust' ? 0.7 : 1);
+        var s = sprite(p.sp); var sz = p.r * 4;
+        ctx.drawImage(s, p.x - sz / 2, p.y - sz / 2, sz, sz);
+      });
+      ctx.globalAlpha = 1;
+    }
+    function frame(ts) {
+      if (!last) last = ts;
+      var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+      draw(ts, dt);
+      raf = requestAnimationFrame(frame);
+    }
+    function resize() {
+      if (!cv) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      build(); if (reduced) draw(0, 0);
+    }
+    function setTheme(t) {
+      theme = CFG[t] ? t : 'none';
+      if (!ctx) return;
+      build();
+      if (reduced) { draw(0, 0); return; }
+      if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+    function init() {
+      cv = document.getElementById('fx'); if (!cv || !cv.getContext) return;
+      ctx = cv.getContext('2d'); if (!ctx) return;
+      reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      resize();
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+        else if (!reduced && !raf && ctx) { last = 0; raf = requestAnimationFrame(frame); }
+      });
+      setTheme('none');
+    }
+    return { init: init, setTheme: setTheme };
+  })();
+
+  /* ---------- 분위기 배경음 (Web Audio, 외부 파일 0) ---------- */
+  var Amb = (function () {
+    var ctx = null, active = null, noiseBuf = null;
+    function getCtx() {
+      if (ctx) return ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ctx = new AC(); } catch (e) { ctx = null; }
+      return ctx;
+    }
+    function getNoise() {
+      if (noiseBuf) return noiseBuf;
+      var len = Math.floor(ctx.sampleRate * 2);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0); var last = 0;
+      for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+      return noiseBuf;
+    }
+    function start(theme) {
+      var c = getCtx(); if (!c) return false;
+      if (c.state === 'suspended') { try { c.resume().catch(function () {}); } catch (e) {} }
+      stop();
+      var master = c.createGain(); master.gain.value = 0.0001; master.connect(c.destination);
+      var a = { master: master, srcs: [], timers: [] };
+      active = a;
+      function gain(v) { var g = c.createGain(); g.gain.value = v; return g; }
+      function drone(freqs, type, vol, lp) {
+        var mix = gain(vol); var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp || 400;
+        mix.connect(f); f.connect(master);
+        freqs.forEach(function (fr) { var o = c.createOscillator(); o.type = type; o.frequency.value = fr; o.connect(mix); o.start(); a.srcs.push(o); });
+      }
+      function wind(vol, freq, q, rate, depth) {
+        var src = c.createBufferSource(); src.buffer = getNoise(); src.loop = true;
+        var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+        var wn = gain(vol); src.connect(bp); bp.connect(wn); wn.connect(master); src.start(); a.srcs.push(src);
+        var lfo = c.createOscillator(); lfo.frequency.value = rate; var lg = gain(depth); lfo.connect(lg); lg.connect(bp.frequency); lfo.start(); a.srcs.push(lfo);
+      }
+      theme = GENRES[theme] ? theme : 'none';
+      if (theme === 'horror') {
+        drone([55, 82.41], 'sine', 0.11, 260); wind(0.16, 420, 0.7, 0.07, 140);
+        var o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 1244; var og = gain(0.006);
+        o.connect(og); og.connect(master); o.start(); a.srcs.push(o);
+      } else if (theme === 'folk') {
+        drone([130.81, 196], 'triangle', 0.07, 520); wind(0.07, 240, 0.6, 0.12, 80);
+        a.timers.push(setInterval(crackle, 380));
+        a.timers.push(setInterval(crickets, 2100));
+      } else if (theme === 'heroic') {
+        drone([98, 146.83], 'triangle', 0.08, 420); wind(0.14, 520, 0.8, 0.09, 200);
+        a.timers.push(setInterval(drum, 2600));
+      } else if (theme === 'ai') {
+        drone([123.47, 185], 'triangle', 0.07, 600); wind(0.09, 360, 0.8, 0.08, 100);
+        a.timers.push(setInterval(chime, 4200));
+      } else {
+        drone([110, 164.81], 'sine', 0.05, 360); wind(0.08, 320, 0.7, 0.06, 90);
+      }
+      try {
+        var t = c.currentTime;
+        master.gain.setValueAtTime(0.0001, t);
+        master.gain.exponentialRampToValueAtTime(0.55, t + 1.4);
+      } catch (e) { master.gain.value = 0.55; }
+      return true;
+    }
+    function crackle() {
+      if (!active || !ctx || !noiseBuf) return;
+      var c = ctx, t = c.currentTime;
+      var s = c.createBufferSource(); s.buffer = noiseBuf; s.playbackRate.value = 1.6;
+      var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1500 + Math.random() * 1800;
+      var cg = c.createGain(); var v = 0.04 + Math.random() * 0.06;
+      cg.gain.setValueAtTime(0.0001, t); cg.gain.exponentialRampToValueAtTime(v, t + 0.01);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07 + Math.random() * 0.08);
+      s.connect(hp); hp.connect(cg); cg.connect(active.master);
+      try { s.start(t, Math.random() * 1.5, 0.22); } catch (e) {}
+    }
+    function crickets() {
+      if (!active || !ctx) return;
+      var c = ctx, t = c.currentTime;
+      for (var i = 0; i < 3; i++) {
+        var o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 4300;
+        var cg = c.createGain(); var tt = t + i * 0.09;
+        cg.gain.setValueAtTime(0.0001, tt); cg.gain.exponentialRampToValueAtTime(0.016, tt + 0.012);
+        cg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.06);
+        o.connect(cg); cg.connect(active.master); o.start(tt); o.stop(tt + 0.075);
+      }
+    }
+    function drum() {
+      if (!active || !ctx) return;
+      var c = ctx, t = c.currentTime;
+      var o = c.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(74, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.3);
+      var cg = c.createGain();
+      cg.gain.setValueAtTime(0.0001, t); cg.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      o.connect(cg); cg.connect(active.master); o.start(t); o.stop(t + 0.5);
+    }
+    function chime() {
+      if (!active || !ctx) return;
+      var c = ctx, t = c.currentTime;
+      [523.25, 659.25].forEach(function (f, i) {
+        var o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+        var cg = c.createGain(); var tt = t + i * 0.18;
+        cg.gain.setValueAtTime(0.0001, tt); cg.gain.exponentialRampToValueAtTime(0.03, tt + 0.03);
+        cg.gain.exponentialRampToValueAtTime(0.0001, tt + 1.4);
+        o.connect(cg); cg.connect(active.master); o.start(tt); o.stop(tt + 1.5);
+      });
+    }
+    function stop() {
+      if (!active) return;
+      var a = active; active = null;
+      a.timers.forEach(function (t) { clearInterval(t); });
+      try { if (ctx) { a.master.gain.cancelScheduledValues(ctx.currentTime); a.master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.1); } } catch (e) {}
+      var srcs = a.srcs;
+      setTimeout(function () {
+        srcs.forEach(function (s) { try { s.stop(); } catch (e) {} });
+        try { a.master.disconnect(); } catch (e) {}
+      }, 500);
+    }
+    return { start: start, stop: stop };
+  })();
+
+  /* ---------- 엔딩 연출 캔버스 (CSS + Canvas, 외부 파일 0) ---------- */
+  var EndingFX = (function () {
+    var cv, ctx, W = 0, H = 0, dpr = 1, raf = 0, mode = '', t0 = 0, parts = [], mists = [], sprites = {}, reduced = false;
+    var DUR = { '해피': 3800, '기묘': 4200, '반전': 1300 };
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function init() {
+      cv = document.getElementById('fx-overlay'); if (!cv || !cv.getContext) return;
+      ctx = cv.getContext('2d'); if (!ctx) return;
+      reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      resize();
+      window.addEventListener('resize', resize);
+    }
+    function resize() {
+      if (!cv) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function glowSprite(r, g, b) {
+      var k = r + ',' + g + ',' + b; if (sprites[k]) return sprites[k];
+      var c = document.createElement('canvas'); c.width = c.height = 64;
+      var x = c.getContext('2d'); var gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(' + k + ',1)'); gr.addColorStop(.4, 'rgba(' + k + ',.5)'); gr.addColorStop(1, 'rgba(' + k + ',0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64); sprites[k] = c; return c;
+    }
+    function spawn(kind) {
+      parts = []; mists = [];
+      if (kind === '해피') {
+        var cols = ['#ffd76a', '#ffe9a8', '#f7b733', '#fff3c4', '#ffcf5c'];
+        for (var i = 0; i < 90; i++) parts.push({
+          x: rand(0, W), y: rand(-H * 0.3, -10), vx: rand(-22, 22), vy: rand(70, 165),
+          r: rand(4.5, 9), rot: rand(0, 6.28), vr: rand(-2.4, 2.4), ph: rand(0, 6.28),
+          col: cols[Math.floor(Math.random() * cols.length)], kind: 'petal', a: rand(.7, 1)
+        });
+        for (var j = 0; j < 14; j++) parts.push({ x: rand(0, W), y: rand(H * .1, H * .6), r: rand(14, 30), vx: 0, vy: 0, ph: rand(0, 6.28), kind: 'spark', hue: 'g', a: .9 });
+      } else if (kind === '기묘') {
+        for (var m = 0; m < 7; m++) mists.push({ ang: rand(0, 6.28), rad: rand(W * .12, W * .42), r: rand(W * .3, W * .5), sp: rand(.12, .3), a: rand(.1, .2), yc: rand(H * .3, H * .62) });
+        for (var k = 0; k < 26; k++) parts.push({
+          x: rand(0, W), y: rand(H * .2, H * .85), r: rand(3, 7), ph: rand(0, 6.28),
+          vx: rand(-8, 8), vy: rand(-14, -4), kind: 'wisp', a: rand(.6, 1), hue: Math.random() < .35 ? 'c' : 'v'
+        });
+        for (var k2 = 0; k2 < 5; k2++) parts.push({ x: rand(0, W), y: rand(H * .25, H * .7), r: rand(26, 46), ph: rand(0, 6.28), kind: 'spark', hue: 'v', a: .6 });
+      } else {
+        for (var t = 0; t < 46; t++) {
+          var ang = rand(0, 6.28), sp = rand(120, 460);
+          parts.push({ x: W / 2, y: H * .42, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: rand(2, 5), ph: rand(0, 6.28), kind: 'ember', a: rand(.7, 1) });
+        }
+      }
+    }
+    function spriteFor(hue) {
+      if (hue === 'v') return glowSprite(176, 140, 255);
+      if (hue === 'c') return glowSprite(150, 225, 255);
+      return glowSprite(255, 220, 140);
+    }
+    function draw(ts, elapsed) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, H);
+      var dur = DUR[mode] || 1500;
+      var fade = elapsed > dur - 700 ? Math.max(0, (dur - elapsed) / 700) : 1;
+      mists.forEach(function (m) {
+        m.ang += m.sp * 0.016;
+        var cx = W / 2 + Math.cos(m.ang) * m.rad, cy = m.yc + Math.sin(m.ang * 1.3) * 40;
+        var s = glowSprite(170, 120, 255);
+        ctx.globalAlpha = m.a * fade; ctx.drawImage(s, cx - m.r, cy - m.r * .62, m.r * 2, m.r * 1.24);
+      });
+      parts.forEach(function (p) {
+        if (p.kind === 'petal') {
+          p.x += (p.vx + Math.sin(ts / 700 + p.ph) * 26) * 0.016; p.y += p.vy * 0.016; p.rot += p.vr * 0.016;
+          ctx.save(); ctx.globalAlpha = p.a * fade; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.col; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, 6.28); ctx.fill();
+          ctx.restore();
+        } else if (p.kind === 'spark') {
+          var pr = p.r * (1 + .15 * Math.sin(ts / 260 + p.ph));
+          var sp = spriteFor(p.hue);
+          ctx.globalAlpha = p.a * fade * (.6 + .4 * Math.sin(ts / 200 + p.ph));
+          ctx.drawImage(sp, p.x - pr, p.y - pr, pr * 2, pr * 2);
+        } else if (p.kind === 'wisp') {
+          p.x += (p.vx + Math.sin(ts / 900 + p.ph) * 22) * 0.016;
+          p.y += p.vy * 0.016;
+          if (p.y < -20) { p.y = H * .85; p.x = rand(0, W); }
+          var r2 = p.r * (1.5 + .5 * Math.sin(ts / 240 + p.ph));
+          var sp2 = spriteFor(p.hue);
+          ctx.globalAlpha = p.a * fade * (.55 + .45 * Math.abs(Math.sin(ts / 380 + p.ph)));
+          ctx.drawImage(sp2, p.x - r2, p.y - r2, r2 * 2, r2 * 2);
+        } else if (p.kind === 'ember') {
+          p.x += p.vx * 0.016; p.y += p.vy * 0.016; p.vy += 420 * 0.016; p.vx *= 0.985;
+          ctx.globalAlpha = p.a * fade * (.5 + .5 * Math.abs(Math.sin(ts / 140 + p.ph)));
+          var sp3 = glowSprite(255, 110, 90);
+          ctx.drawImage(sp3, p.x - p.r * 2, p.y - p.r * 2, p.r * 4, p.r * 4);
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+    function frame(ts) {
+      if (!mode) return;
+      var elapsed = ts - t0;
+      draw(ts, elapsed);
+      if (elapsed >= (DUR[mode] || 1500)) { mode = ''; ctx.clearRect(0, 0, W, H); raf = 0; return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function play(kind) {
+      if (!ctx) return;
+      mode = (kind === '해피' || kind === '기묘' || kind === '반전') ? kind : '기묘';
+      spawn(mode);
+      if (reduced) { draw(0, 0); setTimeout(function () { if (ctx && !raf) ctx.clearRect(0, 0, W, H); }, 1200); return; }
+      t0 = performance.now();
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(frame);
+    }
+    return { init: init, play: play };
+  })();
+
+  /* ---------- 효과음 (Web Audio 합성, 외부 파일 0) ---------- */
+  var Sfx = (function () {
+    var ctx = null;
+    function getCtx() {
+      if (ctx) return ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ctx = new AC(); } catch (e) { ctx = null; }
+      return ctx;
+    }
+    function ready() {
+      if (!state.sfx) return null;
+      var c = getCtx(); if (!c) return null;
+      try { if (c.state === 'suspended') c.resume().catch(function () {}); } catch (e) {}
+      return c;
+    }
+    function tone(c, f0, f1, t0, dur, type, vol) {
+      var o = c.createOscillator(); o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t0);
+      if (f1 && f1 !== f0) { try { o.frequency.exponentialRampToValueAtTime(f1, t0 + dur * .9); } catch (e) {} }
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      try { o.start(t0); o.stop(t0 + dur + 0.03); } catch (e) {}
+    }
+    function noise(c, t0, dur, vol, freq) {
+      var len = Math.floor(c.sampleRate * dur);
+      var buf = c.createBuffer(1, len, c.sampleRate); var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var s = c.createBufferSource(); s.buffer = buf;
+      var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 800;
+      var g = c.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      s.connect(f); f.connect(g); g.connect(c.destination);
+      try { s.start(t0); } catch (e) {}
+    }
+    function choice(tense) {
+      var c = ready(); if (!c) return;
+      try {
+        var t = c.currentTime + 0.01;
+        if (tense) { tone(c, 392, 294, t, 0.18, 'triangle', 0.06); tone(c, 196, 146.8, t + 0.02, 0.22, 'sine', 0.05); }
+        else { tone(c, 660, 880, t, 0.12, 'sine', 0.055); tone(c, 990, 1175, t + 0.06, 0.14, 'sine', 0.03); }
+      } catch (e) {}
+    }
+    function happy() {
+      var c = ready(); if (!c) return;
+      try {
+        var t = c.currentTime + 0.02;
+        var notes = [392, 440, 493.88, 587.33, 659.25, 783.99, 880];
+        notes.forEach(function (f, i) {
+          var tt = t + i * 0.085;
+          tone(c, f, f, tt, 0.85, 'triangle', 0.075);
+          tone(c, f * 2, f * 2, tt, 0.4, 'sine', 0.022);
+        });
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { tone(c, f, f, t + 0.68, 1.5, 'sine', 0.055); });
+      } catch (e) {}
+    }
+    function odd() {
+      var c = ready(); if (!c) return;
+      try {
+        var t = c.currentTime + 0.02;
+        tone(c, 110, 82, t, 2.6, 'sine', 0.11);
+        tone(c, 220.5, 164, t, 2.2, 'sine', 0.04);
+        [554.37, 622.25, 739.99, 830.61].forEach(function (f, i) { tone(c, f, f, t + 0.12 + i * 0.14, 2.4, 'sine', 0.036); });
+        tone(c, 123.47, 98, t + 0.6, 1.8, 'triangle', 0.05);
+      } catch (e) {}
+    }
+    function twist() {
+      var c = ready(); if (!c) return;
+      try {
+        var t = c.currentTime + 0.01;
+        tone(c, 68, 34, t, 0.9, 'sine', 0.22);
+        tone(c, 136, 60, t, 0.5, 'triangle', 0.1);
+        tone(c, 466, 233, t + 0.02, 0.7, 'sawtooth', 0.045);
+        noise(c, t, 0.5, 0.12, 500);
+        tone(c, 220, 110, t + 0.28, 1.1, 'sine', 0.08);
+      } catch (e) {}
+    }
+    return { choice: choice, happy: happy, odd: odd, twist: twist };
+  })();
+
+  /* ---------- 리더 · 음성 플레이어 ---------- */
+  var audioEl = null;
+  var readerOpen = false;
+  var reader = { story: null, nodeId: null, path: [], journey: [], typing: false, unlockedNow: false, fxPlayedFor: null, choiceLock: false };
+  var twState = null;
+  function currentAudio() { return audioEl || (audioEl = document.getElementById('voiceAudio')); }
+  function audioSrcFor(story, nodeId) {
+    var n = story.nodes[nodeId];
+    return (n && n.audio) ? n.audio : ('audio/' + story.id + '-' + nodeId + '.mp3');
+  }
+  function syncPlayBtn() {
+    var a = currentAudio(); var paused = a.paused || a.ended;
+    var btn = $('#btnPlay'); btn.textContent = paused ? '▶' : '⏸';
+    btn.setAttribute('aria-label', paused ? '음성 재생' : '음성 일시정지');
+  }
+  function nodeDur(nodeId) {
+    var n = reader.story && reader.story.nodes[reader.nodeId];
+    return (n && typeof n.dur === 'number') ? n.dur : ((reader.story && reader.story.nodes[nodeId] && reader.story.nodes[nodeId].dur) || 0);
+  }
+  function updateTimeUI() {
+    var a = currentAudio();
+    var d = (isFinite(a.duration) && a.duration > 0) ? a.duration : nodeDur(reader.nodeId);
+    var c = a.currentTime || 0;
+    $('#vpTime').textContent = fmtTime(c) + ' / ' + fmtTime(d);
+    $('#vpFill').style.width = (d ? Math.max(0, Math.min(100, (c / d) * 100)) : 0) + '%';
+    var tr = $('#vpTrack'); if (tr) tr.setAttribute('aria-valuenow', String(Math.round(d ? (c / d) * 100 : 0)));
+  }
+  function resetPlayerUI(node) {
+    $('#vpFill').style.width = '0%';
+    var dur = (node && typeof node.dur === 'number') ? node.dur : 0;
+    $('#vpTime').textContent = '00:00 / ' + (dur ? fmtTime(dur) : '00:00');
+    syncPlayBtn();
+  }
+  function tryPlayVoice(auto) {
+    var a = currentAudio(); var p = null;
+    try { p = a.play(); } catch (e) { p = null; }
+    if (p && typeof p.then === 'function') {
+      p.then(function () { syncPlayBtn(); }).catch(function () { syncPlayBtn(); });
+    } else { syncPlayBtn(); }
+  }
+  function loadVoice(nodeId) {
+    var story = reader.story; var node = story.nodes[nodeId]; var a = currentAudio();
+    try { a.pause(); } catch (e) {}
+    a.src = audioSrcFor(story, nodeId);
+    try { a.currentTime = 0; } catch (e) {}
+    try { a.load(); } catch (e) {}
+    resetPlayerUI(node);
+    if (state.autoPlay) tryPlayVoice(true);
+  }
+  function stopVoice() {
+    var a = currentAudio();
+    try { a.pause(); } catch (e) {}
+    try { a.removeAttribute('src'); a.load(); } catch (e) {}
+    syncPlayBtn();
+  }
+  function bindAudio() {
+    var a = currentAudio();
+    a.addEventListener('loadedmetadata', updateTimeUI);
+    a.addEventListener('durationchange', updateTimeUI);
+    a.addEventListener('timeupdate', updateTimeUI);
+    a.addEventListener('play', syncPlayBtn);
+    a.addEventListener('pause', syncPlayBtn);
+    a.addEventListener('ended', function () { syncPlayBtn(); updateTimeUI(); });
+    a.addEventListener('error', function () {
+      if (!a.getAttribute('src')) return;
+      syncPlayBtn();
+      showToast('🔇 음성을 불러오지 못했어요. 이야기 글은 그대로 읽을 수 있어요');
+    });
+  }
+  function syncToggles() {
+    var ta = $('#toggleAuto'), tb = $('#toggleAmb'), ts = $('#toggleSfx'), fa = $('#fsAmb');
+    if (ta) ta.setAttribute('aria-pressed', state.autoPlay ? 'true' : 'false');
+    if (tb) tb.setAttribute('aria-pressed', state.ambience ? 'true' : 'false');
+    if (ts) ts.setAttribute('aria-pressed', state.sfx ? 'true' : 'false');
+    if (fa) fa.setAttribute('aria-pressed', state.ambience ? 'true' : 'false');
+  }
+  function setAmbience(on) {
+    if (on) {
+      var story = fs.open ? fs.story : (reader && reader.story);
+      var ok = Amb.start(story ? story.genre : 'none');
+      if (!ok) { showToast('이 기기에서는 분위기 배경음을 만들 수 없어요'); return; }
+      state.ambience = true; saveState(); syncToggles();
+      showToast('🎋 분위기 배경음을 켰어요');
+    } else {
+      Amb.stop(); state.ambience = false; saveState(); syncToggles();
+      showToast('🔇 분위기 배경음을 껐어요');
+    }
+  }
+
+  /* ---------- 타자기 효과 ---------- */
+  function clearCaret() { if (twState && twState.caret && twState.caret.parentNode) twState.caret.parentNode.removeChild(twState.caret); }
+  function startTyping(segs, node) {
+    if (twState && twState.raf) cancelAnimationFrame(twState.raf);
+    reader.typing = true;
+    segs.forEach(function (s) { s.el.textContent = ''; });
+    var total = 0; segs.forEach(function (s) { total += s.text.length; });
+    var caret = document.createElement('span'); caret.className = 'tw-caret'; caret.textContent = '▍';
+    if (segs.length) segs[0].el.parentNode.appendChild(caret);
+    twState = { segs: segs, total: total, idx: 0, shown: 0, acc: 0, caret: caret, node: node, start: null, raf: 0 };
+    if (!total) { finishTyping(); return; }
+    function tick(ts) {
+      if (!reader.typing || !twState) return;
+      if (twState.start == null) twState.start = ts;
+      var target = Math.floor(((ts - twState.start) / 1000) * 46);
+      if (target > total) target = total;
+      while (twState.acc < target) {
+        var seg = twState.segs[twState.idx];
+        if (!seg) break;
+        if (twState.shown < seg.text.length) { twState.shown++; twState.acc++; seg.el.textContent = seg.text.slice(0, twState.shown); }
+        else {
+          twState.idx++; twState.shown = 0;
+          var ns = twState.segs[twState.idx];
+          if (ns) ns.el.parentNode.appendChild(twState.caret);
+        }
+      }
+      if (twState.acc >= total) { finishTyping(); return; }
+      twState.raf = requestAnimationFrame(tick);
+    }
+    twState.raf = requestAnimationFrame(tick);
+  }
+  function finishTyping() {
+    if (!reader.typing) return;
+    reader.typing = false;
+    if (twState) {
+      if (twState.raf) cancelAnimationFrame(twState.raf);
+      twState.segs.forEach(function (s) { s.el.textContent = s.text; });
+      clearCaret();
+      var node = twState.node;
+      if (node && node.choices && node.choices.length) $('#choices').classList.add('show');
+      if (node && node.ending) { $('#ending-card').classList.remove('hidden'); runEndingSequence(node.ending.type); }
+    }
+    $('#tapHint').classList.add('hidden');
+  }
+
+  /* ---------- 리더 열기 · 닫기 · 장면 이동 ---------- */
+  function findStory(storyId) {
+    var all = getAllStories(); var found = null;
+    all.forEach(function (s) { if (s.id === storyId) found = s; });
+    return found;
+  }
+  function setGenreBody(genre) {
+    var list = ['genre-none', 'genre-horror', 'genre-folk', 'genre-heroic', 'genre-ai'];
+    list.forEach(function (c) { document.body.classList.remove(c); });
+    document.body.classList.add(genre && GENRES[genre] ? 'genre-' + genre : 'genre-none');
+  }
+  function reconstructJourney(story, path) {
+    var out = [];
+    if (!Array.isArray(path) || path.length < 2) return out;
+    for (var i = 0; i < path.length - 1; i++) {
+      var n = story.nodes[path[i]]; if (!n) continue;
+      var ct = ''; var chs = n.choices || [];
+      for (var k = 0; k < chs.length; k++) { if (chs[k].next === path[i + 1]) { ct = chs[k].text; break; } }
+      out.push({ nodeId: path[i], title: n.title || '', choiceText: ct, nextNodeId: path[i + 1] });
+    }
+    return out;
+  }
+  function enterStory(storyId, restart) {
+    var story = findStory(storyId);
+    if (!story) { showToast('이야기를 찾을 수 없어요'); return; }
+    var prog = state.progress[storyId];
+    var startId = story.start, resumePath = null;
+    if (restart) { delete state.progress[storyId]; saveState(); }
+    else if (prog && prog.nodeId && story.nodes[prog.nodeId] && !story.nodes[prog.nodeId].ending) {
+      startId = prog.nodeId;
+      resumePath = Array.isArray(prog.path) ? prog.path.slice() : [];
+      if (resumePath[resumePath.length - 1] !== startId) resumePath.push(startId);
+    }
+    readerOpen = true;
+    reader.story = story;
+    reader.path = resumePath || [];
+    reader.journey = resumePath ? (Array.isArray(prog.journey) ? prog.journey.slice() : (Array.isArray(prog.pathHistory) ? prog.pathHistory.slice() : reconstructJourney(story, resumePath))) : [];
+    reader.unlockedNow = false; reader.fxPlayedFor = null; reader.choiceLock = false;
+    document.body.classList.add('reader-open');
+    $('#app').classList.add('hidden');
+    $('#reader').classList.remove('hidden');
+    setGenreBody(story.genre);
+    FX.setTheme(GENRES[story.genre] ? story.genre : 'ai');
+    try { history.pushState({ ms: 'reader', storyId: story.id }, ''); } catch (e) {}
+    if (state.ambience) Amb.start(story.genre);
+    goToNode(startId, true);
+  }
+  function goToNode(nodeId, push) {
+    var story = reader.story; var node = story && story.nodes[nodeId];
+    if (!node) { showToast('장면을 찾을 수 없어요'); return; }
+    if (push !== false) { if (reader.path[reader.path.length - 1] !== nodeId) reader.path.push(nodeId); }
+    reader.nodeId = nodeId;
+    reader.unlockedNow = false;
+    if (node.ending) {
+      var u = state.unlocked[story.id] || (state.unlocked[story.id] = {});
+      if (!u[node.ending.type]) {
+        reader.unlockedNow = true;
+        u[node.ending.type] = { title: node.ending.title || node.title, at: new Date().toISOString() };
+      }
+      delete state.progress[story.id];
+    } else {
+      var journeySnap = (reader.journey || []).slice();
+      state.progress[story.id] = { nodeId: nodeId, path: reader.path.slice(), journey: journeySnap, pathHistory: journeySnap, updatedAt: new Date().toISOString() };
+    }
+    saveState();
+    renderNode(node, nodeId);
+    var body = $('#reader-body'); if (body) body.scrollTop = 0;
+  }
+  function renderNode(node, nodeId) {
+    var story = reader.story;
+    reader.fxPlayedFor = null; reader.choiceLock = false;
+    $('#readerStoryTitle').textContent = story.title;
+    $('#readerChapter').textContent = node.chapter + ' · ' + node.title;
+    $('#readerScene').textContent = '장면 ' + reader.path.length;
+    var panel = $('#story-panel');
+    panel.classList.remove('tense-shake');
+    if (story.tense && story.tense.indexOf(nodeId) >= 0) { void panel.offsetWidth; panel.classList.add('tense-shake'); }
+
+    var who = [];
+    node.lines.forEach(function (l) { if (who.indexOf(l.who) < 0) who.push(l.who); });
+    var multi = who.length > 1;
+    $('#speakerBadges').innerHTML = who.map(function (w) {
+      return '<span class="speaker-badge' + (multi && w !== who[0] ? ' is-dialogue' : '') + '">🎙 ' + esc(w) + '</span>';
+    }).join('');
+
+    var segs = []; var html = '';
+    node.lines.forEach(function (l, i) {
+      var plain = stripTags(l.text);
+      var dialogue = multi && l.who !== who[0];
+      html += '<p class="story-line' + (dialogue ? ' is-dialogue' : '') + '">' + (dialogue ? '<span class="line-tag">' + esc(l.who) + '</span>' : '') + '<span class="tw" data-idx="' + i + '"></span></p>';
+      segs.push({ text: plain });
+    });
+    var textWrap = $('#storyText'); textWrap.innerHTML = html;
+    var els = $$('.tw', textWrap);
+    segs.forEach(function (s, i) { s.el = els[i]; });
+
+    var choicesEl = $('#choices');
+    if (node.choices && node.choices.length) {
+      choicesEl.innerHTML = node.choices.map(function (c, i) {
+        return '<button type="button" class="choice-btn" data-act="choose" data-idx="' + i + '" data-next="' + esc(c.next) + '"><span class="choice-idx">' + (i + 1) + '</span><span>' + esc(c.text) + '</span></button>';
+      }).join('');
+      choicesEl.classList.remove('show');
+    } else { choicesEl.innerHTML = ''; choicesEl.classList.remove('show'); }
+
+    var ec = $('#ending-card');
+    if (node.ending) {
+      var e = node.ending; var u = state.unlocked[story.id] || {};
+      var ends = storyEndings(story); var ucnt = 0;
+      ends.forEach(function (x) { if (u[x.type]) ucnt++; });
+      var tot = totals(getAllStories());
+      var journey = reader.journey || [];
+      var journeyHtml = journey.length ? journey.map(function (j, i) {
+        return '<span class="journey-pill"><b>' + (i + 1) + '</b>' + esc(j.choiceText || (j.title + '의 갈림길')) + '</span>';
+      }).join('') : '<span class="journey-pill">갈림길 없이 곧장 이어진 이야기</span>';
+      ec.className = 'ending-card type-' + e.type;
+      ec.innerHTML =
+        '<div class="ec-label">이야기의 끝</div>' +
+        '<span class="ec-type t-' + esc(e.type) + '">' + esc(e.type) + '</span>' +
+        stampHTML(e.type) +
+        '<h2 class="ec-title">' + esc(e.title || node.title) + '</h2>' +
+        '<p class="ec-summary">' + esc(e.summary || '') + '</p>' +
+        (e.reflection ? '<blockquote class="ec-reflection">“' + esc(e.reflection) + '”</blockquote>' : '') +
+        '<div class="ec-journey"><div class="ec-journey-head">📜 나의 여정 요약</div><div class="journey-pills">' + journeyHtml + '</div></div>' +
+        '<div class="ec-tally">' + esc(tallyText()) + '</div>' +
+        (reader.unlockedNow ? '<div class="ec-new">🎉 새로운 엔딩을 도감에 기록했어요!</div>' : '<div class="ec-new seen">이미 본 적 있는 엔딩이에요</div>') +
+        '<div class="ec-progress">이 이야기 엔딩 ' + ucnt + '/' + ends.length + ' · 전체 ' + tot.got + '/' + tot.total + '</div>' +
+        '<div class="ec-actions">' +
+          '<button type="button" class="primary" data-act="ending-reread">🔄 다시 읽어 다른 결말 찾기</button>' +
+          (journey.length ? '<button type="button" class="ghost warm" data-act="ending-back-choice">↩️ 직전 갈림길로 돌아가기</button>' : '') +
+          '<button type="button" class="ghost" data-act="ending-fullstory">📖 풀버전으로 이어 듣기</button>' +
+          '<button type="button" class="ghost" data-act="ending-collection">🏆 엔딩 도감 보기</button>' +
+          '<button type="button" class="ghost" data-act="ending-library">📚 서재로 돌아가기</button>' +
+        '</div>';
+      ec.classList.add('hidden');
+    } else { ec.innerHTML = ''; ec.classList.add('hidden'); }
+
+    loadVoice(nodeId);
+    $('#tapHint').classList.remove('hidden');
+    startTyping(segs, node);
+  }
+  /* ---------- 선택지 피드백 · 엔딩 연출 ---------- */
+  var bannerTimer = null;
+  function showChoiceBanner(msg) {
+    var b = $('#choice-banner'); if (!b) return;
+    b.textContent = msg; b.classList.add('show');
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { b.classList.remove('show'); }, 1750);
+  }
+  function choiceBannerFor(story, curNodeId, nextId) {
+    var target = story.nodes[nextId];
+    if (target && target.ending) {
+      if (target.ending.type === '반전') return '⚡ 불길한 바람이 스쳐 지나갑니다…';
+      if (target.ending.type === '해피') return '🌙 달빛이 부드럽게 길을 비춥니다…';
+      return '🌫 안갯속에서 낯선 기운이 일렁입니다…';
+    }
+    if (story.tense && story.tense.indexOf(nextId) >= 0) return '불길한 바람이 스쳐 지나갑니다…';
+    if (story.genre === 'horror') return '🌫 찬 안개가 발목을 감쌉니다…';
+    if (story.genre === 'folk') return '🏮 등불이 흔들리며 이야기가 이어집니다…';
+    if (story.genre === 'heroic') return '⚔️ 운명의 갈림길이 열립니다…';
+    return '✨ 별빛이 흔들리며 다음 장면이 펼쳐집니다…';
+  }
+  function handleChoice(btn) {
+    var next = btn.getAttribute('data-next'); if (!next) return;
+    if (reader.choiceLock) return;
+    var story = reader.story; if (!story) return;
+    reader.choiceLock = true;
+    var curNodeId = reader.nodeId; var curNode = story.nodes[curNodeId];
+    var choiceText = '';
+    if (curNode && curNode.choices) {
+      for (var i = 0; i < curNode.choices.length; i++) { if (curNode.choices[i].next === next) { choiceText = curNode.choices[i].text; break; } }
+    }
+    reader.journey = reader.journey || [];
+    reader.journey.push({ nodeId: curNodeId, title: curNode ? curNode.title : '', choiceText: choiceText, nextNodeId: next });
+    btn.classList.add('picked');
+    var target = story.nodes[next];
+    var tense = !!(target && ((target.ending && target.ending.type === '반전') || (story.tense && story.tense.indexOf(next) >= 0)));
+    try { Sfx.choice(tense); } catch (e) {}
+    showChoiceBanner(choiceBannerFor(story, curNodeId, next));
+    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var delay = reduced ? 30 : 280;
+    setTimeout(function () {
+      reader.choiceLock = false;
+      if (readerOpen && reader.nodeId === curNodeId) goToNode(next, true);
+    }, delay);
+  }
+  function flashScreen(cls) {
+    var f = $('#ending-flash'); if (!f) return;
+    f.className = ''; void f.offsetWidth; f.classList.add(cls);
+  }
+  function runEndingSequence(type) {
+    if (!reader.story || !reader.nodeId) return;
+    if (reader.fxPlayedFor === reader.nodeId) return;
+    reader.fxPlayedFor = reader.nodeId;
+    try { EndingFX.play(type); } catch (e) {}
+    try { if (type === '해피') Sfx.happy(); else if (type === '반전') Sfx.twist(); else Sfx.odd(); } catch (e) {}
+    var ec = $('#ending-card'); var rd = $('#reader');
+    if (type === '반전') {
+      flashScreen('flash-red');
+      if (ec) ec.classList.add('fx-slam');
+      if (rd) {
+        rd.classList.remove('fx-shake'); void rd.offsetWidth; rd.classList.add('fx-shake');
+        setTimeout(function () { rd.classList.remove('fx-shake'); }, 700);
+      }
+    } else if (type === '해피') {
+      flashScreen('flash-gold');
+    } else {
+      flashScreen('flash-violet');
+    }
+  }
+  function goBackToLastChoice() {
+    var story = reader.story; if (!story) return;
+    var j = reader.journey || [];
+    if (!j.length) { showToast('돌아갈 갈림길이 없어요'); return; }
+    var last = j[j.length - 1];
+    if (!story.nodes[last.nodeId]) { showToast('갈림길을 찾을 수 없어요'); return; }
+    reader.journey = j.slice(0, -1);
+    var idx = reader.path.lastIndexOf(last.nodeId);
+    reader.path = reader.path.slice(0, idx >= 0 ? idx : reader.path.length);
+    reader.fxPlayedFor = null; reader.choiceLock = false;
+    goToNode(last.nodeId, true);
+    showToast('↩️ 직전 갈림길로 돌아왔어요 · 다른 선택을 골라 보세요');
+  }
+  function closeReaderVisual() {
+    if (!readerOpen) return;
+    readerOpen = false; reader.typing = false;
+    if (twState && twState.raf) cancelAnimationFrame(twState.raf);
+    stopVoice(); Amb.stop();
+    document.body.classList.remove('reader-open');
+    $('#reader').classList.add('hidden');
+    $('#app').classList.remove('hidden');
+    setGenreBody('none');
+    FX.setTheme('none');
+    reader.story = null; reader.nodeId = null; reader.path = []; reader.journey = []; reader.fxPlayedFor = null; reader.choiceLock = false;
+  }
+  function rereadCurrent() {
+    var story = reader.story; if (!story) return;
+    delete state.progress[story.id]; saveState();
+    reader.path = []; reader.journey = []; reader.fxPlayedFor = null; reader.choiceLock = false;
+    goToNode(story.start, true);
+    showToast('처음부터 다시 시작해요');
+  }
+  function endingGoCollection() {
+    closeReaderVisual(); state.tab = 'collection'; applyTab('collection', true);
+  }
+  function endingGoLibrary() {
+    closeReaderVisual(); state.tab = 'library'; applyTab('library', true);
+  }
+
+  /* ---------- 풀버전 이어 듣기 ---------- */
+  var fs = { open: false, story: null, routes: [], route: null, idx: 0, errShown: {}, done: false };
+  function fsAudio() { return document.getElementById('fullAudio'); }
+  function findRouteTo(story, targetId) {
+    var start = story.start; if (!story.nodes[start] || !story.nodes[targetId]) return null;
+    if (start === targetId) return { path: [start], choices: [] };
+    var queue = [start], seen = {}, parent = {}, choiceTo = {};
+    seen[start] = true;
+    while (queue.length) {
+      var cur = queue.shift(); var node = story.nodes[cur]; if (!node) continue;
+      var chs = node.choices || [];
+      for (var i = 0; i < chs.length; i++) {
+        var nx = chs[i].next; if (!story.nodes[nx] || seen[nx]) continue;
+        seen[nx] = true; parent[nx] = cur; choiceTo[nx] = chs[i].text;
+        if (nx === targetId) {
+          var path = [nx], choices = [], c = nx;
+          while (parent[c]) { choices.unshift(choiceTo[c]); c = parent[c]; path.unshift(c); }
+          return { path: path, choices: choices };
+        }
+        queue.push(nx);
+      }
+    }
+    return null;
+  }
+  function linearRoute(story) {
+    var path = [], choices = [], cur = story.start, guard = 0;
+    while (cur && story.nodes[cur] && path.indexOf(cur) < 0 && guard++ < 64) {
+      path.push(cur); var n = story.nodes[cur];
+      if (n.ending) break;
+      var chs = n.choices || [];
+      if (!chs.length) break;
+      var nx = null;
+      for (var i = 0; i < chs.length; i++) { if (story.nodes[chs[i].next] && path.indexOf(chs[i].next) < 0) { nx = chs[i].next; choices.push(chs[i].text); break; } }
+      if (!nx) break;
+      cur = nx;
+    }
+    return path.length ? { path: path, choices: choices } : null;
+  }
+  function buildFullRoutes(story) {
+    var ends = storyEndings(story); var out = [];
+    ends.forEach(function (e) {
+      var r = findRouteTo(story, e.nodeId);
+      if (r) out.push({ type: e.type, emoji: FS_EMOJI[e.type] || '📖', path: r.path, choices: r.choices, endingNodeId: e.nodeId });
+    });
+    if (!out.length) {
+      var lin = linearRoute(story);
+      if (lin) out.push({ type: '전체', emoji: '📜', path: lin.path, choices: lin.choices, endingNodeId: lin.path[lin.path.length - 1] });
+    }
+    return out;
+  }
+  function fsRouteLabel(r) { return (r.emoji ? r.emoji + ' ' : '') + r.type; }
+  function openFullStory(storyId, prefType) {
+    var story = findStory(storyId);
+    if (!story) { showToast('이야기를 찾을 수 없어요'); return; }
+    var routes = buildFullRoutes(story);
+    if (!routes.length) { showToast('이 이야기는 풀버전으로 엮을 장면이 없어요'); return; }
+    if (readerOpen) closeReaderVisual();
+    if (modalState.open) closeModal();
+    fs.open = true; fs.story = story; fs.routes = routes; fs.errShown = {};
+    var pick = null;
+    if (prefType) routes.forEach(function (r) { if (r.type === prefType) pick = r; });
+    if (!pick) routes.forEach(function (r) { if (r.type === '해피') pick = r; });
+    if (!pick) pick = routes[0];
+    fs.route = pick;
+    document.body.classList.add('reader-open', 'fullstory-open');
+    $('#app').classList.add('hidden');
+    $('#fullstory').classList.remove('hidden');
+    setGenreBody(story.genre);
+    FX.setTheme(GENRES[story.genre] ? story.genre : 'ai');
+    $('#fsTitle').textContent = story.title;
+    if (state.ambience) Amb.start(story.genre);
+    syncToggles();
+    try { history.pushState({ ms: 'fullstory', storyId: story.id }, ''); } catch (e) {}
+    selectFsRoute(pick, true);
+  }
+  function renderFsRoutes() {
+    $('#fsRoutes').innerHTML = fs.routes.map(function (r, i) {
+      var on = fs.route === r;
+      return '<button type="button" class="fs-route-pill' + (on ? ' on' : '') + '" data-fs-route="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(fsRouteLabel(r)) + '</button>';
+    }).join('');
+  }
+  function renderFsChapters() {
+    var story = fs.story, r = fs.route; var html = '';
+    r.path.forEach(function (nodeId, i) {
+      var n = story.nodes[nodeId]; if (!n) return;
+      if (i > 0 && r.choices[i - 1]) html += '<div class="fs-bridge"><span>↳ “' + esc(r.choices[i - 1]) + '”</span></div>';
+      var who = []; n.lines.forEach(function (l) { if (who.indexOf(l.who) < 0) who.push(l.who); });
+      var multi = who.length > 1;
+      var linesHtml = n.lines.map(function (l) {
+        var dialogue = multi && l.who !== who[0];
+        return '<p class="fs-line' + (dialogue ? ' is-dialogue' : '') + '">' + (dialogue ? '<span class="fs-who">' + esc(l.who) + '</span>' : '') + esc(stripTags(l.text)) + '</p>';
+      }).join('');
+      html += '<article class="fs-chapter" data-fs-idx="' + i + '" data-node-id="' + esc(nodeId) + '" role="button" tabindex="0" aria-label="' + esc(n.chapter + ' ' + n.title + ' — 눌러서 이 장면부터 듣기') + '">' +
+        '<div class="fs-ch-head"><span class="fs-ch-num">' + esc(n.chapter) + '</span><span class="fs-ch-title">' + esc(n.title) + '</span><span class="fs-ch-state">▶ 재생 중</span></div>' +
+        '<div class="fs-ch-speakers">' + who.map(function (w, wi) { return '<span class="speaker-badge' + (multi && wi > 0 ? ' is-dialogue' : '') + '">🎙 ' + esc(w) + '</span>'; }).join('') + '</div>' +
+        linesHtml + '</article>';
+    });
+    $('#fsChapters').innerHTML = html;
+    $('#fsEndNote').classList.add('hidden');
+    var total = 0; r.path.forEach(function (id) { var n = story.nodes[id]; total += (n && typeof n.dur === 'number') ? n.dur : 0; });
+    $('#fsSub').textContent = '풀버전 · ' + r.path.length + '장면' + (total ? ' · 약 ' + fmtMin(total) : '') + ' · ' + fsRouteLabel(r);
+  }
+  function selectFsRoute(route, autoplay) {
+    fs.route = route; fs.idx = 0; fs.errShown = {}; fs.done = false;
+    renderFsRoutes();
+    renderFsChapters();
+    setFsChapter(0, { autoplay: autoplay, scroll: false });
+  }
+  function setFsChapter(idx, opts) {
+    opts = opts || {};
+    var story = fs.story; if (!story || !fs.route) return;
+    var path = fs.route.path; if (idx < 0) idx = 0; if (idx >= path.length) idx = path.length - 1;
+    fs.idx = idx; fs.done = false;
+    var chapters = $$('#fsChapters .fs-chapter');
+    chapters.forEach(function (el, i) {
+      el.classList.toggle('active', i === idx);
+      el.classList.remove('playing');
+      if (i === idx) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
+    });
+    $('#fsEndNote').classList.add('hidden');
+    var a = fsAudio(); var nodeId = path[idx];
+    try { a.pause(); } catch (e) {}
+    a.setAttribute('src', audioSrcFor(story, nodeId));
+    try { a.currentTime = 0; } catch (e) {}
+    try { a.load(); } catch (e) {}
+    var node = story.nodes[nodeId];
+    $('#fsCtrlTitle').textContent = (node ? (node.chapter + ' · ' + node.title) : '');
+    if (opts.scroll !== false) scrollFsToChapter(idx);
+    updateFsProgress();
+    if (opts.autoplay) fsTryPlay(); else syncFsPlay();
+  }
+  function fsTryPlay() {
+    var a = fsAudio(); var p = null;
+    try { p = a.play(); } catch (e) { p = null; }
+    if (p && typeof p.then === 'function') p.then(syncFsPlay).catch(function () { syncFsPlay(); });
+    else syncFsPlay();
+  }
+  function syncFsPlay() {
+    var a = fsAudio(); var btn = $('#fsPlay'); if (!btn) return;
+    var playing = !a.paused && !a.ended;
+    btn.textContent = playing ? '⏸' : '▶';
+    btn.setAttribute('aria-label', playing ? '일시정지' : '재생');
+    var el = $('#fsChapters .fs-chapter.active');
+    if (el) el.classList.toggle('playing', playing);
+    updateFsProgress();
+  }
+  function scrollFsToChapter(idx) {
+    var sc = $('#fs-scroll'); var el = $('#fsChapters .fs-chapter[data-fs-idx="' + idx + '"]');
+    if (!sc || !el) return;
+    var top = Math.max(0, el.offsetTop - 10);
+    try { sc.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { sc.scrollTop = top; }
+  }
+  function fsRouteTotal() {
+    var t = 0; if (!fs.story || !fs.route) return 0;
+    fs.route.path.forEach(function (id) { var n = fs.story.nodes[id]; t += (n && typeof n.dur === 'number') ? n.dur : 0; });
+    return t;
+  }
+  function updateFsProgress() {
+    if (!fs.story || !fs.route) return;
+    var a = fsAudio(); var path = fs.route.path; var n = path.length;
+    var total = fsRouteTotal();
+    var before = 0;
+    for (var i = 0; i < fs.idx; i++) { var nn = fs.story.nodes[path[i]]; before += (nn && typeof nn.dur === 'number') ? nn.dur : 0; }
+    var cur = isFinite(a.currentTime) ? a.currentTime : 0;
+    var curNode = fs.story.nodes[path[fs.idx]];
+    var curDur = (curNode && typeof curNode.dur === 'number') ? curNode.dur : ((isFinite(a.duration) && a.duration > 0) ? a.duration : 0);
+    if (curDur > 0 && cur > curDur) cur = curDur;
+    var done = !!fs.done;
+    var elapsed = done ? total : (before + cur);
+    var pct = total > 0 ? (done ? 100 : Math.max(0, Math.min(100, (elapsed / total) * 100))) : ((fs.idx + (done ? 1 : (curDur > 0 ? cur / curDur : 0))) / n * 100);
+    var fill = $('#fsProgressFill'); if (fill) fill.style.width = pct.toFixed(1) + '%';
+    var txt = $('#fsProgressText'); if (txt) txt.textContent = '장면 ' + (fs.idx + 1) + ' / ' + n + ' · ' + fmtTime(elapsed) + ' / ' + fmtTime(total);
+    var playing = !a.paused && !a.ended;
+    var st = $('#fsChapters .fs-chapter.active .fs-ch-state');
+    if (st) st.textContent = playing ? '▶ 재생 중' : '⏸ 멈춤';
+  }
+  function closeFullStoryVisual() {
+    if (!fs.open) return;
+    fs.open = false;
+    var a = fsAudio();
+    try { a.pause(); } catch (e) {}
+    try { a.removeAttribute('src'); a.load(); } catch (e) {}
+    Amb.stop();
+    document.body.classList.remove('reader-open', 'fullstory-open');
+    $('#fullstory').classList.add('hidden');
+    $('#app').classList.remove('hidden');
+    setGenreBody('none');
+    FX.setTheme('none');
+    fs.story = null; fs.route = null; fs.routes = []; fs.idx = 0; fs.done = false;
+  }
+  function closeFullStory() {
+    if (!fs.open) return;
+    if (history.state && history.state.ms === 'fullstory') { try { history.back(); return; } catch (e) {} }
+    closeFullStoryVisual();
+    applyTab(state.tab || 'library', true);
+  }
+  function bindFullStoryAudio() {
+    var a = fsAudio(); if (!a) return;
+    a.addEventListener('loadedmetadata', updateFsProgress);
+    a.addEventListener('durationchange', updateFsProgress);
+    a.addEventListener('timeupdate', updateFsProgress);
+    a.addEventListener('play', syncFsPlay);
+    a.addEventListener('pause', syncFsPlay);
+    a.addEventListener('ended', function () {
+      syncFsPlay();
+      if (!fs.open || !fs.route) return;
+      if (fs.idx < fs.route.path.length - 1) {
+        setFsChapter(fs.idx + 1, { autoplay: true, scroll: true });
+      } else {
+        fs.done = true;
+        try { a.pause(); } catch (e) {}
+        updateFsProgress();
+        $('#fsEndNote').classList.remove('hidden');
+        showToast('🌙 풀버전을 끝까지 들었어요');
+      }
+    });
+    a.addEventListener('error', function () {
+      if (!a.getAttribute('src') || !fs.open) return;
+      var key = fs.route ? fs.route.path[fs.idx] : '';
+      if (fs.errShown[key]) return; fs.errShown[key] = true;
+      syncFsPlay();
+      showToast('🔇 이 장면의 음성을 불러오지 못했어요. 글로 이어서 볼 수 있어요');
+    });
+  }
+
+  /* ---------- 탭 · 렌더 ---------- */
+  function storyCardHTML(s) {
+    var g = GENRES[s.genre] || GENRES.ai;
+    var ends = storyEndings(s); var u = unlockedCount(s); var prog = state.progress[s.id];
+    var speakers = Object.keys(s.speakers || {}).length;
+    var metaVoice = speakers > 1 ? '🎙 2인 대화' : '🎙 1인 서술';
+    var dur = s.totalSec ? ('⏱ 약 ' + fmtMin(s.totalSec)) : '';
+    var lenNames = getStoryLengths(s).map(function (l) { return LENGTH_TIERS[l].name; }).join(' · ');
+    var lenChip = '<span class="sc-chip sc-len">📏 ' + esc(lenNames) + '</span>';
+    var inProg = !!(prog && s.nodes[prog.nodeId] && !s.nodes[prog.nodeId].ending);
+    var primary = inProg ? '▶ 이어서 보기' : (u > 0 ? '▶ 다시 읽기' : '▶ 이야기 시작');
+    var progNote = inProg ? ('<div class="sc-progress">📖 <b>' + esc(s.nodes[prog.nodeId].chapter) + ' ' + esc(s.nodes[prog.nodeId].title) + '</b>에서 멈췄어요</div>') : '';
+    var restartBtn = inProg ? ('<button type="button" class="sc-secondary" data-act="restart-story" data-story="' + esc(s.id) + '">↺ 처음부터</button>') : '';
+    return '<article class="story-card" data-story="' + esc(s.id) + '" data-genre="' + esc(s.genre) + '">' +
+      '<div class="sc-head"><div class="sc-seal" aria-hidden="true">' + esc(g.seal) + '</div>' +
+      '<div class="sc-headtext"><div class="sc-genre">' + esc(g.label) + (s.builtin === false ? ' · <span class="sc-new">새로 추가됨</span>' : '') + '</div>' +
+      '<h3 class="sc-title">' + esc(s.title) + '</h3></div></div>' +
+      '<p class="sc-summary">' + esc(s.summary || s.tagline) + '</p>' +
+      '<div class="sc-meta"><span class="sc-chip">' + metaVoice + '</span>' + (dur ? '<span class="sc-chip">' + dur + '</span>' : '') + lenChip +
+      '<span class="sc-chip sc-ends">🏆 ' + u + '/' + ends.length + ' 엔딩</span></div>' + progNote +
+      '<div class="sc-actions"><button type="button" class="sc-primary" data-act="enter-story" data-story="' + esc(s.id) + '">' + primary + '</button>' +
+      '<button type="button" class="sc-secondary sc-full" data-act="open-full" data-story="' + esc(s.id) + '">📖 풀버전</button>' + restartBtn + '</div>' +
+    '</article>';
+  }
+  function storySearchText(s) {
+    var parts = [s.title, s.tagline, s.summary, s.genreLabel, s.genreName, s.voiceLabel];
+    Object.keys(s.speakers || {}).forEach(function (k) { parts.push(k); });
+    Object.keys(s.nodes || {}).forEach(function (k) {
+      var n = s.nodes[k]; if (!n) return;
+      parts.push(n.title || '', n.chapter || '');
+      (n.lines || []).forEach(function (l) { parts.push(stripTags(l.text)); });
+    });
+    return parts.join(' ').toLowerCase();
+  }
+  function renderLibrary() {
+    var stories = getAllStories();
+    var present = {}; stories.forEach(function (s) { present[s.genre] = true; });
+    if (state.libraryFilter !== 'all' && !present[state.libraryFilter]) state.libraryFilter = 'all';
+    var pills = [{ id: 'all', label: '전체' }];
+    ['horror', 'folk', 'heroic', 'ai'].forEach(function (g) { if (present[g]) pills.push({ id: g, label: GENRES[g].label }); });
+    $('#filterPills').innerHTML = pills.map(function (p) {
+      var on = state.libraryFilter === p.id;
+      return '<button type="button" class="filter-pill' + (on ? ' on' : '') + '" data-filter="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(p.label) + '</button>';
+    }).join('');
+    var q = (state.libraryQuery || '').trim().toLowerCase();
+    var inputEl = $('#librarySearch');
+    if (inputEl && inputEl.value !== (state.libraryQuery || '')) inputEl.value = state.libraryQuery || '';
+    var clearBtn = $('#btnClearSearch'); if (clearBtn) clearBtn.classList.toggle('hidden', !(state.libraryQuery || '').trim());
+    var list = stories.filter(function (s) {
+      if (state.libraryFilter !== 'all' && s.genre !== state.libraryFilter) return false;
+      if (!q) return true;
+      return storySearchText(s).indexOf(q) >= 0;
+    });
+    var tot = totals(stories);
+    $('#libraryProgress').textContent = tot.got > 0 ? ('모은 엔딩 ' + tot.got + ' / ' + tot.total) : ('도전할 엔딩 ' + tot.total + '가지');
+    if (!list.length) {
+      if (q) {
+        $('#storyList').innerHTML = '<div class="empty-note">🔍 ‘' + esc((state.libraryQuery || '').trim()) + '’에 맞는 이야기가 없어요.<div class="empty-actions"><button type="button" class="filter-pill on" data-act="clear-search">검색 지우기</button></div></div>';
+      } else {
+        $('#storyList').innerHTML = '<div class="empty-note">이 분위기의 이야기는 아직 없어요.</div>';
+      }
+    } else {
+      $('#storyList').innerHTML = list.map(storyCardHTML).join('');
+    }
+  }
+  function clearLibrarySearch() {
+    state.libraryQuery = ''; saveState();
+    var inp = $('#librarySearch'); if (inp) inp.value = '';
+    renderLibrary();
+  }
+  function renderCollection() {
+    var stories = getAllStories(); var tot = totals(stories);
+    $('#colTotal').innerHTML = tot.got + '<span>/' + tot.total + '</span>';
+    $('#colBarFill').style.width = (tot.total ? Math.round((tot.got / tot.total) * 100) : 0) + '%';
+    var ct = $('#colTally'); if (ct) ct.textContent = tallyText();
+    $('#colMsg').textContent = tot.got === 0 ? '아직 첫 결말이 기다리고 있어요. 서재에서 이야기를 펼쳐 보세요.'
+      : (tot.got >= tot.total ? '✨ 모든 이야기의 모든 결말을 모았어요!' : '다른 선택은 다른 결말을 부릅니다. ' + (tot.total - tot.got) + '개의 결말이 아직 달빛 아래 숨어 있어요.');
+    $('#colStories').innerHTML = stories.map(function (s) {
+      var g = GENRES[s.genre] || GENRES.ai; var u = unlockedMap(s.id); var ends = storyEndings(s); var got = unlockedCount(s);
+      var slots = ends.map(function (e) {
+        if (u[e.type]) {
+          return '<article class="ending-slot unlocked type-' + esc(e.type) + '"><div class="es-top"><span class="badge t-' + esc(e.type) + '">' + esc(e.type) + '</span><span class="es-story">' + esc(s.title) + '</span></div>' +
+            '<h4 class="es-title">' + esc(e.title) + '</h4><p class="es-summary">' + esc(e.summary) + '</p>' +
+            (e.reflection ? '<p class="es-quote">“' + esc(e.reflection) + '”</p>' : '') + '</article>';
+        }
+        return '<article class="ending-slot locked"><div class="es-top"><span class="badge t-locked">???</span></div><h4 class="es-title">???</h4><p class="es-summary">아직 보지 못한 결말이에요.</p></article>';
+      }).join('');
+      return '<section class="col-story" data-story="' + esc(s.id) + '"><div class="col-story-head"><div class="csh-left"><span class="csh-seal" aria-hidden="true">' + esc(g.seal) + '</span><h3>' + esc(s.title) + '</h3></div>' +
+        '<span class="col-count">' + got + '/' + ends.length + '</span></div><div class="col-slots">' + slots + '</div></section>';
+    }).join('');
+  }
+  function syncPickChips() {
+    $$('#genreChips .pick-chip').forEach(function (b) {
+      var on = b.getAttribute('data-value') === state.draft.genre;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#voiceChips .pick-chip').forEach(function (b) {
+      var on = b.getAttribute('data-value') === state.draft.voice;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#lengthChips .length-opt').forEach(function (b) {
+      var on = b.getAttribute('data-value') === state.draft.length;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var epicWarn = $('#epicWarning'); if (epicWarn) epicWarn.classList.toggle('hidden', state.draft.length !== 'epic');
+  }
+  function updateSummaryCount() {
+    var v = $('#inSummary').value || '';
+    $('#summaryCount').textContent = v.trim().length + '자';
+  }
+  function renderHistory() {
+    var list = state.requests || [];
+    $('#requestHistory').innerHTML = list.slice(0, 5).map(function (r) {
+      var d = '';
+      try {
+        var dt = new Date(r.requestedAt);
+        d = (dt.getMonth() + 1) + '/' + dt.getDate() + ' ' + (dt.getHours() < 10 ? '0' : '') + dt.getHours() + ':' + (dt.getMinutes() < 10 ? '0' : '') + dt.getMinutes();
+      } catch (e) {}
+      return '<div class="req-item"><div class="req-line"><b>' + esc(r.title || '제목 미정') + '</b><span class="req-time">' + esc(d) + '</span></div>' +
+        '<div class="req-sub">' + esc(r.genreLabel || '') + ' · ' + esc(r.voiceLabel || '') + (r.lengthLabel ? ' · ' + esc(r.lengthLabel) : '') + (r.lengthDuration ? ' (' + esc(r.lengthDuration) + ')' : '') + '</div>' +
+        '<div class="req-sum">' + esc(r.summary || '') + '</div><span class="req-status">⏳ 양이 확인 대기</span></div>';
+    }).join('');
+    $('#requestHistoryWrap').classList.toggle('hidden', !list.length);
+  }
+  /* ---------- 옛이야기 36선 목록 ---------- */
+  function normTitle(s) {
+    return String(s || '').toLowerCase().replace(/\s+/g, '').replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+  }
+  function catalogOwnedInfoFrom(all, item) {
+    var owners = []; var nt = normTitle(item.title);
+    all.forEach(function (s) {
+      if ((s.catalogId && s.catalogId === item.id) || normTitle(s.title) === nt) owners.push(s);
+    });
+    var lengths = [];
+    owners.forEach(function (s) { getStoryLengths(s).forEach(function (l) { if (lengths.indexOf(l) < 0) lengths.push(l); }); });
+    lengths.sort(function (a, b) { return LENGTH_ORDER.indexOf(a) - LENGTH_ORDER.indexOf(b); });
+    var missing = LENGTH_ORDER.filter(function (l) { return lengths.indexOf(l) < 0; });
+    return { owners: owners, lengths: lengths, missing: missing, primary: owners[0] || null,
+      partial: lengths.length > 0 && missing.length > 0, complete: missing.length === 0 };
+  }
+  function catalogOwnedInfo(item) { return catalogOwnedInfoFrom(getAllStories(), item); }
+  function renderCatalogPills() {
+    var el = $('#catalogPills'); if (!el) return;
+    el.innerHTML = CATALOG_CATS.map(function (c) {
+      var on = catalogFilter === c.id;
+      return '<button type="button" class="filter-pill' + (on ? ' on' : '') + '" data-cat-filter="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.label) + ' ' + c.count + '</button>';
+    }).join('');
+  }
+  function renderCatalog() {
+    var el = $('#catalogList'); if (!el) return;
+    var all = getAllStories();
+    var q = (catalogQuery || '').trim().toLowerCase();
+    var list = CATALOG.filter(function (it) {
+      if (catalogFilter !== 'all' && it.genre !== catalogFilter) return false;
+      if (!q) return true;
+      return (it.title + ' ' + it.summary).toLowerCase().indexOf(q) >= 0;
+    });
+    var withState = list.map(function (it, i) { var info = catalogOwnedInfoFrom(all, it); return { it: it, info: info, owned: info.lengths.length > 0, i: i }; });
+    withState.sort(function (a, b) { return (a.owned ? 1 : 0) - (b.owned ? 1 : 0) || a.i - b.i; });
+    el.innerHTML = withState.map(function (x) {
+      var it = x.it; var info = x.info; var sel = state.draft.catalogId === it.id;
+      var cls = 'cat-chip';
+      if (info.complete) cls += ' is-complete';
+      else if (info.partial) cls += ' is-partial';
+      if (sel) cls += ' selected';
+      var badges = '';
+      if (info.complete) {
+        badges = '<span class="cat-added-badge cat-complete-badge">✅ 4/4 완료</span>';
+      } else if (info.partial) {
+        badges = '<span class="cat-own-badges">' + info.lengths.map(function (l) {
+          return '<span class="cat-added-badge cat-own-badge">' + esc(LENGTH_TIERS[l].name) + '✓</span>';
+        }).join('') + '</span>';
+      }
+      return '<button type="button" class="' + cls + '" data-cat-id="' + esc(it.id) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+        '<span class="cat-chip-title">' + esc(it.title) + '</span>' + badges + '</button>';
+    }).join('');
+    var empty = $('#catalogEmpty'); if (empty) empty.classList.toggle('hidden', list.length > 0);
+    var searchEl = $('#catalogSearch'); if (searchEl && searchEl.value !== (catalogQuery || '')) searchEl.value = catalogQuery || '';
+  }
+  function jumpToLibraryStory(storyId) {
+    setTimeout(function () {
+      state.tab = 'library'; state.libraryFilter = 'all'; state.libraryQuery = ''; saveState();
+      applyTab('library', true);
+      var card = $('.story-card[data-story="' + storyId + '"]');
+      if (card) {
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { card.scrollIntoView(); }
+        card.classList.remove('flash-target'); void card.offsetWidth; card.classList.add('flash-target');
+      }
+    }, 90);
+  }
+  function renderCreate() {
+    $('#inTitle').value = state.draft.title || '';
+    $('#inSummary').value = state.draft.summary || '';
+    syncPickChips(); updateSummaryCount(); renderHistory();
+    renderCatalogPills(); renderCatalog();
+  }
+  function renderTab(tab) {
+    if (tab === 'collection') renderCollection();
+    else if (tab === 'create') renderCreate();
+    else renderLibrary();
+  }
+  function applyTab(tab, fromPop) {
+    if (tab !== 'collection' && tab !== 'create') tab = 'library';
+    state.tab = tab; saveState();
+    $('#tab-library').classList.toggle('hidden', tab !== 'library');
+    $('#tab-collection').classList.toggle('hidden', tab !== 'collection');
+    $('#tab-create').classList.toggle('hidden', tab !== 'create');
+    $$('.navtab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (state.opened) {
+      try {
+        if (!fromPop) history.pushState({ ms: 'tab', tab: tab }, '');
+        else history.replaceState({ ms: 'tab', tab: tab }, '');
+      } catch (e) {}
+    }
+    renderTab(tab);
+    window.scrollTo(0, 0);
+  }
+  function setTab(tab) {
+    if (tab === state.tab && !readerOpen) { renderTab(tab); window.scrollTo(0, 0); return; }
+    applyTab(tab, false);
+  }
+
+  /* ---------- 오프닝 ---------- */
+  function showOpening() {
+    $('#opening-screen').classList.remove('hidden');
+    $('#btnStart').textContent = state.opened ? '▶️ 이어서 이야기하기' : '👆 화면을 터치해서 시작하기';
+  }
+  function hideOpening() { $('#opening-screen').classList.add('hidden'); }
+  function enterApp() {
+    if ($('#opening-screen').classList.contains('hidden')) return;
+    var first = !state.opened;
+    state.opened = true;
+    hideOpening();
+    $('#app').classList.remove('hidden');
+    applyTab(state.tab || 'library', true);
+    if (first) showToast('🏮 달빛 이야기극장에 오신 걸 환영해요');
+  }
+
+  /* ---------- 모달 ---------- */
+  var modalState = { open: false, onOk: null };
+  function openModal(o) {
+    modalState.open = true; modalState.onOk = o.onOk || null;
+    $('#modalTitle').textContent = o.title || '';
+    $('#modalMsg').textContent = o.msg || '';
+    $('#modalOk').textContent = o.okText || '확인';
+    $('#modalCancel').textContent = o.cancelText || '취소';
+    $('#modal').classList.remove('hidden');
+    try { history.pushState({ ms: 'modal' }, ''); } catch (e) {}
+    try { $('#modalCancel').focus(); } catch (e) {}
+  }
+  function closeModal() { modalState.open = false; modalState.onOk = null; $('#modal').classList.add('hidden'); }
+  function cancelModal() {
+    if (!modalState.open) return;
+    var top = history.state && history.state.ms === 'modal';
+    closeModal();
+    if (top) { try { history.back(); } catch (e) {} }
+  }
+  function acceptModal() {
+    if (!modalState.open) return;
+    var cb = modalState.onOk; var top = history.state && history.state.ms === 'modal';
+    closeModal();
+    if (top) { try { history.back(); } catch (e) {} }
+    if (cb) { try { cb(); } catch (e) {} }
+  }
+  function askRestartStory(storyId) {
+    var s = findStory(storyId); if (!s) return;
+    openModal({
+      title: '처음부터 다시 읽을까요?',
+      msg: '「' + s.title + '」을(를) 첫 장면부터 다시 시작해요. 지금 보던 장면은 사라지고, 모은 엔딩 기록은 그대로 남아요.',
+      okText: '처음부터', cancelText: '계속 보기',
+      onOk: function () { enterStory(storyId, true); }
+    });
+  }
+
+  /* ---------- 분량 4단계 모달 ---------- */
+  var tierModal = { open: false, kind: '', ctx: null };
+  function showTierModal(o) {
+    tierModal.open = true; tierModal.kind = o.kind || ''; tierModal.ctx = o.ctx || null;
+    $('#tierModalKicker').textContent = o.kicker || '';
+    $('#tierModalTitle').textContent = o.title || '';
+    $('#tierModalBody').innerHTML = o.body || '';
+    $('#tierModalActions').innerHTML = o.actions || '';
+    $('#tierModal').classList.remove('hidden');
+    try { history.pushState({ ms: 'tiermodal' }, ''); } catch (e) {}
+  }
+  function hideTierModal() {
+    tierModal.open = false; tierModal.kind = ''; tierModal.ctx = null;
+    $('#tierModal').classList.add('hidden');
+    $('#tierModalBody').innerHTML = ''; $('#tierModalActions').innerHTML = '';
+  }
+  function closeTierModal(withBack) {
+    if (!tierModal.open) return;
+    var top = history.state && history.state.ms === 'tiermodal';
+    hideTierModal();
+    if (withBack && top) { try { history.back(); } catch (e) {} }
+  }
+  function openStoryLengthModal(storyId) {
+    var s = findStory(storyId); if (!s) { showToast('이야기를 찾을 수 없어요'); return; }
+    var owned = getStoryLengths(s);
+    var prog = state.progress[s.id];
+    var inProg = !!(prog && s.nodes[prog.nodeId] && !s.nodes[prog.nodeId].ending);
+    var body = '<p class="tier-modal-sub">「' + esc(s.title) + '」을(를) 어느 분량으로 펼쳐 볼까요?<br>보유 중인 분량은 바로 시작되고, 없는 분량은 양이에게 제작을 요청할 수 있어요.</p>';
+    if (inProg) {
+      var pn = s.nodes[prog.nodeId];
+      body += '<button type="button" class="tier-resume" data-act="tier-play" data-story="' + esc(s.id) + '">' +
+        '<span>▶ 이전 장면 바로 이어하기<small>' + esc(pn.chapter + ' · ' + pn.title) + '에서 멈췄어요</small></span></button>';
+    }
+    body += '<div class="tier-list">';
+    LENGTH_ORDER.forEach(function (lid) {
+      var t = LENGTH_TIERS[lid]; var has = owned.indexOf(lid) >= 0;
+      if (has) {
+        body += '<button type="button" class="tier-row is-owned" data-act="tier-play" data-story="' + esc(s.id) + '" data-tier="' + lid + '">' +
+          '<span class="tr-main"><span class="tr-label">' + esc(t.label) + '</span><span class="tr-meta">' + esc(t.duration) + ' · ' + esc(t.size) + '</span></span>' +
+          '<span class="tr-state">▶ 보유 중 · 바로 시작</span></button>';
+      } else {
+        body += '<button type="button" class="tier-row is-unowned" data-act="tier-request" data-story="' + esc(s.id) + '" data-tier="' + lid + '">' +
+          '<span class="tr-main"><span class="tr-label">' + esc(t.label) + '</span><span class="tr-meta">' + esc(t.duration) + ' · ' + esc(t.size) + ' · 미제작 — 현재 보유한 분량이 아니에요</span><span class="tr-request">➕ 이 분량으로 제작 요청하기</span></span>' +
+          '<span class="tr-state">미제작</span></button>';
+      }
+    });
+    body += '</div><p class="tier-note">📖 풀버전은 서재 카드의 ‘📖 풀버전’ 버튼으로 한 번에 열려요.</p>';
+    var actions = '<button type="button" class="tm-btn tm-ghost" data-act="tier-close">닫기</button>';
+    showTierModal({ kind: 'library', ctx: { storyId: s.id }, kicker: '📏 분량 선택', title: s.title, body: body, actions: actions });
+  }
+  function openCatalogPartialModal(item, info) {
+    var ownedHtml = info.lengths.map(function (l) {
+      return '<span class="pm-owned-chip">' + esc(LENGTH_TIERS[l].name) + ' ✓</span>';
+    }).join('');
+    var missingHtml = info.missing.map(function (l) {
+      var t = LENGTH_TIERS[l];
+      return '<button type="button" class="pm-missing-btn" data-act="catalog-request-tier" data-cat-id="' + esc(item.id) + '" data-tier="' + l + '">' +
+        '<span class="pmb-main"><span class="pmb-label">' + esc(t.label) + ' 추가 신청</span><span class="pmb-meta">' + esc(t.duration) + ' · ' + esc(t.size) + '</span></span>' +
+        '<span class="pmb-add">➕ 추가 신청</span></button>';
+    }).join('');
+    var body = '<p class="tier-modal-sub">「' + esc(item.title) + '」은(는) ' + info.lengths.length + '/4 분량을 보유 중이에요.<br>이미 가진 분량은 서재에서, 남은 분량은 추가로 신청할 수 있어요.</p>' +
+      '<div class="pm-section"><div class="pm-section-title">✅ 보유 중인 분량</div><div class="pm-chips">' + ownedHtml + '</div></div>' +
+      '<div class="pm-section"><div class="pm-section-title">➕ 남은 분량 — 추가 신청</div><div class="pm-missing-list">' + missingHtml + '</div></div>';
+    var actions = '<button type="button" class="tm-btn tm-primary" data-act="tier-jump-library" data-story="' + esc(info.primary ? info.primary.id : '') + '">📚 서재에서 바로 보기</button>' +
+      '<button type="button" class="tm-btn tm-ghost" data-act="tier-close">닫기</button>';
+    showTierModal({ kind: 'catalog', ctx: { catId: item.id }, kicker: '📚 옛이야기 36선 · 보유 분량', title: item.title, body: body, actions: actions });
+  }
+  function inferVoiceKey(s) {
+    if (s && VOICES[s.voice]) return s.voice;
+    var lbl = String((s && s.voiceLabel) || '');
+    if (lbl.indexOf('2인') >= 0) return 'duo';
+    if (lbl.indexOf('여자') >= 0) return 'woman';
+    if (lbl.indexOf('남자') >= 0) return 'man';
+    var sp = Object.keys((s && s.speakers) || {});
+    if (sp.length > 1) return 'duo';
+    var item = findCatalogItemForStory(s);
+    if (item && VOICES[item.voice]) return item.voice;
+    return 'man';
+  }
+  function findCatalogItemForStory(s) {
+    if (!s) return null;
+    var nt = normTitle(s.title);
+    for (var i = 0; i < CATALOG.length; i++) {
+      if ((s.catalogId && CATALOG[i].id === s.catalogId) || normTitle(CATALOG[i].title) === nt) return CATALOG[i];
+    }
+    return null;
+  }
+  function applyDraftToForm(flash) {
+    $('#inTitle').value = state.draft.title || '';
+    $('#inSummary').value = state.draft.summary || '';
+    syncPickChips(); updateSummaryCount(); clearFormError(); renderCatalog();
+    if (flash) {
+      var form = $('#createForm');
+      form.classList.remove('form-flash'); void form.offsetWidth; form.classList.add('form-flash');
+      [$('#inTitle'), $('#inSummary')].forEach(function (f) { f.classList.remove('auto-filled'); void f.offsetWidth; f.classList.add('auto-filled'); });
+      try { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { form.scrollIntoView(); }
+    }
+  }
+  function fillFormFromCatalog(item, lengthId) {
+    state.draft.title = item.title; state.draft.summary = item.summary;
+    state.draft.genre = item.genre; state.draft.voice = item.voice; state.draft.catalogId = item.id;
+    if (lengthId && LENGTH_TIERS[lengthId]) state.draft.length = lengthId;
+    saveState();
+    applyDraftToForm(true);
+    var t = lengthId && LENGTH_TIERS[lengthId];
+    showToast('✏️ 「' + item.title + '」' + (t ? ' + ' + t.label + ' 내용을 채웠어요' : ' 내용을 채웠어요 · 분량을 확인해 주세요'));
+  }
+  function requestTierForStory(s, tierId) {
+    if (!s || !LENGTH_TIERS[tierId]) return;
+    var item = findCatalogItemForStory(s);
+    state.draft.title = s.title || '';
+    state.draft.summary = s.summary || s.tagline || '';
+    state.draft.genre = GENRES[s.genre] ? s.genre : 'ai';
+    state.draft.voice = inferVoiceKey(s);
+    state.draft.length = tierId;
+    state.draft.catalogId = item ? item.id : (s.catalogId || '');
+    saveState();
+    applyTab('create', false);
+    applyDraftToForm(true);
+    showToast('✏️ 「' + s.title + '」 + ' + LENGTH_TIERS[tierId].label + ' 신청 내용을 채웠어요');
+  }
+
+  /* ---------- 새 이야기 신청 ---------- */
+  function showFormError(msg) {
+    var el = $('#formError'); el.textContent = msg; el.classList.remove('hidden');
+    $('#inSummary').setAttribute('aria-invalid', 'true');
+  }
+  function clearFormError() {
+    var el = $('#formError'); el.classList.add('hidden'); el.textContent = '';
+    $('#inSummary').removeAttribute('aria-invalid');
+  }
+  function buildRequestFromForm() {
+    var title = ($('#inTitle').value || '').trim();
+    var summary = ($('#inSummary').value || '').trim();
+    var genre = state.draft.genre || 'horror'; var voice = state.draft.voice || 'man';
+    var length = LENGTH_TIERS[state.draft.length] ? state.draft.length : 'short';
+    var tier = LENGTH_TIERS[length];
+    return {
+      requestType: 'story', app: 'moonlight-stories', title: title, summary: summary,
+      genre: genre, genreLabel: (GENRES[genre] || GENRES.ai).name,
+      voice: voice, voiceLabel: VOICES[voice] || VOICES.man,
+      length: length, lengthLabel: tier.label, lengthDuration: tier.duration, lengthSize: tier.size,
+      lengthName: tier.name, lengthScenes: tier.scenes,
+      catalogId: state.draft.catalogId || '',
+      status: 'pending', requestedAt: new Date().toISOString()
+    };
+  }
+  function buildPromptText(req) {
+    var tier = LENGTH_TIERS[req.length] || LENGTH_TIERS.short;
+    return '달빛 이야기극장에 새 이야기를 신청합니다.\n' +
+      '· 제목: ' + (req.title || '제목은 양이가 지어 주세요') + '\n' +
+      '· 분위기: ' + req.genreLabel + '\n' +
+      '· 목소리: ' + req.voiceLabel + '\n' +
+      '· 분량: ' + tier.label + ' (' + tier.duration + ' · ' + tier.size + ')\n' +
+      '· 줄거리: ' + req.summary + '\n\n' +
+      '이 내용으로 ' + tier.scenes + '(도입 → 선택 → 해피·기묘·반전 엔딩 3종)의 대본을 쓰고, 성우 음성 MP3 ' + tier.audio + '를 만들어 달빛 이야기극장의 story_library_v1에 length:"' + tier.id + '", availableLengths:["' + tier.id + '"] 항목으로 올려 주세요.';
+  }
+  function showRequestSaved(req) {
+    $('#savedTitle').textContent = req.title || '제목 미정';
+    $('#savedMeta').textContent = req.genreLabel + ' · ' + req.voiceLabel + ' · ' + (req.lengthLabel || '') + (req.lengthDuration ? ' ' + req.lengthDuration : '');
+    $('#promptPreview').textContent = req.promptText;
+    $('#requestSaved').classList.remove('hidden');
+  }
+  function onSubmitRequest(e) {
+    var summary = ($('#inSummary').value || '').trim();
+    if (!summary) { e.preventDefault(); showFormError('✏️ 주요 내용·줄거리를 먼저 적어 주세요.'); $('#inSummary').focus(); return; }
+    if (summary.length < 10) { e.preventDefault(); showFormError('✏️ 줄거리를 10자 이상 조금만 더 자세히 적어 주세요.'); $('#inSummary').focus(); return; }
+    clearFormError();
+    var req = buildRequestFromForm();
+    req.promptText = buildPromptText(req);
+    safeSet(LS.pending, req);
+    state.requests = [req].concat((state.requests || []).filter(function (r) { return !(r && r.requestedAt === req.requestedAt); })).slice(0, 10);
+    saveState();
+    tryPickleStateSet('story_pending_request', req);
+    showRequestSaved(req);
+    renderHistory();
+    setTimeout(function () {
+      if (document.visibilityState !== 'visible') return;
+      showToast('💬 양이 채팅에 그대로 보내 주세요 · 채팅이 안 열리면 신청 문구를 길게 눌러 복사해요');
+    }, 900);
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el || el.disabled) return;
+    var act = el.getAttribute('data-act');
+    if (act === 'enter-story') openStoryLengthModal(el.getAttribute('data-story'));
+    else if (act === 'restart-story') askRestartStory(el.getAttribute('data-story'));
+    else if (act === 'choose') handleChoice(el);
+    else if (act === 'ending-reread') rereadCurrent();
+    else if (act === 'ending-back-choice') goBackToLastChoice();
+    else if (act === 'ending-collection') endingGoCollection();
+    else if (act === 'ending-library') endingGoLibrary();
+    else if (act === 'ending-fullstory') {
+      if (!reader.story) return;
+      var fid = reader.story.id; var fnode = reader.story.nodes[reader.nodeId];
+      openFullStory(fid, fnode && fnode.ending ? fnode.ending.type : null);
+    }
+    else if (act === 'open-full') openFullStory(el.getAttribute('data-story'), null);
+    else if (act === 'clear-search') clearLibrarySearch();
+    else if (act === 'tier-close') closeTierModal(true);
+    else if (act === 'tier-play') {
+      var tpId = el.getAttribute('data-story');
+      closeTierModal(true);
+      setTimeout(function () { enterStory(tpId, false); }, 110);
+    }
+    else if (act === 'tier-request') {
+      var trId = el.getAttribute('data-story'); var trTier = el.getAttribute('data-tier');
+      var trStory = findStory(trId);
+      closeTierModal(true);
+      setTimeout(function () { requestTierForStory(trStory, trTier); }, 110);
+    }
+    else if (act === 'catalog-request-tier') {
+      var crId = el.getAttribute('data-cat-id'); var crTier = el.getAttribute('data-tier');
+      var crItem = null;
+      for (var cri = 0; cri < CATALOG.length; cri++) { if (CATALOG[cri].id === crId) { crItem = CATALOG[cri]; break; } }
+      closeTierModal(true);
+      setTimeout(function () { if (crItem) fillFormFromCatalog(crItem, crTier); }, 110);
+    }
+    else if (act === 'tier-jump-library') {
+      var tlId = el.getAttribute('data-story');
+      closeTierModal(true);
+      if (tlId) setTimeout(function () { jumpToLibraryStory(tlId); }, 120);
+    }
+  });
+  $('#librarySearch').addEventListener('input', function (e) {
+    state.libraryQuery = e.target.value || ''; saveState(); renderLibrary();
+  });
+  $('#btnClearSearch').addEventListener('click', clearLibrarySearch);
+  $('#catalogSearch').addEventListener('input', function (e) {
+    catalogQuery = e.target.value || ''; renderCatalog();
+  });
+  $('#catalogPills').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.filter-pill') : null; if (!b) return;
+    catalogFilter = b.getAttribute('data-cat-filter') || 'all';
+    renderCatalogPills(); renderCatalog();
+  });
+  $('#catalogList').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.cat-chip') : null; if (!b) return;
+    var id = b.getAttribute('data-cat-id'); var item = null;
+    for (var i = 0; i < CATALOG.length; i++) { if (CATALOG[i].id === id) { item = CATALOG[i]; break; } }
+    if (!item) return;
+    var info = catalogOwnedInfo(item);
+    if (info.complete) {
+      if (info.primary) {
+        jumpToLibraryStory(info.primary.id);
+        showToast('✅ 「' + item.title + '」 4/4 완료 · 서재로 이동했어요');
+      }
+      return;
+    }
+    if (info.partial) { openCatalogPartialModal(item, info); return; }
+    fillFormFromCatalog(item, '');
+  });
+  $('#lengthChips').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.length-opt') : null; if (!b) return;
+    var v = b.getAttribute('data-value');
+    state.draft.length = LENGTH_TIERS[v] ? v : 'short'; saveState(); syncPickChips();
+  });
+  $('#filterPills').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.filter-pill') : null;
+    if (!b) return;
+    state.libraryFilter = b.getAttribute('data-filter') || 'all'; saveState(); renderLibrary();
+  });
+  $$('.navtab').forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); }); });
+  $('#btnOpening').addEventListener('click', function () {
+    try { history.pushState({ ms: 'opening' }, ''); } catch (e) {}
+    showOpening();
+  });
+  $('#opening-screen').addEventListener('click', function () { enterApp(); });
+  $('#opening-screen').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterApp(); } });
+  $('#modalCancel').addEventListener('click', cancelModal);
+  $('#modalOk').addEventListener('click', acceptModal);
+  $('#modal').addEventListener('click', function (e) { if (e.target === $('#modal')) cancelModal(); });
+  $('#tierModal').addEventListener('click', function (e) { if (e.target === $('#tierModal')) closeTierModal(true); });
+
+  $('#btnReaderBack').addEventListener('click', function () {
+    if (history.state && history.state.ms === 'reader') { try { history.back(); return; } catch (e) {} }
+    closeReaderVisual(); applyTab(state.tab || 'library', true);
+  });
+  $('#btnRestart').addEventListener('click', function () {
+    if (!reader.story) return;
+    openModal({
+      title: '처음부터 다시 읽을까요?',
+      msg: '지금 보던 장면은 사라지고, 이 이야기를 첫 장면부터 다시 시작해요. 모은 엔딩 기록은 그대로 남아요.',
+      okText: '처음부터', cancelText: '계속 보기',
+      onOk: function () { rereadCurrent(); }
+    });
+  });
+  $('#story-panel').addEventListener('click', function () { if (reader.typing) finishTyping(); });
+  $('#story-panel').addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && reader.typing) { e.preventDefault(); finishTyping(); }
+  });
+  $('#btnPlay').addEventListener('click', function () {
+    var a = currentAudio();
+    if (a.paused || a.ended) tryPlayVoice(false); else a.pause();
+  });
+  $('#btnReplay').addEventListener('click', function () {
+    var a = currentAudio();
+    try { a.currentTime = 0; } catch (e) {}
+    tryPlayVoice(false);
+  });
+  $('#vpTrack').addEventListener('click', function (e) {
+    var a = currentAudio(); var d = a.duration;
+    if (!isFinite(d) || d <= 0) return;
+    var r = this.getBoundingClientRect();
+    var frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    try { a.currentTime = frac * d; updateTimeUI(); } catch (err) {}
+  });
+  $('#vpTrack').addEventListener('keydown', function (e) {
+    var a = currentAudio(); if (!isFinite(a.duration) || a.duration <= 0) return;
+    if (e.key === 'ArrowRight') { try { a.currentTime = Math.min(a.duration, a.currentTime + 5); } catch (err) {} e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { try { a.currentTime = Math.max(0, a.currentTime - 5); } catch (err) {} e.preventDefault(); }
+  });
+  $('#toggleAuto').addEventListener('click', function () {
+    state.autoPlay = !state.autoPlay; saveState(); syncToggles();
+    showToast(state.autoPlay ? '🔊 음성 자동재생을 켰어요' : '🔇 음성 자동재생을 껐어요');
+    if (state.autoPlay && readerOpen) {
+      var a = currentAudio();
+      if (a.paused && !a.ended && reader.nodeId) tryPlayVoice(false);
+    }
+  });
+  $('#toggleAmb').addEventListener('click', function () { setAmbience(!state.ambience); });
+  $('#toggleSfx').addEventListener('click', function () {
+    state.sfx = !state.sfx; saveState(); syncToggles();
+    showToast(state.sfx ? '🔔 효과음을 켰어요' : '🔕 효과음을 껐어요');
+    if (state.sfx) { try { Sfx.choice(false); } catch (e) {} }
+  });
+  $('#fsAmb').addEventListener('click', function () { setAmbience(!state.ambience); });
+  $('#btnReaderFull').addEventListener('click', function () {
+    if (!reader.story) return;
+    var id = reader.story.id; var cur = reader.story.nodes[reader.nodeId];
+    openFullStory(id, cur && cur.ending ? cur.ending.type : null);
+  });
+  $('#btnFsBack').addEventListener('click', closeFullStory);
+  $('#fsRoutes').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.fs-route-pill') : null; if (!b || !fs.open) return;
+    var idx = parseInt(b.getAttribute('data-fs-route') || '0', 10);
+    var r = fs.routes[idx]; if (!r) return;
+    if (r === fs.route) { fsTryPlay(); return; }
+    selectFsRoute(r, true);
+  });
+  $('#fsChapters').addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('.fs-chapter') : null; if (!el || !fs.open) return;
+    var idx = parseInt(el.getAttribute('data-fs-idx') || '0', 10);
+    setFsChapter(idx, { autoplay: true, scroll: true });
+  });
+  $('#fsChapters').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target.closest ? e.target.closest('.fs-chapter') : null; if (!el) return;
+    e.preventDefault();
+    var idx = parseInt(el.getAttribute('data-fs-idx') || '0', 10);
+    setFsChapter(idx, { autoplay: true, scroll: true });
+  });
+  $('#fsPlay').addEventListener('click', function () {
+    if (!fs.open) return;
+    var a = fsAudio();
+    if (a.paused || a.ended) {
+      if (a.ended) { try { a.currentTime = 0; } catch (e) {} }
+      fsTryPlay();
+    } else { try { a.pause(); } catch (e) {} }
+  });
+  $('#fsPrev').addEventListener('click', function () {
+    if (!fs.open || !fs.route) return;
+    if (fs.idx > 0) setFsChapter(fs.idx - 1, { autoplay: true, scroll: true });
+    else { var a = fsAudio(); try { a.currentTime = 0; } catch (e) {} fsTryPlay(); }
+  });
+  $('#fsNext').addEventListener('click', function () {
+    if (!fs.open || !fs.route) return;
+    if (fs.idx < fs.route.path.length - 1) setFsChapter(fs.idx + 1, { autoplay: true, scroll: true });
+    else showToast('이미 마지막 장면이에요');
+  });
+
+  $('#genreChips').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.pick-chip') : null;
+    if (!b) return;
+    state.draft.genre = b.getAttribute('data-value'); saveState(); syncPickChips();
+  });
+  $('#voiceChips').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.pick-chip') : null;
+    if (!b) return;
+    state.draft.voice = b.getAttribute('data-value'); saveState(); syncPickChips();
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t) return;
+    if (t.id === 'inTitle') {
+      state.draft.title = t.value;
+      if (state.draft.catalogId) {
+        var sel = null; for (var ci = 0; ci < CATALOG.length; ci++) { if (CATALOG[ci].id === state.draft.catalogId) { sel = CATALOG[ci]; break; } }
+        if (!sel || sel.title !== t.value) state.draft.catalogId = '';
+      }
+      saveState();
+    }
+    if (t.id === 'inSummary') {
+      state.draft.summary = t.value; saveState(); updateSummaryCount();
+      if ((t.value || '').trim().length >= 10) clearFormError();
+    }
+  });
+  $('#btnRequestStory').addEventListener('click', function (e) { e.preventDefault(); onSubmitRequest(e); });
+  $('#btnCopyPrompt').addEventListener('click', function () {
+    var r = safeGet(LS.pending, null);
+    var t = (r && r.promptText) || $('#promptPreview').textContent || '';
+    var ok = copyPlainText(t);
+    showToast(ok ? '📋 신청 문구를 복사했어요 · 양이 채팅에 붙여넣어 주세요' : '📋 아래 문구를 길게 눌러 복사한 뒤 양이에게 보내 주세요');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (modalState.open) cancelModal();
+      else if (tierModal.open) closeTierModal(true);
+      else if (fs.open) closeFullStory();
+      else if (!$('#opening-screen').classList.contains('hidden') && state.opened) hideOpening();
+    }
+  });
+
+  window.addEventListener('popstate', function (e) {
+    if (modalState.open) { closeModal(); return; }
+    if (tierModal.open) { hideTierModal(); return; }
+    var st = e.state || {};
+    if (!$('#opening-screen').classList.contains('hidden')) {
+      if (state.opened) hideOpening();
+      return;
+    }
+    if (fs.open) {
+      if (st.ms === 'fullstory') return;
+      closeFullStoryVisual();
+      var fsTab = (st.ms === 'tab' && st.tab) ? st.tab : (state.tab || 'library');
+      applyTab(fsTab, true);
+      return;
+    }
+    if (readerOpen) {
+      if (st.ms === 'reader') return;
+      closeReaderVisual();
+      var tab = (st.ms === 'tab' && st.tab) ? st.tab : (state.tab || 'library');
+      applyTab(tab, true);
+      return;
+    }
+    if (st.ms === 'tab' && st.tab && st.tab !== state.tab && state.opened) applyTab(st.tab, true);
+  });
+
+  /* ---------- 시작 ---------- */
+  function syncOpeningStats() {
+    var stories = getAllStories(); var tot = totals(stories);
+    var el = $('#opDesc'); if (!el) return;
+    el.innerHTML = '성우의 목소리로 듣는 가지 치는 옛이야기<br>' + stories.length + '편의 이야기 · ' + tot.total + '가지 결말이 기다려요';
+  }
+  (function boot() {
+    try { history.replaceState({ ms: 'root' }, ''); } catch (e) {}
+    FX.init();
+    EndingFX.init();
+    bindAudio();
+    bindFullStoryAudio();
+    syncToggles();
+    syncOpeningStats();
+    $('#btnRequestStory').setAttribute('href', PROMPT_HREF);
+    if (state.opened) {
+      hideOpening();
+      $('#app').classList.remove('hidden');
+      applyTab(state.tab || 'library', true);
+    } else {
+      showOpening();
+    }
+  })();
+})();
+</script>
+
+<!-- PWA_HOME_BEGIN -->
+<style id="pwa-home-style">
+#pwa-home-tab{position:fixed !important;left:0 !important;top:50% !important;transform:translateY(-50%) !important;z-index:2147483646 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;width:46px !important;min-width:46px !important;height:54px !important;min-height:54px !important;padding:4px 0 !important;margin:0 !important;box-sizing:border-box !important;background:rgba(15,23,42,.72) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.45) !important;border-left:0 !important;border-radius:0 14px 14px 0 !important;text-decoration:none !important;font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif !important;font-size:12px !important;font-weight:700 !important;line-height:1 !important;text-align:center !important;box-shadow:0 2px 10px rgba(0,0,0,.35) !important;touch-action:manipulation !important;-webkit-tap-highlight-color:transparent !important;opacity:.82 !important;transition:opacity .15s ease,background .15s ease !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;}
+#pwa-home-tab:hover,#pwa-home-tab:focus-visible,#pwa-home-tab:active{opacity:1 !important;background:rgba(15,23,42,.94) !important;}
+#pwa-home-tab:focus-visible{outline:2px solid #ffb020 !important;outline-offset:1px !important;}
+#pwa-home-tab .pwa-home-ico{font-size:20px !important;line-height:1 !important;display:block !important;}
+#pwa-home-tab .pwa-home-lbl{font-size:12px !important;line-height:1 !important;letter-spacing:.2px !important;display:block !important;}
+</style>
+<a id="pwa-home-tab" href="../../index.html" aria-label="미니앱 허브 홈으로 돌아가기" title="홈으로 돌아가기" onclick="event.stopPropagation();"><span class="pwa-home-ico" aria-hidden="true">🏠</span><span class="pwa-home-lbl">홈</span></a>
+<!-- PWA_HOME_END -->
+</body>
+</html>
