@@ -172,6 +172,14 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; ba
   pointer-events: none;
   touch-action: none; overscroll-behavior: none;
 }
+/* 하단 컨트롤 높이 측정용 투명 프로브 — #controls 가 숨겨진 동안에도 같은 패딩·버튼 높이를 레이아웃으로 제공한다.
+   (::before 96px = .fire 발사 버튼 96px, 아래 패딩 = #controls 와 동일한 env(safe-area-inset-bottom) + 14px) */
+#ctrl-probe {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 0 14px calc(env(safe-area-inset-bottom) + 14px);
+  visibility: hidden; pointer-events: none; z-index: -1;
+}
+#ctrl-probe::before { content: ''; display: block; width: 96px; height: 96px; margin-left: auto; }
 .ctrl-btn { pointer-events: auto; }
 
 /* 하단 좌우 대형 버튼 패드 (기본 조작) */
@@ -421,6 +429,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; ba
       <button id="btn-fire" class="ctrl-btn fire" aria-label="공 발사"><span class="fire-main">발사</span></button>
     </div>
   </div>
+  <!-- 하단 컨트롤 높이 측정용(화면에는 보이지 않음) -->
+  <div id="ctrl-probe" aria-hidden="true"></div>
   <div id="drag-hint" class="drag-hint">하단 ◀ ▶ 버튼으로 패들을 조종하세요</div>
 
   <!-- Title -->
@@ -851,7 +861,8 @@ const CAM = {
   h: 12.0, z: -9.82,               // 카메라 높이 / Z (아레나 뒤쪽 위)
   tx: 0, ty: 0.0, tz: 6.70,        // 내려다보는 목표점 (하향 약 36°)
   fovW: 2.378,                     // focal = W * 2.378 (390px 화면에서 ≈927px)
-  ctrlReserve: 110,                // 작은 화면에서도 패들·바닥 앞 끝이 하단 컨트롤을 넘지 않도록 초점거리 상한 계산에 쓰는 하단 예약 높이(px)
+  ctrlReserve: 136,                // 하단 예약 높이(px) = 실측 #controls 높이 + ctrlGap — resize()/updateCtrlReserve() 가 화면에 맞게 갱신
+  ctrlGap: 26,                     // 패들·바닥 앞 끝(Z_NEAR)과 하단 컨트롤 상단 사이 최소 여백(px) — 좌우 카메라 패닝 기울기(~7px)·화면 흔들림(~5px)까지 감안
   followCx: 0.68,                  // 플레이 중 카메라 X = paddle.x * followCx (좌우 추적·패닝)
   followTx: 0.45                   // 플레이 중 시선 목표 X = paddle.x * followTx
 };
@@ -929,6 +940,26 @@ function mulberry(seed) {
   let a = seed >>> 0;
   return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
+// 하단 #controls 의 실제 높이(px)를 잰다 — 화면에 보이면 실제 레이아웃 높이, 타이틀처럼 숨겨진 동안에는
+// #controls 와 같은 패딩·버튼 높이(96px)를 가진 #ctrl-probe 로 잰다. (안드로이드 제스처바·탭바의 safe-area-inset-bottom 변화도 반영)
+function measureControlsHeight() {
+  const el = document.getElementById('controls');
+  if (el && !el.classList.contains('hidden')) {
+    const r = el.getBoundingClientRect();
+    if (r.height > 0) return r.height;
+  }
+  const probe = document.getElementById('ctrl-probe');
+  if (probe) {
+    const r = probe.getBoundingClientRect();
+    if (r.height > 0) return r.height;
+  }
+  return 110; // 최후 폴백: 발사 버튼 96px + 하단 패딩 14px
+}
+function updateCtrlReserve() {
+  const reserve = Math.ceil(measureControlsHeight()) + CAM.ctrlGap;
+  if (CAM.ctrlReserve !== reserve) CAM.ctrlReserve = reserve;
+  return reserve;
+}
 function resize() {
   const r = appEl.getBoundingClientRect();
   W = Math.max(200, Math.round(r.width));
@@ -938,6 +969,7 @@ function resize() {
   cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   view.hw = W * 0.5; view.hh = H * 0.5;
+  updateCtrlReserve();
   buildSprites();
 }
 
@@ -1282,18 +1314,23 @@ function setupCamera(titleMode) {
   view.rx = rx; view.ry = ry; view.rz = rz;
   view.ux = ux; view.uy = uy; view.uz = uz;
   view.fx = fx; view.fy = fy; view.fz = fz;
-  // 화면 가로 기준 초점거리 · 작은 화면에서도 패들 하단과 바닥 앞 끝(Z_NEAR)이 하단 컨트롤을 넘지 않도록 상한
+  // 화면 가로 기준 초점거리 · 작은 화면에서도 패들 하단과 바닥 앞 끝(Z_NEAR)이 하단 컨트롤 위로
+  // ctrlGap 이상 여유를 두고 들어오도록 초점거리 상한 (예약 높이 = 실측 #controls 높이 + ctrlGap,
+  // resize()·시작/타이틀 전환·ResizeObserver 마다 updateCtrlReserve() 가 갱신)
   if (!CAM._kEdge) {
     const dy = CAM.ty - CAM.h, dz = CAM.tz - CAM.z, l = Math.hypot(dy, dz) || 1;
     const cfy = dy / l, cfz = dz / l, cuy = cfz, cuz = -cfy;
     const kAt = (y, z) => -((y - CAM.h) * cuy + (z - CAM.z) * cuz) / ((y - CAM.h) * cfy + (z - CAM.z) * cfz);
-    CAM._kEdge = Math.max(kAt(PADDLE_Y + 0.015, PADDLE_Z - 0.21), kAt(0, Z_NEAR));
+    CAM._kEdge = Math.max(kAt(PADDLE_Y, PADDLE_Z - 0.21), kAt(0, Z_NEAR));
   }
-  view.focal = Math.max(120, Math.min(W * CAM.fovW, (H * 0.5 - CAM.ctrlReserve) / CAM._kEdge));
+  // 키 큰 화면(H>844): 장면을 위로 올리는(tallLift < 0) 만큼 초점거리 상한에도 반영해
+  // 패들·바닥 앞 끝이 항상 하단 컨트롤 위 ctrlGap 만큼 위에 머물게 한다.
+  const tallLift = H > 844 ? -Math.min(120, (H - 844) * 0.22) : 0;
+  view.focal = Math.max(120, Math.min(W * CAM.fovW, (H * 0.5 - CAM.ctrlReserve - tallLift) / CAM._kEdge));
   view.hw = W * 0.5; view.hh = H * 0.5;
   const sh = G.shake;
   view.ox = (Math.random() - 0.5) * sh * 18;
-  view.oy = (Math.random() - 0.5) * sh * 18 + (H > 844 ? -Math.min(120, (H - 844) * 0.22) : 0);
+  view.oy = (Math.random() - 0.5) * sh * 18 + tallLift;
 }
 
 function project(x, y, z, out) {
@@ -2053,35 +2090,64 @@ function drawCritterShadow(c) {
   ctx.beginPath(); ctx.ellipse(sp.sx, sp.sy, rx * 1.06, ry * 1.06, 0, 0, TAU); ctx.stroke();
   ctx.globalAlpha = 1;
 }
-// 캐릭터 머리 위: 현재 방어력 % + 얇은 미니 게이지 바 (축소된 캐릭터에 맞게 아담하게)
+// 캐릭터 머리 위: 현재 방어력 % + 미니 게이지 바 — 모바일에서도 또렷하게 보이도록
+// 어두운 라운드 배지 위에 밝은 글씨·컬러 바를 그린다. (깊이 정렬 기준으로 다른 오브젝트에 가리지 않도록 render()의 별도 패스에서 그림)
 function drawCritterGauge(c, y) {
   if (c.emerge > 0.16) return;
   const p = project(c.x, y + 0.36 * c.def.scale + 0.04, c.z + 0.02, _p);
   if (!p) return;
   const frac = clamp(c.hp / c.maxHp, 0, 1);
   const pct = Math.max(1, Math.round(frac * 100));
-  const fs = clamp(p.s * 0.15, 8.0, 11.0);
   const col = frac <= 0.34 ? '#ff7070' : (frac < 0.99 ? '#ff9450' : c.def.labelColor);
-  const bw = clamp(p.s * 0.28, 14, 24), bh = 3.0;
-  const bx = p.sx - bw / 2, by = p.sy - fs * 0.42;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fs = clamp(p.s * 0.17, 10, 13);
+  const bw = clamp(p.s * 0.36, 24, 36), bh = 4.5;
+  const label = pct + '%';
   ctx.font = 'bold ' + fs.toFixed(1) + 'px Jua, Pretendard, sans-serif';
-  ctx.lineWidth = Math.max(1.8, fs * 0.24); ctx.strokeStyle = 'rgba(6,4,24,0.92)';
-  ctx.strokeText(pct + '%', p.sx, by - fs * 0.55);
-  ctx.fillStyle = col; ctx.fillText(pct + '%', p.sx, by - fs * 0.55);
-  ctx.fillStyle = 'rgba(6,4,24,0.82)';
+  let tw = 0;
+  try { tw = ctx.measureText(label).width || 0; } catch (_) { tw = fs * 2.6; }
+  const padX = 4.5, padY = 2.5, gap = 2;
+  const panelW = Math.max(bw, tw) + padX * 2;
+  const panelH = fs + gap + bh + padY * 2;
+  const px = p.sx - panelW / 2, py = p.sy - panelH;   // 머리 위 기준점(p.sy) 위로 배지 전체가 놓인다
+  const rr = Math.min(6, panelH / 2);
+  // 어두운 라운드 배지 배경 — 밝은 네온·글로우 위에서도 글자·바가 또렷하게
+  ctx.beginPath();
+  ctx.moveTo(px + rr, py);
+  ctx.lineTo(px + panelW - rr, py);
+  ctx.arcTo(px + panelW, py, px + panelW, py + rr, rr);
+  ctx.lineTo(px + panelW, py + panelH - rr);
+  ctx.arcTo(px + panelW, py + panelH, px + panelW - rr, py + panelH, rr);
+  ctx.lineTo(px + rr, py + panelH);
+  ctx.arcTo(px, py + panelH, px, py + panelH - rr, rr);
+  ctx.lineTo(px, py + rr);
+  ctx.arcTo(px, py, px + rr, py, rr);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(6,4,24,0.82)'; ctx.fill();
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(160,230,255,0.55)'; ctx.stroke();
+  // 방어력 % 라벨
+  const labelY = py + padY + fs * 0.5;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = Math.max(2.2, fs * 0.26); ctx.strokeStyle = 'rgba(6,4,24,0.95)';
+  ctx.strokeText(label, p.sx, labelY);
+  ctx.fillStyle = col; ctx.fillText(label, p.sx, labelY);
+  // 게이지 바
+  const bx = p.sx - bw / 2, by = py + panelH - padY - bh;
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
   ctx.fillRect(bx, by, bw, bh);
   ctx.fillStyle = col;
-  ctx.fillRect(bx, by, Math.max(1.5, bw * frac), bh);
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1;
-  ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+  ctx.fillRect(bx, by, Math.max(2, bw * frac), bh);
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1;
+  ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, Math.max(1, bh - 1));
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+function critterDrawY(c) {
+  const bob = Math.sin(G.t * 2.9 + c.bobPh) * 0.05 * c.def.scale;
+  return BALL_Y + 0.075 + bob + (c.emerge > 0 ? 0.12 * c.def.scale * (c.emerge / CRIT_EMERGE) : 0);
 }
 function drawCritter(c) {
   const t = G.t;
   const s = critterScale(c);
-  const bob = Math.sin(t * 2.9 + c.bobPh) * 0.05 * c.def.scale;
-  const y = BALL_Y + 0.075 + bob + (c.emerge > 0 ? 0.12 * c.def.scale * (c.emerge / CRIT_EMERGE) : 0);
+  const y = critterDrawY(c);
   // 이동 방향으로 살짝 고개를 돌리되 카메라 쪽 얼굴(눈)은 항상 보이게 제한
   const yaw = clamp(-c.vx * 0.55, -0.62, 0.62) + Math.sin(t * 1.5 + c.swayPh) * 0.16;
   const pitch = 0.045 + Math.sin(t * 2.3 + c.bobPh) * 0.055;
@@ -2111,7 +2177,6 @@ function drawCritter(c) {
       ctx.beginPath(); ctx.ellipse(p0.sx, p0.sy, c.r * 1.35 * p0.s, c.r * 1.35 * p0.s * 0.5, 0, 0, TAU); ctx.stroke();
     }
   }
-  drawCritterGauge(c, y);
 }
 
 // 3D 큐브 파편
@@ -2277,6 +2342,11 @@ function render() {
     else if (o.k === 2) drawBall(o.r);
     else if (o.k === 4) drawPaddle();
     else drawCritter(o.r);
+  }
+  // 보너스 캐릭터 방어력 게이지 — 깊이 정렬된 공·아이템·모델·글로우 위에 항상 보이도록 마지막에 한 번에 그린다
+  for (let i = 0; i < G.critters.length; i++) {
+    const c = G.critters[i];
+    if (c.alive) drawCritterGauge(c, critterDrawY(c));
   }
 
   renderFragments();
@@ -2945,6 +3015,7 @@ function startGame() {
   elGameover.classList.add('hidden');
   elHud.classList.remove('hidden');
   elControls.classList.remove('hidden');
+  updateCtrlReserve();
   SFX.unlockAudio();
   startStage(1);
   writeSave();
@@ -2966,6 +3037,7 @@ function continueGame() {
   elGameover.classList.add('hidden');
   elHud.classList.remove('hidden');
   elControls.classList.remove('hidden');
+  updateCtrlReserve();
   SFX.unlockAudio();
   startStage(sv.stage);
   // 저장된 남은 벽돌 배치·내구도 복원
@@ -2997,6 +3069,7 @@ function toTitle() {
   elGameover.classList.add('hidden');
   elHud.classList.add('hidden');
   elControls.classList.add('hidden');
+  updateCtrlReserve();
   elDragHint.classList.remove('show');
   SFX.stopBgm();
   elBanner.classList.remove('show'); G.bannerT = 0;
@@ -3364,7 +3437,18 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { if (G.state === 'PLAYING' || G.state === 'PAUSED') writeSave(); });
 window.addEventListener('resize', resize);
-if (window.ResizeObserver) { try { new ResizeObserver(() => resize()).observe(appEl); } catch (_) {} }
+window.addEventListener('orientationchange', () => { setTimeout(() => { updateCtrlReserve(); resize(); }, 120); });
+if (window.visualViewport) { try { window.visualViewport.addEventListener('resize', () => { updateCtrlReserve(); resize(); }); } catch (_) {} }
+if (window.ResizeObserver) {
+  try {
+    const ro = new ResizeObserver(() => resize());
+    ro.observe(appEl);
+    const elCtrls = document.getElementById('controls');
+    if (elCtrls) ro.observe(elCtrls);
+    const elProbe = document.getElementById('ctrl-probe');
+    if (elProbe) ro.observe(elProbe);
+  } catch (_) {}
+}
 
 // ------------------------------ boot ------------------------------
 SFX.init();
@@ -3544,6 +3628,7 @@ window.__ark3d = {
   STAGE: { startGame, continueGame, startStage, toTitle, triggerGameOver, stageCleared, spawnItem, collectItem, hitBrick, destroyBrick, launchBalls, resetBallOnPaddle, pauseGame, resumeGame, checkStageClear },
   SAVE: { KEY: SAVE_KEY, write: writeSave, read: readSave, clear: clearSave, markDirty: markSaveDirty, refresh: refreshTitleSave, snapshot: snapshotProgress, openResetConfirm, closeResetConfirm, confirmResetStart, isResetModalOpen: () => resetModalOpen },
   refreshHUD, refreshPowerChips, refreshDragBtn, updateFireReady, onFirePress, ballSpeed, paddleHalfNow,
+  resize, updateCtrlReserve, measureControlsHeight, critterDrawY, drawCritterGauge,
   get dragCtrl() { return dragCtrl; },
   setDragCtrl: v => { dragCtrl = !!v; if (!dragCtrl) { drag.active = false; drag.id = null; } saveDragCtrl(); refreshDragBtn(); },
   project: (x, y, z) => { const o = { sx: 0, sy: 0, d: 0, s: 1 }; const r = project(x, y, z, o); return r ? { sx: o.sx, sy: o.sy, d: o.d, s: o.s } : null; },

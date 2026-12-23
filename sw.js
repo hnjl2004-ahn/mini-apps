@@ -1,5 +1,5 @@
 /* 종열 미니앱 허브 Service Worker — 버전을 올리면 이전 캐시는 자동 삭제됩니다. */
-const SW_VERSION = 'pwa-hub-v1.6.1-20261222';
+const SW_VERSION = 'pwa-hub-v1.7.0-20261223';
 const CACHE_PREFIX = 'pwa-hub-';
 const PRECACHE_URLS = [
   "./",
@@ -11,7 +11,9 @@ const PRECACHE_URLS = [
   "./icons/icon-512-maskable.png",
   "./icons/apple-touch-icon-180.png",
   "./apps/recipe-180.html",
+  "./apps/recipe-180-normal.html",
   "./apps/kitchen-2d.html",
+  "./apps/kitchen-2d-normal.html",
   "./apps/galaga-3d.html",
   "./apps/1942-3d.html",
   "./apps/arkanoid-3d.html",
@@ -25,7 +27,8 @@ const PRECACHE_URLS = [
   "./apps/tetris.html",
   "./apps/galaga.html",
   "./apps/1942.html",
-  "./apps/music-studio/index.html"
+  "./apps/music-studio/index.html",
+  "./apps/ai-era-sim.html"
 ];
 
 self.addEventListener('install', (event) => {

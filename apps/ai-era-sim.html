@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1120">
+<title>AI 시대 가상체험</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: #F2F5FA;
+    --card: #FFFFFF;
+    --fill: #EDF1F8;
+    --fill-2: #E0E7F2;
+    --line: #D9E1EE;
+    --text: #111A2E;
+    --quiet: #475569;
+    --faint: #64748B;
+    --key: #2563EB;
+    --key-ink: #1D4ED8;
+    --key-soft: #E6EEFF;
+    --on-key: #FFFFFF;
+    --teal: #0D9488;
+    --teal-ink: #0F766E;
+    --teal-soft: #DDF5F1;
+    --violet: #7C3AED;
+    --violet-ink: #6D28D9;
+    --violet-soft: #EEE7FF;
+    --amber: #D97706;
+    --amber-ink: #92400E;
+    --amber-soft: #FFF1D6;
+    --rose: #E11D48;
+    --rose-ink: #BE123C;
+    --rose-soft: #FFE4EA;
+    --ok: #15803D;
+    --ok-ink: #166534;
+    --ok-soft: #DCFCE7;
+    --danger: #C42B3C;
+    --danger-soft: #FDE8EC;
+    --toast-bg: #111A2E;
+    --toast-ink: #FFFFFF;
+    --hl: #FFE45C;
+    --hl-line: #CA8A04;
+    --hl-ink: #3F3000;
+    --hl-safe: #86EFAC;
+    --hl-safe-line: #15803D;
+    --hl-safe-ink: #0B3A1E;
+    --c-time: #2563EB;
+    --c-conv: #0D9488;
+    --c-dep: #7C3AED;
+    --c-sec: #D97706;
+    --c-hum: #E11D48;
+    --shadow: 0 6px 22px rgba(15, 23, 42, .07);
+    --open-a: #0A1130;
+    --open-b: #101C48;
+    --open-c: #0B2B4A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0B1120;
+      --card: #141C2F;
+      --fill: #1B2438;
+      --fill-2: #263149;
+      --line: #2B3752;
+      --text: #EEF3FB;
+      --quiet: #B6C2D6;
+      --faint: #8E9BB2;
+      --key: #7AA2FF;
+      --key-ink: #A8C1FF;
+      --key-soft: #1E2C52;
+      --on-key: #0A1020;
+      --teal: #5EEAD4;
+      --teal-ink: #99F6E4;
+      --teal-soft: #123B38;
+      --violet: #B69CFF;
+      --violet-ink: #D4C5FF;
+      --violet-soft: #2B2352;
+      --amber: #FBBF24;
+      --amber-ink: #FDE68A;
+      --amber-soft: #3A2D10;
+      --rose: #FB7185;
+      --rose-ink: #FECDD3;
+      --rose-soft: #3B1723;
+      --ok: #4ADE80;
+      --ok-ink: #BBF7D0;
+      --ok-soft: #12341F;
+      --danger: #FF7A88;
+      --danger-soft: #3B151E;
+      --toast-bg: #F0F4FA;
+      --toast-ink: #0B1120;
+      --hl: #6B5A10;
+      --hl-line: #FBBF24;
+      --hl-ink: #FFF3B0;
+      --hl-safe: #12402C;
+      --hl-safe-line: #4ADE80;
+      --hl-safe-ink: #C6F6D5;
+      --c-time: #60A5FA;
+      --c-conv: #2DD4BF;
+      --c-dep: #A78BFA;
+      --c-sec: #FBBF24;
+      --c-hum: #FB7185;
+      --shadow: 0 6px 22px rgba(0, 0, 0, .35);
+      --open-a: #050914;
+      --open-b: #0B1740;
+      --open-c: #07233D;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; color: inherit; background: none; border: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+  input, textarea { font-family: inherit; }
+  a { color: inherit; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 14px; min-width: 0; }
+
+  /* ---------- opening screen ---------- */
+  #opening-screen {
+    position: fixed; inset: 0; z-index: 60; overflow-y: auto; overflow-x: hidden;
+    color: #F2F7FF;
+    background:
+      radial-gradient(120% 70% at 85% 0%, rgba(64, 132, 255, .38) 0%, rgba(64, 132, 255, 0) 55%),
+      radial-gradient(100% 65% at 0% 100%, rgba(20, 184, 166, .30) 0%, rgba(20, 184, 166, 0) 55%),
+      linear-gradient(170deg, var(--open-a) 0%, var(--open-b) 52%, var(--open-c) 100%);
+  }
+  .open-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .open-bg svg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 460px; height: 520px; opacity: .85; }
+  .open-orb { position: absolute; border-radius: 50%; filter: blur(2px); }
+  .open-orb.o1 { width: 170px; height: 170px; right: -52px; top: 84px; background: radial-gradient(circle at 35% 35%, rgba(125, 211, 252, .55), rgba(59, 130, 246, .05) 70%); animation: orbFloat 9s ease-in-out infinite; }
+  .open-orb.o2 { width: 110px; height: 110px; left: -34px; top: 300px; background: radial-gradient(circle at 40% 40%, rgba(94, 234, 212, .45), rgba(20, 184, 166, .04) 72%); animation: orbFloat 11s ease-in-out infinite reverse; }
+  .open-orb.o3 { width: 64px; height: 64px; right: 34px; top: 410px; background: radial-gradient(circle at 40% 40%, rgba(251, 191, 36, .42), rgba(251, 191, 36, .02) 72%); animation: orbFloat 8s ease-in-out infinite 1.2s; }
+  @keyframes orbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  .open-inner {
+    position: relative; z-index: 1; max-width: 440px; margin: 0 auto;
+    min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    padding: calc(env(safe-area-inset-top, 0px) + 38px) 22px calc(env(safe-area-inset-bottom, 0px) + 26px);
+  }
+  .open-badge {
+    display: inline-flex; align-items: center; min-height: 30px; padding: 3px 12px; border-radius: 999px;
+    background: rgba(125, 211, 252, .14); border: 1px solid rgba(125, 211, 252, .32);
+    color: #BAE6FD; font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  }
+  .open-title {
+    margin: 12px 0 10px; font-family: Jua, Pretendard, sans-serif; font-weight: 400;
+    font-size: 44px; line-height: 1.1; letter-spacing: -.01em; color: #FFFFFF;
+    text-shadow: 0 4px 26px rgba(59, 130, 246, .38);
+  }
+  .open-title .grad {
+    background: linear-gradient(95deg, #93C5FD 0%, #5EEAD4 55%, #FDE68A 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .open-sub { margin: 0; font-size: 15.5px; line-height: 1.65; color: rgba(226, 238, 255, .86); font-weight: 500; }
+  .open-timeline {
+    position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    padding: 18px 6px 14px; border-radius: 22px;
+    background: rgba(10, 22, 54, .52); border: 1px solid rgba(125, 170, 255, .22);
+    backdrop-filter: blur(6px);
+  }
+  .tl-line { position: absolute; left: 12%; right: 12%; top: 52px; height: 2px; background: linear-gradient(90deg, rgba(125, 211, 252, .25), rgba(94, 234, 212, .85), rgba(253, 230, 138, .85)); border-radius: 2px; }
+  .tl-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-width: 0; }
+  .tl-year { font-family: Barlow Condensed, Pretendard, sans-serif; font-size: 23px; font-weight: 700; letter-spacing: .02em; color: #FFFFFF; line-height: 1.1; }
+  .tl-dot { width: 12px; height: 12px; border-radius: 50%; margin: 4px 0 5px; background: #5EEAD4; box-shadow: 0 0 0 4px rgba(94, 234, 212, .20), 0 0 16px rgba(94, 234, 212, .8); animation: dotPulse 2.6s ease-in-out infinite; }
+  .tl-node:nth-child(3) .tl-dot { animation-delay: .3s; background: #7DD3FC; box-shadow: 0 0 0 4px rgba(125, 211, 252, .2), 0 0 16px rgba(125, 211, 252, .8); }
+  .tl-node:nth-child(4) .tl-dot { animation-delay: .6s; background: #C4B5FD; box-shadow: 0 0 0 4px rgba(196, 181, 253, .2), 0 0 16px rgba(196, 181, 253, .8); }
+  .tl-node:nth-child(5) .tl-dot { animation-delay: .9s; background: #FDE68A; box-shadow: 0 0 0 4px rgba(253, 230, 138, .22), 0 0 16px rgba(253, 230, 138, .85); }
+  @keyframes dotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+  .tl-label { font-size: 13px; font-weight: 700; color: #E2F3FF; line-height: 1.3; }
+  .tl-desc { font-size: 13px; color: rgba(190, 214, 245, .72); line-height: 1.3; }
+  .open-feats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .open-feat {
+    display: flex; align-items: center; gap: 9px; padding: 11px 12px; border-radius: 16px;
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(160, 195, 255, .18); min-width: 0;
+  }
+  .open-feat > span { font-size: 21px; line-height: 1; flex: none; }
+  .open-feat b { display: block; font-size: 14.5px; color: #F2F7FF; line-height: 1.3; }
+  .open-feat small { display: block; font-size: 13px; color: rgba(190, 214, 245, .75); line-height: 1.3; }
+  .open-start {
+    width: 100%; min-height: 60px; border-radius: 20px; padding: 14px 16px;
+    background: linear-gradient(95deg, #3B82F6 0%, #22D3EE 55%, #34D399 100%);
+    color: #06142B; font-size: 17.5px; font-weight: 800; letter-spacing: -.01em;
+    box-shadow: 0 12px 30px rgba(34, 211, 238, .30); animation: startPulse 2.4s ease-in-out infinite;
+  }
+  .open-start:active { transform: scale(.985); }
+  @keyframes startPulse { 0%, 100% { box-shadow: 0 12px 30px rgba(34, 211, 238, .26); } 50% { box-shadow: 0 14px 40px rgba(52, 211, 153, .46); } }
+  .open-note { margin: 8px 0 0; text-align: center; font-size: 13px; color: rgba(180, 205, 238, .66); }
+  @media (prefers-reduced-motion: reduce) {
+    .open-orb, .tl-dot, .open-start { animation: none; }
+  }
+
+  /* ---------- header ---------- */
+  .topbar { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top, 0px); background: color-mix(in srgb, var(--ground) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .topbar-in { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; padding-bottom: 10px; }
+  .brand-text { min-width: 0; }
+  .brand-text h1 { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 23px; line-height: 1.15; letter-spacing: .005em; }
+  .brand-text p { margin: 2px 0 0; font-size: 13px; color: var(--quiet); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-ghost {
+    flex: none; min-height: 40px; padding: 7px 12px; border-radius: 999px; background: var(--fill);
+    color: var(--quiet); font-size: 13.5px; font-weight: 700; border: 1px solid var(--line);
+  }
+  .mini-ghost:active { background: var(--fill-2); }
+
+  /* ---------- shared blocks ---------- */
+  .tabpanel { padding: 4px 0 18px; min-width: 0; }
+  .panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card { background: var(--card); border-radius: 20px; padding: 16px; min-width: 0; box-shadow: var(--shadow); }
+  .card.flat { box-shadow: none; border: 1px solid var(--line); }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+  .sec-head h3 { margin: 0; font-size: 15.5px; font-weight: 800; }
+  .sec-note { font-size: 13px; color: var(--quiet); font-weight: 500; }
+  .muted { color: var(--quiet); }
+  .note { font-size: 13px; line-height: 1.55; color: var(--quiet); margin: 0; }
+  .note-box { display: flex; gap: 8px; padding: 11px 12px; border-radius: 14px; background: var(--fill); color: var(--quiet); font-size: 13px; line-height: 1.55; }
+  .note-box b { color: var(--text); }
+  .cta {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 54px;
+    padding: 12px 16px; border-radius: 16px; background: var(--key); color: var(--on-key);
+    font-size: 16.5px; font-weight: 800; text-align: center; letter-spacing: -.01em; text-decoration: none;
+    transition: transform .08s ease, opacity .15s ease;
+  }
+  .cta:active { transform: scale(.985); }
+  .cta.soft { background: var(--key-soft); color: var(--key-ink); }
+  .cta.teal { background: var(--teal); color: #04211E; }
+  .cta.dark { background: var(--text); color: var(--ground); }
+  .btn-soft {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
+    padding: 10px 14px; border-radius: 14px; background: var(--fill); color: var(--text-strong, var(--text));
+    font-size: 14.5px; font-weight: 700; text-align: center;
+  }
+  .btn-soft:active { background: var(--fill-2); }
+  .btn-key {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
+    padding: 10px 14px; border-radius: 14px; background: var(--key); color: var(--on-key);
+    font-size: 14.5px; font-weight: 800; text-align: center;
+  }
+  .btn-key.danger { background: var(--danger); color: #fff; }
+  .btn-danger-soft {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
+    padding: 10px 14px; border-radius: 14px; background: var(--danger-soft); color: var(--danger);
+    font-size: 14.5px; font-weight: 800; text-align: center;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-row > * { flex: 1 1 auto; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 10px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .pill.key { background: var(--key-soft); color: var(--key-ink); }
+  .pill.teal { background: var(--teal-soft); color: var(--teal-ink); }
+  .pill.amber { background: var(--amber-soft); color: var(--amber-ink); }
+  .pill.rose { background: var(--rose-soft); color: var(--rose-ink); }
+  .pill.violet { background: var(--violet-soft); color: var(--violet-ink); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok-ink); }
+  .ask-slot { display: block; }
+  .ask-anchor {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px;
+    padding: 10px 14px; border-radius: 15px; border: 1.5px dashed var(--key);
+    background: var(--key-soft); color: var(--key-ink); font-size: 15px; font-weight: 800; text-align: center; text-decoration: none;
+  }
+  .ask-anchor:active { transform: scale(.985); }
+  .ask-anchor.small { min-height: 44px; font-size: 14px; }
+
+  /* ---------- stat bars ---------- */
+  .stats-card { padding: 13px 15px; }
+  .stats-grid { display: flex; flex-direction: column; gap: 8px; }
+  .stat-row { display: grid; grid-template-columns: 96px 1fr 34px; align-items: center; gap: 8px; min-width: 0; }
+  .stat-lbl { font-size: 13.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .stat-track { height: 9px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .stat-fill { display: block; height: 100%; border-radius: 99px; transition: width .45s cubic-bezier(.2,.8,.2,1); min-width: 2px; }
+  .stat-val { font-size: 14px; font-weight: 800; text-align: right; }
+  .st-time { background: var(--c-time); } .lbl-time { color: var(--c-time); }
+  .st-conv { background: var(--c-conv); } .lbl-conv { color: var(--c-conv); }
+  .st-dep { background: var(--c-dep); } .lbl-dep { color: var(--c-dep); }
+  .st-sec { background: var(--c-sec); } .lbl-sec { color: var(--c-sec); }
+  .st-hum { background: var(--c-hum); } .lbl-hum { color: var(--c-hum); }
+
+  /* ---------- sim select ---------- */
+  .era-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .era-chip {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 62px; padding: 10px 12px;
+    border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); text-align: left; min-width: 0;
+    transition: border-color .12s ease, background .12s ease, transform .08s ease;
+  }
+  .era-chip:active { transform: scale(.98); }
+  .era-chip .ec-year { font-family: Barlow Condensed, Pretendard, sans-serif; font-size: 20px; font-weight: 700; line-height: 1.1; color: var(--text); }
+  .era-chip .ec-sub { font-size: 13px; color: var(--quiet); font-weight: 600; line-height: 1.3; }
+  .era-chip.on { border-color: var(--key); background: var(--key-soft); }
+  .era-chip.on .ec-year { color: var(--key-ink); }
+  .era-chip.on .ec-sub { color: var(--key-ink); }
+  .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .role-chip {
+    display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 9px 11px;
+    border-radius: 15px; border: 1.5px solid var(--line); background: var(--card); text-align: left; min-width: 0;
+    transition: border-color .12s ease, background .12s ease, transform .08s ease;
+  }
+  .role-chip:active { transform: scale(.98); }
+  .role-chip .rc-ico { font-size: 20px; line-height: 1; flex: none; }
+  .role-chip .rc-tx { min-width: 0; }
+  .role-chip .rc-name { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.3; color: var(--text); }
+  .role-chip .rc-sub { display: block; font-size: 13px; color: var(--quiet); font-weight: 500; line-height: 1.3; }
+  .role-chip.on { border-color: var(--key); background: var(--key-soft); }
+  .role-chip.on .rc-name, .role-chip.on .rc-sub { color: var(--key-ink); }
+  .custom-row { display: flex; gap: 8px; }
+  .custom-row input {
+    flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 10px 13px; border-radius: 14px;
+    border: 1.5px solid var(--line); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 600;
+  }
+  .custom-row input::placeholder { color: var(--faint); font-weight: 500; }
+  .custom-row input:focus { outline: none; border-color: var(--key); background: var(--card); }
+  .custom-row button { flex: none; }
+  .custom-preview { margin-top: 10px; padding: 13px 14px; border-radius: 16px; background: var(--key-soft); border: 1px solid var(--key); }
+  .custom-preview .cp-label { font-size: 16px; font-weight: 800; color: var(--key-ink); margin: 0 0 4px; }
+  .custom-preview .cp-map { font-size: 14px; color: var(--text); margin: 0; line-height: 1.5; }
+  .custom-preview .cp-kw { font-size: 13px; color: var(--quiet); margin: 4px 0 10px; }
+  .sel-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 11px 13px; border-radius: 15px; background: var(--fill); }
+  .sel-summary b { font-size: 15px; }
+  .sel-summary span { font-size: 13.5px; color: var(--quiet); font-weight: 600; }
+
+  /* ---------- sim play ---------- */
+  .sim-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .sim-top .combo { font-size: 14px; font-weight: 800; color: var(--key-ink); min-width: 0; }
+  .sim-reset { min-height: 40px; padding: 7px 11px; border-radius: 999px; background: var(--fill); border: 1px solid var(--line); color: var(--quiet); font-size: 13.5px; font-weight: 700; }
+  .sim-reset:active { background: var(--fill-2); }
+  .scene-progress { display: flex; align-items: center; gap: 5px; margin: 10px 0 2px; }
+  .sp-dot { flex: 1 1 0; height: 6px; border-radius: 99px; background: var(--fill-2); }
+  .sp-dot.done { background: var(--key); }
+  .sp-dot.now { background: var(--teal); }
+  .scene-card { margin-top: 10px; }
+  .scene-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .scene-title { margin: 0 0 10px; font-size: 19px; font-weight: 800; letter-spacing: -.015em; line-height: 1.32; }
+  .scene-era-text { margin: 0 0 10px; font-size: 14.5px; line-height: 1.68; color: var(--quiet); padding-left: 11px; border-left: 3px solid var(--key); }
+  .scene-role-text { margin: 0; font-size: 15.5px; line-height: 1.7; font-weight: 500; }
+  .choice-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+  .choice-btn {
+    display: block; width: 100%; text-align: left; padding: 13px 14px; border-radius: 16px;
+    background: var(--card); border: 1.5px solid var(--line); min-height: 58px; box-shadow: var(--shadow);
+    transition: border-color .12s ease, opacity .15s ease, transform .08s ease;
+  }
+  .choice-btn:active { transform: scale(.99); }
+  .choice-btn .ch-top { display: flex; align-items: flex-start; gap: 8px; }
+  .choice-btn .ch-key { flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--fill); color: var(--quiet); font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .choice-btn .ch-label { font-size: 15px; font-weight: 700; line-height: 1.5; }
+  .choice-btn .ch-tech { display: block; margin: 5px 0 0 32px; font-size: 13px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .choice-btn.chosen { border-color: var(--key); background: var(--key-soft); box-shadow: none; }
+  .choice-btn.chosen .ch-key { background: var(--key); color: var(--on-key); }
+  .choice-btn.chosen .ch-label { color: var(--key-ink); }
+  .choice-btn.dim { opacity: .5; box-shadow: none; }
+  .delta-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0 32px; }
+  .delta-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 800; background: var(--fill); color: var(--text); }
+  .delta-chip.up { background: var(--ok-soft); color: var(--ok-ink); }
+  .delta-chip.down { background: var(--danger-soft); color: var(--danger); }
+  .delta-chip.zero { color: var(--faint); }
+  .scene-foot { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* ---------- report ---------- */
+  .report-hero { border-radius: 22px; padding: 20px 18px; color: #fff; background: linear-gradient(135deg, #172554 0%, #1E3A8A 48%, #0F766E 100%); position: relative; overflow: hidden; box-shadow: var(--shadow); }
+  .report-hero::after { content: ""; position: absolute; width: 190px; height: 190px; right: -60px; top: -70px; border-radius: 50%; background: radial-gradient(circle, rgba(94, 234, 212, .38), rgba(94, 234, 212, 0) 70%); pointer-events: none; }
+  .report-hero .rh-kicker { margin: 0; font-size: 13px; font-weight: 700; color: rgba(226, 240, 255, .82); }
+  .report-hero .rh-emoji { font-size: 38px; line-height: 1; margin: 8px 0 4px; }
+  .report-hero .rh-name { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 30px; line-height: 1.15; }
+  .report-hero .rh-line { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: rgba(240, 248, 255, .94); line-height: 1.55; }
+  .report-hero .rh-combo { margin: 12px 0 0; display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .report-hero .rh-chip { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 13px; font-weight: 700; }
+  .choice-summary { display: flex; flex-direction: column; gap: 7px; }
+  .cs-item { display: flex; gap: 8px; font-size: 14px; line-height: 1.5; }
+  .cs-item .cs-scene { flex: none; width: 88px; color: var(--quiet); font-weight: 700; font-size: 13px; }
+  .cs-item .cs-txt { min-width: 0; font-weight: 600; }
+
+  /* ---------- quiz ---------- */
+  .quiz-hero { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .quiz-hero h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .quiz-hero p { margin: 3px 0 0; font-size: 13.5px; color: var(--quiet); }
+  .cycle-bar { height: 10px; border-radius: 99px; background: var(--fill); overflow: hidden; margin: 8px 0 6px; }
+  .cycle-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--key), var(--teal)); border-radius: 99px; transition: width .4s ease; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .mode-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; padding: 12px;
+    border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); text-align: center; box-shadow: var(--shadow);
+  }
+  .mode-btn:active { transform: scale(.98); }
+  .mode-btn .mb-top { font-size: 16px; font-weight: 800; }
+  .mode-btn .mb-sub { font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .mode-btn.primary { background: var(--key); border-color: var(--key); color: var(--on-key); }
+  .mode-btn.primary .mb-sub { color: rgba(255, 255, 255, .82); }
+  @media (prefers-color-scheme: dark) { .mode-btn.primary .mb-sub { color: rgba(10, 16, 32, .72); } }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cat-mini { padding: 11px 12px; border-radius: 15px; background: var(--fill); min-width: 0; }
+  .cat-mini .cm-name { font-size: 13.5px; font-weight: 800; line-height: 1.35; }
+  .cat-mini .cm-meta { font-size: 13px; color: var(--quiet); font-weight: 600; margin-top: 2px; }
+  .q-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+  .q-count { font-size: 14px; font-weight: 800; color: var(--key-ink); }
+  .q-title { margin: 0 0 10px; font-size: 17px; font-weight: 800; line-height: 1.4; }
+  .prompt-line { margin: 0 0 10px; font-size: 15px; font-weight: 600; line-height: 1.55; }
+  .bubble-phone { border-radius: 20px; background: var(--fill); padding: 13px; border: 1px solid var(--line); }
+  .bp-head { display: flex; align-items: center; gap: 9px; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+  .bp-av { font-size: 24px; line-height: 1; flex: none; }
+  .bp-who { min-width: 0; }
+  .bp-name { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .bp-num { font-size: 13px; color: var(--quiet); font-weight: 600; line-height: 1.3; }
+  .bp-msgs { display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 92%; padding: 10px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.6; }
+  .msg.them { align-self: flex-start; background: var(--card); border-top-left-radius: 5px; box-shadow: 0 2px 8px rgba(15, 23, 42, .06); }
+  .msg.me { align-self: flex-end; background: var(--key); color: var(--on-key); border-top-right-radius: 5px; }
+  .msg.sys { align-self: center; background: transparent; color: var(--quiet); font-size: 13px; font-weight: 600; padding: 2px 6px; max-width: 100%; text-align: center; }
+  .msg-time { display: block; font-size: 13px; color: var(--faint); font-weight: 500; margin-top: 4px; text-align: right; }
+  .msg.me .msg-time { color: rgba(255, 255, 255, .7); }
+  .hl { border-radius: 4px; padding: 0 1px; transition: background .3s ease; }
+  .reveal .hl { animation: hlPop .45s ease both; }
+  .reveal.fake .hl, .reveal.warn .hl { background: var(--hl); color: var(--hl-ink); box-shadow: inset 0 -2px 0 var(--hl-line); font-weight: 700; }
+  .reveal.real .hl, .reveal.safe .hl { background: var(--hl-safe); color: var(--hl-safe-ink); box-shadow: inset 0 -2px 0 var(--hl-safe-line); font-weight: 700; }
+  @keyframes hlPop { 0% { background: transparent; } 100% { } }
+  .ab-wrap { display: flex; flex-direction: column; gap: 9px; }
+  .ab-card {
+    display: block; width: 100%; text-align: left; padding: 13px 14px; border-radius: 17px;
+    background: var(--card); border: 1.5px solid var(--line); box-shadow: var(--shadow); min-height: 64px;
+    font-size: 14.5px; line-height: 1.65; color: var(--text);
+  }
+  .ab-card .ab-key { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 13.5px; font-weight: 800; color: var(--key-ink); }
+  .ab-card .ab-key i { font-style: normal; width: 24px; height: 24px; border-radius: 8px; background: var(--key-soft); display: inline-flex; align-items: center; justify-content: center; }
+  .ab-card .ab-badge { display: none; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 13px; font-weight: 800; }
+  .ab-card.sel-fake { border-color: var(--amber); background: var(--amber-soft); }
+  .ab-card.sel-fake .ab-badge { display: inline-flex; background: var(--amber); color: #2B1A00; }
+  .ab-card.sel-real { border-color: var(--ok); background: var(--ok-soft); }
+  .ab-card.sel-real .ab-badge { display: inline-flex; background: var(--ok); color: #06210F; }
+  .ab-card.chosen-wrong { outline: 2.5px solid var(--danger); outline-offset: 2px; }
+  .ab-card.chosen-right { outline: 2.5px solid var(--ok); outline-offset: 2px; }
+  .ab-card.dim { box-shadow: none; }
+  .ab-text { display: block; }
+  .ad-card { border-radius: 18px; background: var(--fill); border: 1px solid var(--line); padding: 14px; }
+  .ad-tag { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 6px; background: var(--fill-2); color: var(--quiet); font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .ad-text { margin: 0; font-size: 15px; line-height: 1.65; font-weight: 600; }
+  .q-options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .quiz-option {
+    display: flex; align-items: flex-start; gap: 9px; width: 100%; text-align: left; padding: 12px 13px; border-radius: 15px;
+    border: 1.5px solid var(--line); background: var(--card); min-height: 50px; font-size: 14.5px; font-weight: 600; line-height: 1.5;
+    transition: border-color .12s ease, background .12s ease, opacity .15s ease, transform .08s ease;
+  }
+  .quiz-option:active { transform: scale(.99); }
+  .quiz-option .qo-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--fill-2); margin-top: 1px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: transparent; }
+  .quiz-option.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); }
+  .quiz-option.correct .qo-mark { background: var(--ok); border-color: var(--ok); color: #06210F; }
+  .quiz-option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .quiz-option.wrong .qo-mark { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .quiz-option.dim { opacity: .55; }
+  .quiz-option[disabled] { cursor: default; }
+  .fb-card { margin-top: 12px; border-radius: 18px; background: var(--card); border: 1.5px solid var(--line); padding: 14px; box-shadow: var(--shadow); }
+  .fb-verdict { display: flex; align-items: center; gap: 7px; font-size: 16.5px; font-weight: 800; margin: 0 0 6px; }
+  .fb-verdict.ok { color: var(--ok-ink); }
+  .fb-verdict.no { color: var(--danger); }
+  .fb-fix { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.5; }
+  .fb-why { margin: 0 0 10px; font-size: 14.5px; line-height: 1.62; color: var(--text); }
+  .fb-why b { color: var(--key-ink); }
+  .fb-action { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: 14px; background: var(--teal-soft); color: var(--teal-ink); font-size: 14px; font-weight: 700; line-height: 1.55; }
+  .fb-action .fa-lbl { font-weight: 800; font-size: 13.5px; }
+  .fb-action .fa-txt { font-weight: 700; }
+  .fb-foot { margin-top: 11px; display: flex; flex-direction: column; gap: 8px; }
+  .score-hero { text-align: center; padding: 18px 14px; border-radius: 22px; background: linear-gradient(135deg, #172554, #0F766E); color: #fff; box-shadow: var(--shadow); }
+  .score-hero .sh-num { font-family: Jua, Pretendard, sans-serif; font-size: 38px; line-height: 1.1; }
+  .score-hero .sh-sub { font-size: 14.5px; font-weight: 600; color: rgba(230, 244, 255, .9); margin-top: 4px; }
+  .report-cat { display: flex; flex-direction: column; gap: 9px; }
+  .rc-row { min-width: 0; }
+  .rc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .rc-name { font-size: 14px; font-weight: 700; }
+  .rc-val { font-size: 13.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .rc-row.weak .rc-name { color: var(--danger); }
+  .weak-box { margin-top: 11px; padding: 12px 13px; border-radius: 15px; background: var(--amber-soft); color: var(--amber-ink); font-size: 14px; line-height: 1.55; font-weight: 600; }
+  .weak-box b { font-weight: 800; }
+
+  /* ---------- lab ---------- */
+  .prompt-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+  .pp-chip { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 7px 10px; border-radius: 13px; background: var(--fill); border: 1.5px solid transparent; font-size: 13.5px; font-weight: 700; text-align: left; min-width: 0; }
+  .pp-chip.on { background: var(--key-soft); border-color: var(--key); color: var(--key-ink); }
+  .pp-chip .pp-cat { color: var(--quiet); font-weight: 600; }
+  .pp-chip.on .pp-cat { color: var(--key-ink); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 14px; background: var(--fill); }
+  .seg-btn { min-height: 42px; border-radius: 11px; font-size: 14px; font-weight: 800; color: var(--quiet); }
+  .seg-btn.on { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(15, 23, 42, .10); }
+  .seg-btn.on.good { color: var(--teal-ink); }
+  .prompt-q { margin: 12px 0 0; padding: 13px 14px; border-radius: 15px; background: var(--fill); font-size: 15px; line-height: 1.65; font-weight: 600; }
+  .prompt-q.vague { color: var(--quiet); }
+  .prompt-res { margin: 10px 0 0; font-size: 14px; line-height: 1.62; color: var(--quiet); }
+  .key-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .calc-task { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .calc-task:last-child { border-bottom: none; }
+  .ct-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .ct-name { font-size: 14.5px; font-weight: 700; }
+  .ct-val { font-size: 14px; font-weight: 800; color: var(--key-ink); white-space: nowrap; }
+  .calc-task input[type="range"] { width: 100%; height: 30px; margin: 0; accent-color: var(--key); }
+  .ct-saved { font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .calc-result { margin-top: 12px; padding: 15px; border-radius: 18px; background: linear-gradient(135deg, #172554, #0F766E); color: #fff; }
+  .calc-result .cr-k { font-size: 13px; font-weight: 700; color: rgba(226, 240, 255, .82); margin: 0; }
+  .calc-result .cr-big { font-family: Jua, Pretendard, sans-serif; font-size: 30px; line-height: 1.2; margin: 2px 0 2px; }
+  .calc-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .calc-tile { padding: 9px 8px; border-radius: 13px; background: rgba(255, 255, 255, .12); text-align: center; min-width: 0; }
+  .calc-tile .cl-k { display: block; font-size: 13px; font-weight: 600; color: rgba(226, 240, 255, .8); }
+  .calc-tile .cl-v { display: block; font-size: 15px; font-weight: 800; margin-top: 2px; }
+  .calc-bars { margin-top: 11px; display: flex; flex-direction: column; gap: 6px; }
+  .calc-bar-row { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; }
+  .calc-bar-row span { font-size: 13px; font-weight: 700; color: rgba(226, 240, 255, .82); }
+  .calc-bar-row .cb-track { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+  .calc-bar-row .cb-fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5EEAD4, #FDE68A); min-width: 4px; transition: width .35s ease; }
+  .check-progress { display: flex; align-items: center; gap: 10px; padding: 12px 13px; border-radius: 16px; background: var(--fill); margin-bottom: 6px; }
+  .check-progress .cp-emoji { font-size: 26px; line-height: 1; }
+  .check-progress .cp-tx b { display: block; font-size: 15.5px; font-weight: 800; }
+  .check-progress .cp-tx span { font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .chk-label { display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 9px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .chk-label:last-child { border-bottom: none; }
+  .chk-label input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--teal); }
+  .chk-label span { font-size: 14.5px; line-height: 1.5; font-weight: 600; }
+
+  /* ---------- records ---------- */
+  .rec-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .rec-tile { padding: 12px 8px; border-radius: 16px; background: var(--fill); text-align: center; min-width: 0; }
+  .rec-tile .rt-k { display: block; font-size: 13px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+  .rec-tile .rt-v { display: block; font-size: 20px; font-weight: 800; line-height: 1.25; margin-top: 2px; font-family: Jua, Pretendard, sans-serif; }
+  .rec-card { border-radius: 20px; background: var(--card); box-shadow: var(--shadow); padding: 15px; }
+  .rec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .rec-combo { font-size: 15.5px; font-weight: 800; line-height: 1.35; min-width: 0; }
+  .rec-date { font-size: 13px; color: var(--quiet); font-weight: 600; margin-top: 2px; }
+  .rec-type { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--key-soft); color: var(--key-ink); font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+  .rec-stats { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .rec-stats .stat-row { grid-template-columns: 78px 1fr 30px; }
+  .rec-stats .stat-lbl { font-size: 13px; }
+  .empty-box { text-align: center; padding: 24px 16px; border-radius: 20px; background: var(--fill); }
+  .empty-box .eb-emoji { font-size: 34px; line-height: 1; }
+  .empty-box p { margin: 8px 0 12px; font-size: 14.5px; color: var(--quiet); line-height: 1.55; }
+  .danger-zone { margin-top: 6px; padding: 15px; border-radius: 20px; border: 1.5px solid var(--danger); background: var(--danger-soft); }
+  .danger-zone h3 { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: var(--danger); }
+  .danger-zone p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    max-width: 820px; margin: 0 auto;
+  }
+  .navtab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; border-radius: 14px; color: var(--quiet); font-size: 13px; font-weight: 700; }
+  .navtab .nt-ico { font-size: 20px; line-height: 1.1; }
+  .navtab .nt-lbl { line-height: 1.2; white-space: nowrap; }
+  .navtab.active { color: var(--key-ink); background: var(--key-soft); }
+
+  /* ---------- modal & toast ---------- */
+  .modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(6, 11, 24, .58); }
+  .modal-card { width: min(360px, 100%); background: var(--card); border-radius: 22px; padding: 20px 18px 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
+  .modal-card h3 { margin: 0 0 7px; font-size: 17.5px; font-weight: 800; line-height: 1.35; }
+  .modal-card p { margin: 0 0 16px; font-size: 14.5px; line-height: 1.6; color: var(--quiet); word-break: keep-all; }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #toast {
+    position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); z-index: 90;
+    max-width: 88vw; padding: 10px 16px; border-radius: 999px; background: var(--toast-bg); color: var(--toast-ink);
+    font-size: 14px; font-weight: 700; text-align: center; line-height: 1.45;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- improvements: first-run example · mode guide · virtual scenario · quiz stats ---------- */
+  .open-example {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 12px 0 0;
+    padding: 9px 12px; border-radius: 14px; background: rgba(125, 211, 252, .12);
+    border: 1px solid rgba(125, 211, 252, .28); color: rgba(232, 242, 255, .92);
+    font-size: 13.5px; line-height: 1.55; font-weight: 600;
+  }
+  .open-example .oe-tag { flex: none; font-weight: 800; color: #BAE6FD; }
+  .open-example b { color: #FFFFFF; font-weight: 800; }
+  .mode-guide {
+    display: flex; flex-direction: column; gap: 6px; padding: 12px 13px; border-radius: 16px;
+    background: var(--fill); border: 1px solid var(--line); min-width: 0;
+  }
+  .mode-guide .mg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mode-guide .mg-title { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.35; min-width: 0; }
+  .mode-guide .mg-toggle {
+    flex: none; min-height: 34px; padding: 5px 11px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line); color: var(--quiet); font-size: 13px; font-weight: 700;
+  }
+  .mode-guide .mg-toggle:active { background: var(--fill-2); }
+  .mode-guide .mg-line { margin: 0; font-size: 13px; line-height: 1.55; color: var(--quiet); }
+  .mode-guide .mg-line b { color: var(--text); font-weight: 800; }
+  .mode-guide .mg-example {
+    margin: 0; padding: 7px 9px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+    font-size: 13px; line-height: 1.5; color: var(--key-ink); font-weight: 700;
+  }
+  .mode-guide .mg-example b { color: var(--key-ink); }
+  .mode-guide .mg-more {
+    margin-top: 2px; padding: 10px 11px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+    font-size: 13px; line-height: 1.58; color: var(--quiet);
+  }
+  .mode-guide .mg-more b { color: var(--text); }
+  .crit-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .crit-chips .cc {
+    display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; min-height: 26px;
+    background: var(--card); border: 1px solid var(--line); color: var(--text); font-size: 13px; font-weight: 700;
+  }
+  .guide-mini {
+    display: flex; align-items: flex-start; gap: 6px; padding: 8px 11px; border-radius: 13px;
+    background: var(--fill); color: var(--quiet); font-size: 13px; line-height: 1.5; font-weight: 600;
+  }
+  .guide-mini b { color: var(--text); font-weight: 800; }
+  .virtual-banner {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 12px;
+    border-radius: 14px; background: var(--fill); border: 1.5px dashed var(--violet); min-width: 0;
+  }
+  .virtual-banner .vb-badge {
+    display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px;
+    background: var(--violet-soft); color: var(--violet-ink); border: 1px solid var(--violet);
+    font-size: 13px; font-weight: 800;
+  }
+  .virtual-banner .vb-text { font-size: 13px; line-height: 1.5; color: var(--text); font-weight: 600; }
+  .virtual-banner.now { border-color: var(--line); }
+  .virtual-banner.now .vb-badge { background: var(--fill-2); color: var(--text); border-color: var(--line); }
+  .virtual-banner.now .vb-text { color: var(--quiet); }
+  .qstat-list { display: flex; flex-direction: column; gap: 11px; }
+  .qstat-row { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .qstat-row .qs-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .qstat-row .qs-name { font-size: 14px; font-weight: 800; min-width: 0; }
+  .qstat-row .qs-pct { font-size: 14px; font-weight: 800; color: var(--key-ink); white-space: nowrap; }
+  .qstat-row .qs-meta { font-size: 13px; color: var(--quiet); font-weight: 600; line-height: 1.4; }
+  .qstat-row .stat-track { height: 10px; }
+  .qstat-row .stat-fill.zero { min-width: 0; }
+  .qstat-nudge { margin-top: 11px; }
+
+  @media (min-width: 600px) {
+    .era-grid { grid-template-columns: repeat(4, 1fr); }
+    .role-grid { grid-template-columns: repeat(3, 1fr); }
+    .prompt-pills { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<section id="opening-screen" aria-label="오프닝 화면">
+  <div class="open-bg" aria-hidden="true">
+    <svg viewBox="0 0 460 520" fill="none">
+      <defs>
+        <linearGradient id="tlGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7DD3FC"/><stop offset=".55" stop-color="#5EEAD4"/><stop offset="1" stop-color="#FDE68A"/>
+        </linearGradient>
+      </defs>
+      <g stroke="url(#tlGrad)" stroke-opacity=".42" stroke-width="1.1">
+        <path d="M34 92 L128 48 L214 110 L318 62 L430 128"/>
+        <path d="M18 206 L104 168 L206 224 L300 176 L440 246"/>
+        <path d="M58 356 L150 300 L236 358 L340 310 L448 384"/>
+        <path d="M40 470 L140 418 L262 462 L372 404 L452 452"/>
+        <path d="M128 48 L104 168 L150 300 L140 418"/>
+        <path d="M214 110 L206 224 L236 358 L262 462"/>
+        <path d="M318 62 L300 176 L340 310 L372 404"/>
+      </g>
+      <g fill="#BAE6FD">
+        <circle cx="128" cy="48" r="3.2"/><circle cx="214" cy="110" r="2.4"/><circle cx="318" cy="62" r="3"/><circle cx="430" cy="128" r="2.2"/>
+        <circle cx="104" cy="168" r="2.6"/><circle cx="206" cy="224" r="3.4" fill="#5EEAD4"/><circle cx="300" cy="176" r="2.2"/><circle cx="440" cy="246" r="2.6"/>
+        <circle cx="150" cy="300" r="2.6"/><circle cx="236" cy="358" r="3.2" fill="#FDE68A"/><circle cx="340" cy="310" r="2.4"/><circle cx="448" cy="384" r="2.2"/>
+        <circle cx="140" cy="418" r="2.8"/><circle cx="262" cy="462" r="2.4" fill="#5EEAD4"/><circle cx="372" cy="404" r="3"/><circle cx="40" cy="470" r="2.2"/>
+      </g>
+    </svg>
+    <div class="open-orb o1"></div>
+    <div class="open-orb o2"></div>
+    <div class="open-orb o3"></div>
+  </div>
+  <div class="open-inner">
+    <div class="open-top">
+      <span class="open-badge">2026 → 2030 → 2035 → 2045</span>
+      <h1 class="open-title">AI 시대<br><span class="grad">가상체험</span></h1>
+      <p class="open-sub">시대와 직업을 고르면, 그 하루를 직접 살아 봅니다.<br>당신은 AI를 어떤 방식으로 쓰게 될까요?</p>
+      <p class="open-example"><span class="oe-tag">💡 처음이라면</span><span>예) <b>2035년 · 병원·현장 관리</b> 선택 → 하루 상황 체험 → 판별 퀴즈 → 양이에게 물어보기</span></p>
+    </div>
+
+    <div class="open-timeline" aria-label="AI 시대 타임라인">
+      <div class="tl-line"></div>
+      <div class="tl-node"><span class="tl-year">2026</span><span class="tl-dot"></span><span class="tl-label">AI 도우미</span><span class="tl-desc">검색·초안</span></div>
+      <div class="tl-node"><span class="tl-year">2030</span><span class="tl-dot"></span><span class="tl-label">에이전트</span><span class="tl-desc">일상화</span></div>
+      <div class="tl-node"><span class="tl-year">2035</span><span class="tl-dot"></span><span class="tl-label">로봇 공존</span><span class="tl-desc">자율화</span></div>
+      <div class="tl-node"><span class="tl-year">2045</span><span class="tl-dot"></span><span class="tl-label">완전 자동화</span><span class="tl-desc">초미래</span></div>
+    </div>
+
+    <div class="open-feats">
+      <div class="open-feat"><span aria-hidden="true">🎮</span><div><b>하루 체험</b><small>시대 × 직업 6장면</small></div></div>
+      <div class="open-feat"><span aria-hidden="true">🕵️</span><div><b>진짜 vs AI</b><small>40문제 판별 퀴즈</small></div></div>
+      <div class="open-feat"><span aria-hidden="true">🛠️</span><div><b>실험실</b><small>프롬프트·시간 계산기</small></div></div>
+      <div class="open-feat"><span aria-hidden="true">📊</span><div><b>내 기록</b><small>유형 리포트 비교</small></div></div>
+    </div>
+
+    <div>
+      <button type="button" id="btnStart" class="open-start">👆 화면을 터치해서 시작하기</button>
+      <p class="open-note">정적 미니앱 · 인터넷 없이도 체험할 수 있어요<br>모든 내용은 예측이 아닌 가상 시나리오예요</p>
+    </div>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand-text">
+        <h1 id="brandTitle">AI 시대 가상체험</h1>
+        <p>2026 → 2045, 시대 × 직업 하루 시뮬레이션</p>
+      </div>
+      <button type="button" id="btnOpening" class="mini-ghost" aria-label="오프닝 화면 보기">⏳ 오프닝</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="tab-sim" class="tabpanel" aria-label="체험"></section>
+    <section id="tab-quiz" class="tabpanel hidden" aria-label="진짜 vs AI 판별 퀴즈"></section>
+    <section id="tab-lab" class="tabpanel hidden" aria-label="실험실"></section>
+    <section id="tab-records" class="tabpanel hidden" aria-label="내 기록"></section>
+  </main>
+  <nav class="bottom-nav" aria-label="주요 메뉴">
+    <button type="button" class="navtab active" data-tab="sim"><span class="nt-ico" aria-hidden="true">🎮</span><span class="nt-lbl">체험</span></button>
+    <button type="button" class="navtab" data-tab="quiz"><span class="nt-ico" aria-hidden="true">🕵️</span><span class="nt-lbl">진짜 vs AI</span></button>
+    <button type="button" class="navtab" data-tab="lab"><span class="nt-ico" aria-hidden="true">🛠️</span><span class="nt-lbl">실험실</span></button>
+    <button type="button" class="navtab" data-tab="records"><span class="nt-ico" aria-hidden="true">📊</span><span class="nt-lbl">내 기록</span></button>
+  </nav>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card" id="modalCard">
+    <h3 id="modalTitle"></h3>
+    <p id="modalMsg"></p>
+    <div class="modal-actions">
+      <button type="button" id="modalCancel" class="btn-soft">취소</button>
+      <button type="button" id="modalOk" class="btn-key">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="askSrc" hidden>
+  <a class="ask-anchor" href="prompt:AI 시대 가상체험에서 지금 보던 내용에 대해 물어보고 싶어요. 지금 화면은 앱에 저장해 뒀어.">💬 양이에게 물어보기</a>
+  <a class="ask-anchor" href="prompt:AI 시대 가상체험에서 지금 보던 내용에 대해 물어보고 싶어요. 지금 화면은 앱에 저장해 뒀어.">💬 양이에게 물어보기</a>
+  <a class="ask-anchor" href="prompt:AI 시대 가상체험에서 지금 보던 내용에 대해 물어보고 싶어요. 지금 화면은 앱에 저장해 뒀어.">💬 양이에게 물어보기</a>
+  <a class="ask-anchor" href="prompt:AI 시대 가상체험에서 지금 보던 내용에 대해 물어보고 싶어요. 지금 화면은 앱에 저장해 뒀어.">💬 양이에게 물어보기</a>
+  <a class="ask-anchor" href="prompt:AI 시대 가상체험에서 지금 보던 내용에 대해 물어보고 싶어요. 지금 화면은 앱에 저장해 뒀어.">💬 양이에게 물어보기</a>
+  <a class="ask-anchor" href="prompt:AI 시대 가상체험에서 지금 보던 내용에 대해 물어보고 싶어요. 지금 화면은 앱에 저장해 뒀어.">💬 양이에게 물어보기</a>
+</div>
+
+<script>
+/* ============================================================
+   AI 시대 가상체험 — 데이터 (시대 · 역할 · 유형)
+   ============================================================ */
+'use strict';
+
+var SCENE_LABELS = ['🌅 아침', '🚉 출근·시작', '🎯 핵심 업무·일과', '🍽️ 점심·일상', '⚠️ 돌발 상황', '🌙 저녁 마무리'];
+var SCENE_SHORT = ['아침', '시작', '일과', '일상', '돌발', '마무리'];
+
+var STAT_META = [
+  { key: 'time', label: '시간 절약', ico: '⏱️', cls: 'time' },
+  { key: 'conv', label: '편리함', ico: '✨', cls: 'conv' },
+  { key: 'dep',  label: 'AI 의존도', ico: '🤖', cls: 'dep' },
+  { key: 'sec',  label: '보안 점수', ico: '🛡️', cls: 'sec' },
+  { key: 'hum',  label: '인간미', ico: '❤️', cls: 'hum' }
+];
+
+var ERAS = [
+  {
+    id: 'e2026', year: 2026, name: '2026 현재', short: '2026', sub: '현재 · AI 도우미',
+    tagline: 'AI는 검색과 초안을 돕는 도구. 결정과 책임은 아직 사람의 몫.',
+    bias: [0, 0, 0, 0, 0],
+    scenes: [
+      { intro: '2026년의 아침. AI는 검색과 일정 알림을 도와주는 정도지만, 손에 쥔 스마트폰에는 이미 온갖 알림이 쏟아진다.',
+        flavors: ['스마트폰 검색·알림으로 하나씩 확인', '검색과 앱을 곁들여 반만 맡김', '챗봇에게 통째로 물어보고 따라감'] },
+      { intro: '출근길. 길 안내와 메신저는 스마트폰이 해 주지만, 판단과 결정은 여전히 내 몫이다.',
+        flavors: ['지도·메신저 앱을 보며 직접 판단', '앱 알림과 검색으로 동선을 정리', '내비게이션·챗봇이 정한 코스에 그대로 맡김'] },
+      { intro: '오전 업무 시간. 챗봇은 자료를 찾아 주고 초안을 흉내 내지만, 숫자와 책임은 사람이 진다.',
+        flavors: ['검색과 엑셀로 직접 정리', '챗봇 초안을 받아 반은 고쳐 씀', '챗봇이 쓴 결과를 확인 없이 제출'] },
+      { intro: '점심시간. 배달 앱과 지도 앱이 메뉴를 추천하지만, 고르는 건 여전히 내 취향이다.',
+        flavors: ['직접 눈으로 보고 발로 찾아감', '지도·배달 앱 평점을 참고', '앱 추천 1순위를 묻지도 따지지도 않고 주문'] },
+      { intro: '돌발 상황. 스미싱과 사칭 문자는 나날이 정교해지고, 링크 하나를 누르는 판단이 사람에게 달려 있다.',
+        flavors: ['발신번호와 링크를 눈으로 직접 대조', '검색·백신 앱으로 한 번 더 확인', 'AI 비서가 알아서 판단하게 맡김'] },
+      { intro: '저녁. 오늘을 정리할 도구는 많지만, 기록과 마무리는 직접 손대야 한다.',
+        flavors: ['메모장에 손으로 정리', '챗봇 요약을 받아 메모로 저장', '알림과 자동화에 맡기고 잊어버림'] }
+    ]
+  },
+  {
+    id: 'e2030', year: 2030, name: '2030 에이전트 일상화', short: '2030', sub: '에이전트 일상화',
+    tagline: '개인 AI 에이전트가 일정·주문·초안을 대신 처리. 사람은 승인과 판단.',
+    bias: [0, 0, 1, 0, 0],
+    scenes: [
+      { intro: '2030년의 아침. 개인 AI 에이전트가 취미·건강·일정을 기억하고, 말 한마디면 오늘의 계획을 다시 짠다.',
+        flavors: ['에이전트가 짜 둔 계획을 내가 검토', '말로 지시하면 에이전트가 주문·일정을 정리', '에이전트가 알아서 다 처리, 결과만 확인'] },
+      { intro: '출근/시작. 에이전트가 교통·일정·메시지를 미리 정리해 두고, 나는 우선순위만 승인한다.',
+        flavors: ['에이전트 제안을 보며 내가 직접 조율', 'AI 비서에게 말로 우선순위를 다시 지시', 'AI 비서가 일정·이동·연락을 통째로 처리'] },
+      { intro: '핵심 업무 시간. AI 에이전트 팀이 자료 조사와 초안을 나눠 맡고, 사람은 검토와 결정에 집중한다.',
+        flavors: ['자료는 내가 보고 초안만 AI에게 요청', 'AI가 수집·초안을 맡고 내가 검증', 'AI 에이전트가 조사·작성·검토까지 전담'] },
+      { intro: '점심시간. AI가 내 건강 기록과 취향, 주변 대기 상황까지 비교해 메뉴를 제안한다.',
+        flavors: ['동료와 직접 걸어 나가서 고름', 'AI 추천을 참고해 내가 주문', 'AI가 식단·주문·결제까지 한 번에 처리'] },
+      { intro: '돌발 상황. AI가 음성·문자 패턴으로 피싱을 경고하지만, 경고를 볼지 말지와 최종 결정은 사람의 몫이다.',
+        flavors: ['의심되면 말로 물어 직접 확인', 'AI 경고를 보고 공식 창구로 재확인', 'AI 판단을 믿고 결제·응대를 위임'] },
+      { intro: '저녁. 에이전트가 하루 일지와 내일 준비를 초안으로 남겨 두고, 나는 말투와 방향만 고친다.',
+        flavors: ['일지는 직접 쓰고 AI는 맞춤법만', 'AI 초안을 다듬어 내 것으로 저장', 'AI가 일지·준비물·알림까지 독점 처리'] }
+    ]
+  },
+  {
+    id: 'e2035', year: 2035, name: '2035 로봇·자율화 공존', short: '2035', sub: '로봇·자율화 공존',
+    tagline: '로봇과 자율 설비가 반복 작업을 담당. 사람은 품질과 예외 상황을 책임.',
+    bias: [1, 0, 1, -1, 0],
+    scenes: [
+      { intro: '2035년의 아침. 가정용 로봇과 자율 가전이 집안일을 나눠 맡고, 자율주행 차량이 출발 시간에 맞춰 문 앞에 선다.',
+        flavors: ['홈 로봇 옆에서 손으로 함께 챙김', '로봇·에이전트에게 할 일을 나눠 지시', '집 전체 자동화에 맡기고 여유를 즐김'] },
+      { intro: '출근/시작. 현장에는 로봇과 자율 설비가 먼저 움직이고, 사람은 관리자로서 이상 징후를 확인한다.',
+        flavors: ['자율 설비를 멈추고 직접 확인', '로봇 동선을 점검하고 예외만 조정', '자율 관제에 맡기고 관제실 화면만 봄'] },
+      { intro: '핵심 업무 시간. 반복 작업은 로봇과 자율 소프트웨어가 처리하고, 사람은 품질과 예외 상황을 책임진다.',
+        flavors: ['핵심 부분만 사람 손으로 직접 처리', '로봇·AI가 맡고 사람은 품질 검수', '자동화 파이프라인에 통째로 맡김'] },
+      { intro: '점심시간. 로봇이 조리·배달을 맡고, AI가 영양과 비용을 함께 계산해 준다.',
+        flavors: ['직접 조리하거나 걸어 나가 식사', '로봇 배달을 쓰고 나는 골라 먹음', '로봇 조리·배달·식단에 전부 맡김'] },
+      { intro: '돌발 상황. 딥페이크 음성·영상과 자동 생성 사기가 일상화돼, "확인하는 절차"가 가장 비싼 기술이 됐다.',
+        flavors: ['사람을 직접 만나 얼굴 보고 확인', 'AI 보안 경고·영상 검증 도구로 재확인', '자동 응대 시스템에 판단까지 위임'] },
+      { intro: '저녁. 로봇 설비가 마무리 작업을 대신해 주지만, 사람과의 관계와 취향은 여전히 직접 챙겨야 한다.',
+        flavors: ['마무리는 직접 손으로 하며 하루를 정리', '로봇과 역할을 나누고 나는 관계에 집중', '로봇·자동화에 맡기고 알림만 받음'] }
+    ]
+  },
+  {
+    id: 'e2045', year: 2045, name: '2045 초미래 완전 자동화', short: '2045', sub: '초미래 완전 자동화',
+    tagline: '도시와 집이 스스로 돌아감. 사람은 "무엇을 왜 할지"만 정한다.',
+    bias: [1, 0, 2, -1, -1],
+    scenes: [
+      { intro: '2045년의 아침. 집 전체가 하나의 자동화 시스템처럼 움직이고, AI는 말하기 전에 필요한 것을 먼저 준비한다.',
+        flavors: ['자동화를 잠시 멈추고 직접 챙김', 'AI 가정 비서를 지휘하며 취향만 지정', '모든 것을 AI에 위임하고 알림만 받음'] },
+      { intro: '출근/시작. 도시와 시설이 자율로 돌아가고, 사람은 "무엇을 왜 할지"만 정하면 된다.',
+        flavors: ['자율 시스템을 직접 점검하고 지시', 'AI에게 목표만 주고 과정은 맡김', '완전 자율 운행에 모든 동선을 위임'] },
+      { intro: '핵심 업무 시간. 완전 자동화 파이프라인이 기획·실행·검수를 통째로 처리하고, 사람은 방향과 가치를 정한다.',
+        flavors: ['결과를 내 손으로 다시 검토', 'AI 파이프라인을 지휘하며 기준을 정함', '기획·실행·검수까지 전부 자동화에 위임'] },
+      { intro: '점심시간. 개인 AI가 건강·기호·일정까지 모두 계산해 식사를 준비한다.',
+        flavors: ['직접 만들어 먹거나 사람과 함께 외식', 'AI 추천 식단을 고르고 준비는 맡김', '개인 영양 AI가 식사까지 전담'] },
+      { intro: '돌발 상황. 상시 감시 AI가 위협을 먼저 차단하지만, AI 판단을 그대로 믿을지 사람이 검문할지가 갈림길이다.',
+        flavors: ['의심되면 모든 자동화를 멈추고 직접 확인', 'AI 보안 판단을 검토한 뒤 결정', '상시 감시 AI에 판단과 대응을 모두 맡김'] },
+      { intro: '저녁. 하루가 자동으로 정리되고, 남는 시간에 무엇을 할지는 오롯이 사람의 선택이다.',
+        flavors: ['남는 시간을 사람과의 대화·손작업에 씀', 'AI가 정리한 하루를 확인하고 방향만 조정', '자동화가 하루를 끝내고 나는 소비만 함'] }
+    ]
+  }
+];
+
+var ROLES = [
+  {
+    id: 'office', name: '사무·직장', emoji: '💼', sub: '보고서·회의',
+    scenes: [
+      { t: '메시지 37개와 오전 보고',
+        text: '눈을 뜨자마자 밀린 업무 메신저 37개가 쌓여 있다. 오전 10시에 보고 자료 마감이 걸려 있다.',
+        choices: [
+          { l: '알람 듣고 직접 일어나 메시지를 하나씩 읽으며 하루를 정리한다', d: [1, 1, -1, 2, 3] },
+          { l: '중요한 메시지만 추려 요약하게 하고 아침 계획을 세운다', d: [5, 5, 3, 1, 1] },
+          { l: '메시지 답장과 일정 조율을 전부 자동화에 맡기고 늦잠을 잔다', d: [8, 7, 7, -2, -2] }
+        ] },
+      { t: '회의가 30분 당겨졌다',
+        text: '출근길, 상사가 오전 회의를 30분 당겨 달라는 메시지를 보냈다. 자료 준비 시간이 빠듯하다.',
+        choices: [
+          { l: '직접 전화로 상사와 우선순위를 다시 맞춘다', d: [0, 0, -1, 3, 4] },
+          { l: 'AI 비서로 30분 압축 일정을 다시 짜고 확인 메일을 보낸다', d: [5, 5, 3, 2, 1] },
+          { l: 'AI가 회의 참석과 자료 설명까지 대신하게 한다', d: [7, 6, 7, -3, -3] }
+        ] },
+      { t: '흩어진 실적 데이터 세 파일',
+        text: '오전 보고서 작성. 지난달 실적 데이터가 세 파일에 흩어져 있고, 숫자 하나가 틀리면 회의가 길어진다.',
+        choices: [
+          { l: '직접 엑셀로 취합하고 숫자를 손으로 검증한다', d: [1, 0, -2, 4, 2] },
+          { l: 'AI로 초안을 뽑고 내가 핵심 수치와 논리를 검증한다', d: [6, 6, 3, 3, 1] },
+          { l: 'AI가 데이터 수집부터 보고·발표까지 전부 맡는다', d: [8, 8, 8, -3, -2] }
+        ] },
+      { t: '동료가 공유한 맛집 링크',
+        text: '점심시간, 동료들이 새로 생긴 사내 식당 메뉴 이야기를 하며 AI 추천 맛집 링크를 공유한다.',
+        choices: [
+          { l: '동료와 직접 산책하며 근처 식당을 함께 찾아간다', d: [0, 1, -1, 2, 4] },
+          { l: 'AI에게 취향에 맞는 메뉴를 추천받아 빠르게 주문한다', d: [4, 4, 2, 1, 1] },
+          { l: 'AI가 식단·영양·결제까지 맞춰 점심을 알아서 준비한다', d: [6, 6, 6, 0, -2] }
+        ] },
+      { t: '대표 이름으로 온 결제 요청',
+        text: '점심 직후, 대표 이름으로 "급하게 결제 승인해 달라"는 메시지가 왔다. 발신 번호는 낯설다.',
+        choices: [
+          { l: '대표에게 직접 전화해 사실을 확인하고 보안팀에 신고한다', d: [0, -1, -1, 6, 3] },
+          { l: 'AI 피싱 탐지 결과를 확인하고 공식 창구로 재확인한다', d: [3, 3, 2, 5, 1] },
+          { l: '바쁘니 AI 비서가 판단해 결제를 진행하게 맡긴다', d: [5, 4, 7, -6, -2] }
+        ] },
+      { t: '남은 일지와 내일 회의 준비',
+        text: '퇴근 무렵, 내일 오전 회의 준비와 오늘 업무 일지 정리가 남아 있다.',
+        choices: [
+          { l: '일지를 직접 쓰며 오늘의 배운 점을 정리하고 퇴근한다', d: [1, 0, -1, 2, 4] },
+          { l: 'AI가 일지 초안을 쓰면 내가 다듬어 저장하고 퇴근한다', d: [5, 5, 3, 2, 1] },
+          { l: '일지와 회의 준비를 전부 자동화에 맡기고 알림만 받는다', d: [7, 7, 7, -1, -1] }
+        ] }
+    ]
+  },
+  {
+    id: 'hospital', name: '병원·현장 관리', emoji: '🏥', sub: '예약·주차·정산',
+    scenes: [
+      { t: '외래 120건과 정기권 만료 안내',
+        text: '출근 전, 오늘 외래 예약 120건과 주차장 정기권 만료 안내가 대기 중이다.',
+        choices: [
+          { l: '직접 출근해 예약표와 주차 명단을 대조하며 하루를 연다', d: [1, 1, -1, 2, 3] },
+          { l: 'AI 접수 비서가 우선순위를 정리해 주면 내가 확인한다', d: [5, 5, 3, 2, 1] },
+          { l: '예약·주차 안내·호출까지 전부 자동 응대로 맡긴다', d: [7, 7, 7, -2, -2] }
+        ] },
+      { t: '주차장 입구 정체와 인식 오류',
+        text: '현장 순찰. 주차장 입구에서 차량이 길게 막혀 있고, 정기권 인식 오류 차량이 몇 대 보인다.',
+        choices: [
+          { l: '직접 정자에 서서 차량을 유도하고 수동으로 개방한다', d: [0, 0, -1, 3, 3] },
+          { l: 'AI 관제 화면이 짚어 준 오류 차량부터 우선 처리한다', d: [5, 4, 3, 2, 1] },
+          { l: '로봇·자동 관제가 알아서 처리하게 두고 관제실만 지켜본다', d: [7, 6, 7, -1, -2] }
+        ] },
+      { t: '정기권 349건 월말 정산',
+        text: '월말 정산. 정기권 349건의 미납·만료·등록해지 내역을 대조해야 한다. 한 건만 잘못돼도 민원이 온다.',
+        choices: [
+          { l: '건별로 직접 대조하고 애매한 건은 고객에게 확인 전화한다', d: [1, 0, -2, 4, 3] },
+          { l: 'AI가 불일치 항목만 뽑아 주면 내가 확인해 처리한다', d: [6, 5, 3, 3, 1] },
+          { l: '정산·문자 안내·환불 판단까지 자동화에 넘긴다', d: [8, 7, 7, -4, -2] }
+        ] },
+      { t: '병원 앞 식당가 점심 피크',
+        text: '점심시간. 병원 앞 식당가가 붐비고, 동료가 오늘 뭐 먹을지 묻는다.',
+        choices: [
+          { l: '직접 발품 팔아 줄이 짧은 집을 찾는다', d: [0, 1, -1, 2, 3] },
+          { l: 'AI 추천으로 대기 짧은 식당을 미리 잡는다', d: [4, 4, 2, 1, 1] },
+          { l: 'AI가 주문·결제·픽업 시간까지 맞춰 준다', d: [6, 6, 6, 0, -2] }
+        ] },
+      { t: '보호자를 사칭한 개인정보 요구',
+        text: '환자 보호자인 척하는 전화가 와서 "보호자 확인을 위해 주민등록번호를 불러 달라"고 한다.',
+        choices: [
+          { l: '공식 대표번호로 병원 접수처에 확인하고 개인정보를 주지 않는다', d: [0, -1, -1, 6, 3] },
+          { l: 'AI 통화 분석 경고를 참고해 본인 확인 절차를 다시 밟는다', d: [3, 3, 2, 5, 1] },
+          { l: '환자 불편이 없도록 AI에게 대신 응대하게 하고 정보를 넘긴다', d: [5, 4, 7, -6, -3] }
+        ] },
+      { t: '교대 인수인계와 내일 주차 행사',
+        text: '교대 시간. 오늘 특이사항과 내일 주차 행사 일정을 후임에게 인수인계해야 한다.',
+        choices: [
+          { l: '직접 인수인계 노트를 쓰고 후임과 얼굴 보고 설명한다', d: [1, 0, -1, 2, 4] },
+          { l: 'AI가 인수인계 초안을 쓰면 핵심만 손봐 전달한다', d: [5, 5, 3, 2, 1] },
+          { l: '인수인계와 보고를 자동 시스템에만 맡긴다', d: [7, 7, 7, -1, -1] }
+        ] }
+    ]
+  },
+  {
+    id: 'self', name: '자영업·1인 부업', emoji: '🏪', sub: '주문·매출·마감',
+    scenes: [
+      { t: '예약 주문 12건과 원두 재고 알림',
+        text: '동네 카페 겸 가게. 눈 뜨자마자 예약 주문 12건과 원두 재고 알림이 휴대폰을 채운다.',
+        choices: [
+          { l: '직접 주문표를 확인하고 재고를 세며 매장을 연다', d: [1, 1, -1, 2, 3] },
+          { l: 'AI 주문 비서가 정리한 목록을 보며 빠르게 준비한다', d: [5, 5, 3, 2, 1] },
+          { l: '주문·재고 발주·포장까지 전부 자동으로 돌린다', d: [8, 7, 7, -2, -2] }
+        ] },
+      { t: '단골이 부탁한 신메뉴 홍보',
+        text: '오픈 직전, 단골이 새 메뉴를 SNS에 올릴 사진과 문구를 부탁했다.',
+        choices: [
+          { l: '직접 폰으로 찍고 내 말투로 문구를 쓴다', d: [1, 0, -1, 2, 4] },
+          { l: 'AI로 사진 보정과 문구 초안을 받고 내가 고친다', d: [5, 5, 3, 2, 1] },
+          { l: 'AI가 사진·영상·업로드·댓글 응대까지 전부 한다', d: [7, 7, 7, -1, -3] }
+        ] },
+      { t: '매출 20% 하락, 재료비 상승',
+        text: '오후 매출이 어제보다 20% 떨어졌다. 단골 발길도 줄고 재료비는 올랐다.',
+        choices: [
+          { l: '손님에게 직접 물어보고 장부를 펴 놓고 원인을 찾는다', d: [0, 0, -2, 3, 4] },
+          { l: 'AI 분석으로 시간대별 매출·메뉴 반응을 보고 내가 판단한다', d: [5, 5, 3, 2, 1] },
+          { l: 'AI가 가격·메뉴·홍보까지 알아서 바꾸게 맡긴다', d: [7, 7, 7, -2, -2] }
+        ] },
+      { t: '혼자 감당하는 점심 피크',
+        text: '점심 피크, 주문이 몰려 혼자서 포장과 계산을 오가야 한다.',
+        choices: [
+          { l: '주문 순서를 직접 외워 손님 얼굴 보며 응대한다', d: [1, 1, -1, 2, 3] },
+          { l: 'AI 키오스크·주문 정리를 쓰고 나는 손님 응대에 집중한다', d: [5, 5, 3, 2, 2] },
+          { l: '무인 자동 주문·결제·픽업으로 매장을 비운다', d: [7, 7, 7, -2, -2] }
+        ] },
+      { t: '가게를 사칭한 가짜 계정',
+        text: '나를 사칭한 가짜 가게 계정이 "계좌 변경 안내"를 손님들에게 보내고 있다는 연락이 왔다.',
+        choices: [
+          { l: '직접 본인 명의로 사과 공지하고 경찰·플랫폼에 신고한다', d: [0, -1, -1, 6, 3] },
+          { l: 'AI 모니터링 알림을 보고 공식 계정 공지를 먼저 올린다', d: [3, 3, 2, 5, 1] },
+          { l: 'AI에게 모든 대응과 손님 응대를 넘긴다', d: [5, 4, 7, -6, -2] }
+        ] },
+      { t: '마감 후 남은 재료와 정산',
+        text: '가게 문을 닫는다. 남은 재료와 내일 발주, 하루 정산이 남았다.',
+        choices: [
+          { l: '직접 남은 재료를 보고 다음 날 장을 머릿속으로 그린다', d: [1, 0, -1, 2, 4] },
+          { l: 'AI 정산표를 받아 확인하고 발주는 내가 승인한다', d: [5, 5, 3, 2, 1] },
+          { l: '정산·발주·고객 응답까지 전부 자동으로 맡긴다', d: [7, 7, 7, -1, -2] }
+        ] }
+    ]
+  },
+  {
+    id: 'home', name: '가정·집밥 생활', emoji: '🍚', sub: '식단·장보기·살림',
+    scenes: [
+      { t: '유통기한 내일인 두부와 계란',
+        text: '가족 3인분 아침. 냉장고에 계란과 남은 나물, 유통기한이 내일인 두부가 보인다.',
+        choices: [
+          { l: '냉장고를 직접 열어 보고 눈대중으로 아침을 만든다', d: [1, 1, -1, 2, 4] },
+          { l: 'AI 식단 비서에게 "오늘 뭐 먹지"를 물어 레시피를 정한다', d: [5, 5, 3, 2, 1] },
+          { l: '자동 조리기와 식단 AI가 아침을 알아서 차린다', d: [7, 7, 6, 1, -2] }
+        ] },
+      { t: '시장 품목 12가지 가격 비교',
+        text: '오전 장보기 목록. 시장 품목 12가지 가격을 비교해야 한다.',
+        choices: [
+          { l: '직접 시장에 가서 눈으로 고르고 흥정한다', d: [0, 1, -1, 3, 4] },
+          { l: 'AI 장보기 도우미가 최저가를 비교해 주면 내가 고른다', d: [5, 5, 3, 2, 1] },
+          { l: '새벽 배송 자동 구독에 맡기고 냉장고가 알아서 채운다', d: [8, 7, 7, -2, -2] }
+        ] },
+      { t: '8가지 재료 손질과 반찬 준비',
+        text: '오후 반찬 준비. 8가지 재료를 손질해야 하는데 시간이 부족하다.',
+        choices: [
+          { l: '칼 들고 직접 손질하며 가족과 이야기꽃을 피운다', d: [1, 0, -2, 3, 4] },
+          { l: 'AI 레시피 안내와 자동 손질 기구를 쓰고 핵심은 직접 한다', d: [6, 5, 3, 2, 2] },
+          { l: '자동 조리 로봇에 전부 맡기고 나는 결과만 본다', d: [8, 7, 7, 0, -4] }
+        ] },
+      { t: '"간식 뭐 있어?"',
+        text: '점심 메뉴가 생각보다 일찍 끝났다. 아이가 "간식 뭐 있어?"라고 묻는다.',
+        choices: [
+          { l: '집에 있는 재료로 간식을 같이 만든다', d: [1, 1, -1, 2, 4] },
+          { l: 'AI 추천 간식을 고르고 재료는 함께 준비한다', d: [5, 5, 3, 2, 1] },
+          { l: '간식까지 자동으로 나오는 AI 주방에 맡긴다', d: [6, 6, 6, 1, -2] }
+        ] },
+      { t: '가족 이름이 정확한 영양제 링크',
+        text: '문자로 "건강검진 대비 무료 영양제" 링크가 왔다. 가족 이름이 정확히 적혀 있다.',
+        choices: [
+          { l: '병원·관공서에 직접 전화해 확인하고 링크를 누르지 않는다', d: [0, -1, -1, 6, 3] },
+          { l: 'AI 검사 경고를 참고해 공식 앱에서 혜택 여부를 확인한다', d: [3, 3, 2, 5, 1] },
+          { l: '할인 큰데 가족 이름도 맞으니 주소 정보를 입력해 둔다', d: [5, 4, 7, -6, -3] }
+        ] },
+      { t: '설거지와 내일 도시락',
+        text: '저녁 식사 후 설거지와 내일 도시락 준비가 남았다.',
+        choices: [
+          { l: '가족과 나눠 설거지하고 내일 도시락을 함께 싼다', d: [1, 0, -1, 2, 4] },
+          { l: '식기세척기와 AI 식단으로 도시락을 빠르게 준비한다', d: [5, 5, 3, 2, 1] },
+          { l: '설거지 로봇과 자동 도시락에 전부 맡긴다', d: [7, 7, 7, 0, -2] }
+        ] }
+    ]
+  },
+  {
+    id: 'retired', name: '은퇴 후 라이프', emoji: '🌿', sub: '건강·모임·여유',
+    scenes: [
+      { t: '운동·약 복용·병원 예약',
+        text: '은퇴 3년 차. 아침 운동과 약 복용 시간, 병원 예약 일정을 챙겨야 한다.',
+        choices: [
+          { l: '직접 알람 보고 아침 산책 겸 약국에 다녀온다', d: [1, 1, -1, 2, 4] },
+          { l: 'AI 건강 비서 알림을 보며 운동·약 시간을 맞춘다', d: [5, 5, 3, 2, 1] },
+          { l: '스마트 워치와 AI가 약 복용·운동까지 전부 관리한다', d: [7, 7, 6, 1, -2] }
+        ] },
+      { t: '흐린 날의 등산 모임',
+        text: '오전, 동호회 사람들과 등산 모임이 있다. 하늘에 먹구름이 끼어 있다.',
+        choices: [
+          { l: '직접 날씨를 보고 모임 친구들에게 전화로 물어 결정한다', d: [0, 1, -1, 3, 4] },
+          { l: 'AI 날씨 도우미의 강수 확률을 보고 친구들과 코스를 정한다', d: [5, 4, 2, 2, 1] },
+          { l: 'AI가 날씨·코스·예약을 판단해 모임을 하루 종일 알아서 짠다', d: [7, 6, 6, 0, -2] }
+        ] },
+      { t: '손주 화상통화와 텃밭, 문화센터 신청',
+        text: '오후에는 손주와 화상통화를 하고, 집 텃밭 손질과 문화센터 신청도 남았다.',
+        choices: [
+          { l: '손주 얼굴을 직접 보고, 텃밭도 흙을 만지며 돌본다', d: [0, 1, -2, 3, 5] },
+          { l: 'AI 일정 도우미로 문화센터 신청을 마치고 손주와 통화한다', d: [5, 5, 3, 2, 2] },
+          { l: '모든 신청과 통화 일정까지 AI가 대신 처리한다', d: [7, 7, 7, -1, -3] }
+        ] },
+      { t: '낯선 곳에서의 점심 약속',
+        text: '점심 약속 장소가 낯선 곳이다. 길을 찾고 식당을 골라야 한다.',
+        choices: [
+          { l: '지도 앱을 보며 가는 길에 이웃에게 물어 찾아간다', d: [0, 1, -1, 3, 4] },
+          { l: 'AI가 길 안내와 어르신 추천 식당을 짚어 준다', d: [5, 4, 3, 2, 1] },
+          { l: '자율주행 셔틀이 목적지·예약·주문까지 알아서 처리한다', d: [7, 6, 6, 0, -2] }
+        ] },
+      { t: '손자 목소리와 똑같은 급전 전화',
+        text: '손자의 목소리와 똑같은 전화가 와서 "사고 나서 급하게 300만 원이 필요하다"고 한다.',
+        choices: [
+          { l: '끊고 손자에게 평소 번호로 직접 전화해 확인한다', d: [0, -1, -1, 7, 4] },
+          { l: 'AI 음성 경고를 확인하고 가족에게 공식 번호로 재확인한다', d: [3, 3, 2, 5, 1] },
+          { l: '다급하니 말한 계좌로 바로 송금한다', d: [5, 4, 7, -7, -3] }
+        ] },
+      { t: '건강 수첩과 이웃 안부',
+        text: '저녁 시간, 오늘 하루 건강 기록을 남기고 이웃에게 안부를 전하고 싶다.',
+        choices: [
+          { l: '직접 수첩에 기록하고 이웃에게 전화로 안부를 묻는다', d: [0, 0, -1, 2, 5] },
+          { l: 'AI가 건강 기록 초안을 정리하면 내가 확인해 저장한다', d: [5, 5, 3, 2, 1] },
+          { l: '건강 기록과 안부 연락까지 AI가 대신 보낸다', d: [7, 7, 7, 0, -3] }
+        ] }
+    ]
+  },
+  {
+    id: 'creative', name: '창작·취미·학습', emoji: '🎨', sub: '작품·연습·전시',
+    scenes: [
+      { t: '유튜브 강의 과제와 복습',
+        text: '주말 취미로 시작한 그림과 글쓰기. 오늘은 유튜브 강의 과제가 있다.',
+        choices: [
+          { l: '직접 노트 펴고 어제 배운 것을 손으로 복습한다', d: [1, 1, -1, 2, 4] },
+          { l: 'AI 학습 도우미에게 간단 요약을 받아 복습한다', d: [5, 5, 3, 2, 1] },
+          { l: 'AI가 강의 요약·과제·노트까지 전부 대신 정리한다', d: [7, 7, 7, 0, -3] }
+        ] },
+      { t: '한 달 뒤 전시회 주제 정하기',
+        text: '작품 전시·발표회가 한 달 뒤다. 주제를 정해야 하는데 머릿속이 하얗다.',
+        choices: [
+          { l: '동네를 산책하며 내 눈으로 소재를 찾는다', d: [0, 1, -1, 2, 5] },
+          { l: 'AI 브레인스토밍으로 아이디어 10개를 받아 내 것을 고른다', d: [5, 5, 3, 2, 1] },
+          { l: 'AI가 주제부터 완성 작품까지 만들어 준다', d: [7, 7, 7, 0, -4] }
+        ] },
+      { t: '마감 전날, 마음에 안 드는 색감과 문장',
+        text: '작품 마감 전날. 색감과 문장이 계속 마음에 안 든다.',
+        choices: [
+          { l: '밤새 직접 붓질하고 문장을 고친다', d: [0, 0, -2, 2, 4] },
+          { l: 'AI가 고칠 점을 제안하면 내가 고르고 손으로 반영한다', d: [5, 5, 3, 2, 2] },
+          { l: 'AI가 완성본을 다시 만들어 내 이름으로 낸다', d: [8, 7, 7, 0, -4] }
+        ] },
+      { t: '서점과 미술용품점 순례',
+        text: '점심시간, 궁금한 재료가 생겨 서점과 미술용품점에 들르려 한다.',
+        choices: [
+          { l: '직접 발로 서점을 돌며 책장을 넘겨 본다', d: [0, 1, -1, 2, 4] },
+          { l: 'AI 검색으로 필요한 책·재료를 미리 확인하고 간다', d: [4, 4, 2, 1, 1] },
+          { l: 'AI가 인터넷 주문과 강의 신청까지 다 처리한다', d: [6, 6, 6, 0, -2] }
+        ] },
+      { t: '내 문체를 베낀 가짜 환불 링크',
+        text: '내 이름으로 "수강료 환불 가능" 링크가 동호회 단톡방에 뿌려진다. 실제 내 글을 베낀 문체다.',
+        choices: [
+          { l: '단톡방에 직접 "내가 보낸 적 없다"고 알리고 운영자에게 신고한다', d: [0, -1, -1, 6, 4] },
+          { l: 'AI 탐지 결과를 참고해 공식 공지로 바로잡는다', d: [3, 3, 2, 5, 1] },
+          { l: '내 이름으로 도용됐을 뿐이니 무시하고 넘어간다', d: [5, 4, 7, -6, -2] }
+        ] },
+      { t: '완성한 작품을 올리기 전',
+        text: '저녁, 오늘 만든 작품을 다듬어 올리려 한다.',
+        choices: [
+          { l: '직접 캡션을 쓰고 지인에게 보여 주며 피드백을 받는다', d: [0, 0, -1, 2, 5] },
+          { l: 'AI가 캡션 초안을 주면 내 표현으로 고쳐 올린다', d: [5, 5, 3, 2, 1] },
+          { l: 'AI가 캡션·업로드·댓글 응대까지 전부 맡는다', d: [7, 7, 7, 0, -3] }
+        ] }
+    ]
+  }
+];
+
+var TYPES = {
+  commander: {
+    id: 'commander', name: '지휘관형', emoji: '🧭',
+    line: 'AI를 부하처럼 부려 시간과 성과를 챙기는 유형',
+    desc: '하고 싶은 일을 분명히 시키고, AI가 만든 결과는 내가 검토해 결정했어요. 시간 절약과 편리함이 크게 올랐고, 보안과 인간미도 무너뜨리지 않았어요.',
+    tip: '다음에는 AI가 맡은 판단의 근거를 한 번 더 확인해 보세요. 지휘관의 힘은 검증에서 나와요.'
+  },
+  balanced: {
+    id: 'balanced', name: '균형형', emoji: '⚖️',
+    line: '사람과 AI 사이에서 중심을 잡는 유형',
+    desc: 'AI가 편한 곳과 사람이 직접 해야 할 곳을 상황에 따라 나눠 썼어요. 어느 한쪽으로도 치우치지 않은, 오래 갈 수 있는 방식이에요.',
+    tip: '잘 쓰는 곳과 직접 해야 할 곳을 나만의 기준 한 줄로 정해 두면 더 단단해져요.'
+  },
+  over: {
+    id: 'over', name: '과몰입형', emoji: '🤖',
+    line: '편리함을 좇다 판단까지 AI에 맡기기 쉬운 유형',
+    desc: '시간은 크게 벌었지만 AI 의존도가 높아지고 보안과 인간미가 줄었어요. 편리함이 커질수록 마지막 결정을 누가 하는지가 중요해져요.',
+    tip: '돈·개인정보·건강처럼 되돌리기 어려운 결정만큼은 AI를 믿기 전에 사람이 마지막 확인을 맡아 보세요.'
+  },
+  cautious: {
+    id: 'cautious', name: '신중형', emoji: '🛡️',
+    line: '속도보다 확인과 안전을 먼저 챙기는 유형',
+    desc: '링크·송금·개인정보 앞에서 한 번 더 확인하는 습관이 몸에 배어 있어요. 대신 AI가 줄여 줄 수 있는 시간은 조금 남겨 두었어요.',
+    tip: '안전한 습관은 그대로 두고, 반복 업무 하나만 AI에 맡겨 시간을 확보해 보세요.'
+  },
+  human: {
+    id: 'human', name: '인간중심형', emoji: '❤️',
+    line: '기술보다 사람의 손길과 관계를 지키는 유형',
+    desc: '직접 손대고 얼굴을 보고 이야기하는 시간을 아끼지 않았어요. 사람과의 관계와 취향이 가장 큰 자산이 된 유형이에요.',
+    tip: 'AI로 아낄 수 있는 시간을 계산해 보고, 아낀 시간을 사람에게 더 써 보세요.'
+  }
+};
+
+var QUIZ_CATS = {
+  phish: { label: '문자·카톡 피싱', emoji: '📱', short: '피싱', tip: '문자 속 링크·계좌·앱 설치 요구를 먼저 의심하고, 공식 번호로 직접 전화해 확인하는 습관을 들여요.' },
+  compare: { label: '가짜 뉴스·후기 비교', emoji: '📰', short: '가짜 글', tip: '출처·구체적 수치·단점이 있는지 비교하고, 과장과 단정 표현을 의심해요.' },
+  ad: { label: '투자·건강 과장 광고', emoji: '📣', short: '과장 광고', tip: '수익·완치·100% 보장 문구를 만나면 금융감독원·식약처 같은 공식 기관에서 등록 정보를 확인해요.' },
+  action: { label: '실전 대처', emoji: '🚨', short: '대처', tip: '다급할수록 통화를 끊고, 기존에 알고 있던 번호나 공식 번호로 직접 확인해요.' }
+};
+var QUIZ_CAT_ORDER = ['phish', 'compare', 'ad', 'action'];
+
+var ROLE_KW = {
+  office: ['사무', '직장', '회사', '오피스', '보고서', '엑셀', '팀장', '대리', '공무원', '은행', '사무직', '직원', '기획'],
+  hospital: ['병원', '의료', '간호', '간호사', '의사', '약사', '주차', '현장', '관리', '보안', '물류', '시설', '접수', '원무'],
+  self: ['카페', '사장', '가게', '식당', '매장', '자영업', '부업', '프리랜서', '자영', '창업', '베이커리', '미용실', '꽃집', '편의점', '가맹'],
+  home: ['가정', '주부', '집밥', '육아', '요리', '살림', '엄마', '아빠', '집', '반찬', '장보기', '주방'],
+  retired: ['은퇴', '노후', '시니어', '할머니', '할아버지', '텃밭', '복지', '실버', '시골', '농사', '손주', '노인'],
+  creative: ['창작', '그림', '글쓰기', '음악', '학습', '공부', '취미', '강의', '유튜브', '사진', '영상', '독서', '미술', '피아노', '기타', '작가', '글']
+};
+var ERA_KW = {
+  e2026: ['현재', '지금', '2026', '요즘', '오늘'],
+  e2030: ['에이전트', '비서', '챗봇', '2030'],
+  e2035: ['로봇', '자율', '자율주행', '공존', '2035'],
+  e2045: ['초미래', '완전', '자동화', '2045', '미래']
+};
+/* ============================================================
+   진짜 vs AI 판별 퀴즈 — 4유형 × 10문제 = 40문제
+   kind: bubble(문자·카톡) / ab(가짜 글 비교) / ad(과장 광고) / action(실전 대처)
+   [[...]] = 답을 고른 뒤 형광 하이라이트로 표시할 구절
+   {slot} = 문항 내 랜덤 변수 (기관명·금액·날짜·시간 등)
+   ============================================================ */
+var QUESTIONS = [
+  /* ---------------- 1. 문자·카톡 피싱 (10) ---------------- */
+  {
+    id: 'p01', cat: 'phish', kind: 'bubble', title: '병원 진료 예약 확인 문자',
+    prompt: '이 병원 예약 문자는 진짜 안내일까요, AI 피싱일까요?',
+    sender: { avatar: '🏥', name: '{org} 예약센터', number: '010-****-4821' },
+    messages: [
+      { who: 'them', text: '[{org}] {date} {time} 진료 예약이 접수되었습니다. [[예약 확인서 확인 → {url}]]' },
+      { who: 'them', text: '[[오늘 안에 확인하지 않으면 예약이 자동 취소됩니다.]]' }
+    ],
+    options: ['진짜 안내', 'AI 피싱·가짜'], answer: 1,
+    slots: { org: ['부평힘찬병원', '주안성모의원', '인천세종병원'], date: ['12월 23일', '12월 24일', '12월 26일'], time: ['오전 10시', '오후 2시', '오후 3시 30분'], url: ['bit.ly/3xK9q', 'hosp-check.kr/7f2', 'shorturl.at/ab12'] },
+    explain: '병원은 예약 확인서를 가리키는 단축 링크를 문자로 보내지 않아요. 링크와 기한 압박이 보이면 가짜를 의심하세요.',
+    action: '링크를 누르지 말고 병원 대표번호로 직접 전화해 예약을 확인합니다.'
+  },
+  {
+    id: 'p02', cat: 'phish', kind: 'bubble', title: '택배 주소 불일치 안내',
+    prompt: '이 택배 문자는 진짜 안내일까요, AI 피싱일까요?',
+    sender: { avatar: '📦', name: '{courier} 고객센터', number: '070-****-3182' },
+    messages: [
+      { who: 'them', text: '고객님, 소포가 [[주소 불일치로 보류]]되었습니다.' },
+      { who: 'them', text: '[[주소 확인 후 재배송 신청 → {url}]]' },
+      { who: 'them', text: '[[오늘 {hour} 전까지 미신청 시 자동 반송됩니다.]]' }
+    ],
+    options: ['진짜 안내', 'AI 피싱·가짜'], answer: 1,
+    slots: { courier: ['CJ대한통운', '한진택배', '롯데택배'], hour: ['18시', '17시', '20시'], url: ['cj-check.com/1a2', 'parcel-fix.kr/9k', 'bit.ly/4zTq'] },
+    explain: '택배사는 주소 확인을 단축 링크로 유도하고 기한을 압박하지 않아요. 운송장 번호로 공식 앱에서 조회해야 해요.',
+    action: '운송장 번호를 들고 택배사 공식 앱이나 홈페이지에서 직접 조회합니다.'
+  },
+  {
+    id: 'p03', cat: 'phish', kind: 'bubble', title: "'엄마'라는 이름으로 온 메시지",
+    prompt: '이 메시지는 진짜 가족일까요, AI·사칭 피싱일까요?',
+    sender: { avatar: '💬', name: '엄마', number: '010-****-7702' },
+    messages: [
+      { who: 'them', text: '나야, 폰이 고장 나서 이 번호로 연락해.' },
+      { who: 'them', text: '[[급하게 {amt}만 송금해 줄 수 있어?]] 나중에 바로 갚을게.' }
+    ],
+    options: ['진짜 가족', 'AI·사칭 피싱'], answer: 1,
+    slots: { amt: ['120만 원', '150만 원', '80만 원'] },
+    explain: '가족이라도 새 번호로 급전을 요청하면 사칭일 수 있어요. 기존에 알고 있던 번호로 직접 확인해야 해요.',
+    action: '평소 쓰던 번호로 직접 전화해 본인인지 확인하고, 가족끼리 정한 암구호를 묻습니다.'
+  },
+  {
+    id: 'p04', cat: 'phish', kind: 'bubble', title: '주차위반 과태료 미납 안내',
+    prompt: '이 과태료 문자는 진짜 통지일까요, 피싱일까요?',
+    sender: { avatar: '🚨', name: '교통법규 위반 통지', number: '02-***-****' },
+    messages: [
+      { who: 'them', text: '[주차위반 과태료 안내] [[{amt} 미납으로 차량 압류가 예고]]되었습니다.' },
+      { who: 'them', text: '[[납부는 아래 링크에서 {date}까지 → {url}]]' }
+    ],
+    options: ['진짜 통지', '피싱·가짜'], answer: 1,
+    slots: { amt: ['7만 원', '8만 5천 원', '9만 2천 원'], date: ['12월 23일', '12월 24일', '12월 25일'], url: ['pay-fine.kr/2c', 'traffic-pay.net/8b', 'bit.ly/3pLm'] },
+    explain: '정부·지자체 과태료는 공식 앱(정부24·교통민원24)이나 종이고지서로 확인해요. 문자 속 링크로 납부를 유도하지 않아요.',
+    action: '링크를 누르지 말고 정부24 또는 교통민원24 공식 앱에서 미납 내역을 조회합니다.'
+  },
+  {
+    id: 'p05', cat: 'phish', kind: 'bubble', title: '계좌가 잠겼다는 은행 문자',
+    prompt: '이 은행 문자는 진짜 보안 안내일까요, 피싱일까요?',
+    sender: { avatar: '🏦', name: '{bank} 보안센터', number: '1577-****' },
+    messages: [
+      { who: 'them', text: '[[보이스피싱 의심 거래로 계좌가 일시 잠겼습니다.]]' },
+      { who: 'them', text: '[[3분 안에 본인 확인을 완료하지 않으면 거래가 영구 정지됩니다. → {url}]]' }
+    ],
+    options: ['진짜 은행 안내', '피싱·가짜'], answer: 1,
+    slots: { bank: ['KB국민은행', '신한은행', '하나은행'], url: ['bank-safe.kr/3d', 'kb-cert.net/7x', 'bit.ly/2Kwq'] },
+    explain: '은행은 문자 링크로 본인 확인이나 앱 설치를 요구하지 않아요. 시간을 재촉하는 문구는 전형적인 피싱 신호예요.',
+    action: '링크를 누르지 말고 은행 공식 앱 또는 카드·통장 뒤편의 대표번호로 직접 전화합니다.'
+  },
+  {
+    id: 'p06', cat: 'phish', kind: 'bubble', title: '카드 결제 승인 알림',
+    prompt: '이 카드 승인 알림은 진짜일까요, 가짜일까요?',
+    sender: { avatar: '💳', name: '{card}', number: '1588-**** (카드 뒤편 번호)' },
+    messages: [
+      { who: 'them', text: '[{card}] {date} {time} {shop} {amt} 승인. [[해외 승인이 아니거나 의문 거래라면 카드 뒤편 대표번호로 문의하세요.]]' }
+    ],
+    options: ['진짜 알림', 'AI 피싱·가짜'], answer: 0,
+    slots: { card: ['신한카드', '삼성카드', '롯데카드'], date: ['12월 22일', '12월 21일', '12월 20일'], time: ['12:41', '18:07', '09:23'], shop: ['스타벅스 부평점', '이마트 주안점', 'GS25 부평역점'], amt: ['6,500원', '23,400원', '4,800원'] },
+    explain: '금액·가맹점·시간이 구체적이고, 링크 없이 카드 뒤편 번호로 확인하라고 안내해요. 이런 알림은 진짜일 가능성이 높아요.',
+    action: '의문이 들면 문자 속 번호가 아니라 카드 뒤편에 적힌 대표번호로 직접 전화해 확인합니다.'
+  },
+  {
+    id: 'p07', cat: 'phish', kind: 'bubble', title: '진료 예약 확정 안내',
+    prompt: '이 예약 확정 문자는 진짜일까요, 가짜일까요?',
+    sender: { avatar: '🏥', name: '{org} 예약센터', number: '032-***-****' },
+    messages: [
+      { who: 'them', text: '[{org}] {date} {time} {dept} 진료 예약이 확정되었습니다.' },
+      { who: 'them', text: '[[변경·취소는 병원 대표번호 또는 공식 앱에서만 가능합니다.]]' }
+    ],
+    options: ['진짜 안내', 'AI 피싱·가짜'], answer: 0,
+    slots: { org: ['부평힘찬병원', '인천세종병원', '주안성모의원'], date: ['12월 23일', '12월 24일', '12월 26일'], time: ['오전 9시 30분', '오후 2시', '오후 4시'], dept: ['내과', '정형외과', '안과'] },
+    explain: '링크·계좌·개인정보를 요구하지 않고 공식 앱과 대표번호만 안내해요. 이런 안내는 진짜일 가능성이 높아요.',
+    action: '예약 내용이 헷갈리면 병원 공식 앱이나 대표번호로 예약 내역을 확인합니다.'
+  },
+  {
+    id: 'p08', cat: 'phish', kind: 'bubble', title: '오랜만에 온 결혼 소식',
+    prompt: '이 결혼 소식 메시지는 진짜일까요, 지인 사칭일까요?',
+    sender: { avatar: '💌', name: '민수', number: '010-****-{n4}' },
+    messages: [
+      { who: 'them', text: '안녕? 나 결혼해! 폰을 바꿔서 이 번호로 연락해.' },
+      { who: 'them', text: '[[모바일 청첩장 확인하고 축의금은 이 계좌로 부탁해 → {url}]]' }
+    ],
+    options: ['진짜 지인 안내', '지인 사칭·가짜'], answer: 1,
+    slots: { n4: ['3310', '4412', '5527'], url: ['bit.ly/wed22', 'invite-card.kr/9a', 'shorturl.at/qwe1'] },
+    explain: '결혼 소식과 함께 축의금 계좌·링크를 먼저 보내고 개인적인 연락이 없으면 지인 사칭을 의심하세요.',
+    action: '지인에게 평소 전화번호로 직접 전화해 축하하고, 청첩장 링크 여부를 확인합니다.'
+  },
+  {
+    id: 'p09', cat: 'phish', kind: 'bubble', title: '긴급 생활지원금 지급 안내',
+    prompt: '이 지원금 문자는 진짜 안내일까요, 피싱일까요?',
+    sender: { avatar: '🏛️', name: '{org} 지원금 안내', number: '02-***-****' },
+    messages: [
+      { who: 'them', text: '[{org}] [[긴급 생활지원금 {amt} 지급 대상]]으로 선정되었습니다.' },
+      { who: 'them', text: '[[신청 마감 {date}까지 아래 링크에서 계좌를 등록하세요 → {url}]]' }
+    ],
+    options: ['진짜 안내', '피싱·가짜'], answer: 1,
+    slots: { org: ['부평구청', '인천광역시', '주안5동 주민센터'], amt: ['50만 원', '70만 원', '100만 원'], date: ['12월 24일', '12월 26일', '12월 30일'], url: ['gov-support.kr/2f', 'apply-aid.net/5c', 'bit.ly/4mRn'] },
+    explain: '정부·지자체 지원금은 공식 앱(정부24)이나 주민센터에서 확인해요. 문자 링크로 계좌·개인정보를 입력받지 않아요.',
+    action: '링크를 누르지 말고 정부24 공식 앱이나 가까운 주민센터에 지원 대상인지 직접 확인합니다.'
+  },
+  {
+    id: 'p10', cat: 'phish', kind: 'bubble', title: '국가 건강검진 대상자 안내',
+    prompt: '이 건강검진 안내 문자는 진짜일까요, 가짜일까요?',
+    sender: { avatar: '🩺', name: '국민건강보험공단', number: '1577-****' },
+    messages: [
+      { who: 'them', text: '[국민건강보험공단] 2026년 일반건강검진 대상자입니다.' },
+      { who: 'them', text: '검진 기관과 기간은 [[공단 홈페이지·모바일 앱(The건강보험)에서 확인]]할 수 있습니다.' },
+      { who: 'them', text: '[[공단은 문자 링크나 전화로 수수료를 요구하지 않습니다.]]' }
+    ],
+    options: ['진짜 안내', 'AI 피싱·가짜'], answer: 0,
+    explain: '안내 문구가 공식 앱·홈페이지 확인만 권하고, 링크나 계좌·수수료를 요구하지 않아요.',
+    action: '검진 대상 여부는 The건강보험 공식 앱에서 직접 확인하거나 공단 대표번호로 전화해 확인합니다.'
+  },
+
+  /* ---------------- 2. 가짜 뉴스·후기 비교 A vs B (10) ---------------- */
+  {
+    id: 'c01', cat: 'compare', kind: 'ab', title: '동네 횟집 후기',
+    prompt: '둘 중 AI가 만든 가짜 후기는?',
+    A: { text: '★★★★★ [[이 집을 모르면 인생 손해!]] 대표가 직접 [[100% 국내산 자연산만 사용]]한다고 보장해요. [[안 가면 후회합니다!]] 위치는 {addr}, 진짜 맛집 인정! #협찬 #광고' },
+    B: { text: '★★★☆☆ 회는 신선했어요. 다만 [[주말 저녁엔 40분 정도 기다렸고]], [[2인 기준 6만 원대]]였습니다. [[주차장은 가게 뒤편에 5대 정도]] 있어요. 다음엔 평일에 가 보려고요.' },
+    answer: 0,
+    slots: { addr: ['부평 시장길 12', '주안 먹자골목 5길', '부평역 북광장 앞'] },
+    explain: '과장과 느낌표가 가득하고 가격·대기·불편 같은 구체적인 경험이 하나도 없어요. 진짜 후기에는 보통 구체적인 장단점이 함께 적혀요.',
+    action: '후기가 지나치게 극찬하면 작성 시점·협찬 표기와 최근 1~3점 후기, 작성자의 다른 글을 함께 확인합니다.'
+  },
+  {
+    id: 'c02', cat: 'compare', kind: 'ab', title: '하루 커피 3잔이 암을 막는다?',
+    prompt: '둘 중 가짜 뉴스는?',
+    A: { text: '한 대학 연구팀은 커피 섭취와 일부 암 위험의 [[상관관계를 관찰]]했지만, [[인과관계는 아직 확인되지 않았다]]고 밝혔습니다. 연구 책임자는 "암 예방을 위해 섭취량을 늘리라는 뜻이 아니다"라고 강조했고, 원 논문은 {journal}에 실렸습니다.' },
+    B: { text: '[[충격! 하버드 연구진이 밝힌 숨겨진 사실!]] [[하루 커피 3잔이면 모든 암을 90% 예방]]한다고 합니다. [[의사들도 숨기고 싶어 한]] 비밀! 지금 바로 공유하세요!' },
+    answer: 1,
+    slots: { journal: ['영국 의학저널', '국제 영양학회지', '미국 예방의학회지'] },
+    explain: '출처·연구 조건 없이 "모든 암 90%"처럼 단정하고 공유를 부추기면 가짜 뉴스일 가능성이 높아요.',
+    action: '기사 속 연구 이름과 발표 기관을 검색해 원문과 보도기관을 확인합니다.'
+  },
+  {
+    id: 'c03', cat: 'compare', kind: 'ab', title: '등산화 추천 비교글',
+    prompt: '둘 중 AI가 쓴 가짜 글은?',
+    A: { text: '오늘은 등산화 추천 TOP 5를 소개해 드리겠습니다. 첫째, [[혁신적인 기술력으로 완벽한 착화감을 선사합니다.]] 둘째, [[압도적인 퍼포먼스와 탁월한 내구성을 자랑합니다.]] 셋째, 합리적인 가격과 뛰어난 품질을 갖췄습니다. 여러분의 현명한 선택을 응원합니다.' },
+    B: { text: '제가 3년 쓴 등산화는 발볼이 넓어 무리 없었지만, [[비 오는 날 암반에서는 미끄러웠어요]]. 방수 등급은 표기보다 약했고, [[300km쯤 걸으니 앞코가 조금 갈라졌습니다]]. [[평소 275를 신는다면 반 사이즈 크게]] 추천해요.' },
+    answer: 0,
+    explain: '품명·가격·사용 기간·단점 없이 "혁신적·완벽한·압도적" 같은 홍보성 형용사만 나열돼 있어요.',
+    action: '구체적인 사용 기간과 단점이 적혀 있는지, 실제 사용 사진과 가격 정보가 있는지 확인합니다.'
+  },
+  {
+    id: 'c04', cat: 'compare', kind: 'ab', title: '"지금 안 사면 후회하는 지역"',
+    prompt: '둘 중 과장·가짜 글은?',
+    A: { text: '국토교통부 실거래가 자료에 따르면 {region} 아파트 매매가는 지난 3개월간 [[0.4% 상승과 0.3% 하락을 반복]]했습니다. 공인중개사는 "[[금리와 입주 물량에 따라 변동 폭이 크다]]"고 말했습니다.' },
+    B: { text: '[[단 3일 한정!]] 전문가가 말하는 [[무조건 오를 수밖에 없는]] {region} 미래도시! [[지금 아니면 영원히 기회 없다!]] 지금 바로 상담하세요.' },
+    answer: 1,
+    slots: { region: ['부평', '송도', '주안'] },
+    explain: '"무조건 오른다·단 3일" 같은 확신과 압박은 투자 글에서 가장 위험한 신호예요. 진짜 정보는 상승과 하락을 함께 적어요.',
+    action: '국토교통부 실거래가 공개시스템이나 통계청 자료에서 직접 수치를 확인합니다.'
+  },
+  {
+    id: 'c05', cat: 'compare', kind: 'ab', title: '다이어트 보조제 후기',
+    prompt: '둘 중 가짜 후기는?',
+    A: { text: '[[먹기만 하면 2주 안에 10kg 감량!]] 저는 [[식단 운동 전혀 안 했는데]] 이 제품 하나로 끝냈어요. 부작용 없음! [[재고 얼마 없어요!]]' },
+    B: { text: '한 달 먹어 봤는데 식욕이 조금 줄어서 2kg 정도 빠졌어요. 다만 [[속이 쓰릴 때가 있었고]], [[효과는 사람마다 다를 것 같아요]]. 가격은 한 달 4만 5천 원 정도였습니다.' },
+    answer: 0,
+    explain: '식단·운동 없이 단기간 감량을 보장하고 부작용이 없다고 단정하면 과장 광고예요.',
+    action: '식약처 의약품안전나라나 식품안전나라에서 제품 표시·광고 내용을 확인합니다.'
+  },
+  {
+    id: 'c06', cat: 'compare', kind: 'ab', title: '지진 속보, 전국에 쓰나미?',
+    prompt: '둘 중 가짜 속보는?',
+    A: { text: '[[방금 대규모 지진 발생! 전국에 쓰나미 경보 발령!]] [[정부 발표까지 10분 남았으니 지금 바로 가족에게 공유하세요!]]' },
+    B: { text: '기상청은 {date} {time} 기준 {region} 해역에서 규모 {mag}의 지진이 발생했다고 밝혔습니다. [[현재까지 쓰나미 경보는 발령되지 않았고]], 진도별 흔들림은 기상청 홈페이지에서 확인할 수 있습니다.' },
+    answer: 0,
+    slots: { date: ['12월 22일', '12월 21일', '12월 20일'], time: ['17시 04분', '09시 12분', '14시 37분'], region: ['동해', '서해', '남해'], mag: ['4.2', '5.1', '3.8'] },
+    explain: '기관 이름과 발표 근거 없이 "전국·대규모"를 외치며 공유를 재촉하면 소문일 가능성이 커요.',
+    action: '기상청·재난안전포털 등 공식 긴급재난문자와 발표를 확인합니다.'
+  },
+  {
+    id: 'c07', cat: 'compare', kind: 'ab', title: '제품 리콜 소식',
+    prompt: '둘 중 가짜 정보는?',
+    A: { text: '식약처는 {product} 일부 제품(제조번호 {lot})에서 기준치를 넘는 성분이 검출돼 [[해당 번호 제품에 한해 자발적 회수]]를 진행 중이라고 밝혔습니다. [[구입처에서 환불받을 수 있습니다.]]' },
+    B: { text: '[[모든 {product}에 발암물질이 들어 있다!]] [[지금 당장 다 버리세요!]] 아무도 말해 주지 않는 충격 진실!' },
+    answer: 1,
+    slots: { product: ['건강식품 A', '유아용 물티슈', '전기찜기'], lot: ['2026-11-A', 'B7-2212', 'LOT-8841'] },
+    explain: '피해 범위를 "모든 제품"으로 넓혀 단정하고 근거·제품 번호가 없으면 자극적인 가짜 정보예요.',
+    action: '식약처나 제조사 공식 공지에서 대상 제품 번호와 회수 범위를 확인합니다.'
+  },
+  {
+    id: 'c08', cat: 'compare', kind: 'ab', title: '카페 신메뉴 후기',
+    prompt: '둘 중 AI가 쓴 가짜 후기는?',
+    A: { text: '이 카페의 신메뉴는 [[정말로 맛있습니다. 정말로 추천합니다. 정말로 최고입니다.]] 분위기도 좋고 사장님도 친절하시고 가격도 착하고 모든 것이 완벽합니다. 꼭 가보세요!' },
+    B: { text: '말차 크림이 달지 않고 진했어요. 다만 [[{price}이라 양 대비 조금 비싼 느낌]]이고, [[콘센트 있는 자리는 창가 한 자리뿐]]이었습니다. 오후 2시쯤 가니 [[{wait} 정도 기다렸어요.]]' },
+    answer: 0,
+    slots: { price: ['6,500원', '7,000원', '6,800원'], wait: ['10분', '15분', '5분'] },
+    explain: '같은 표현을 반복하고 단점이 하나도 없는 후기는 AI가 만든 글이나 대가성 후기를 의심해 볼 수 있어요.',
+    action: '같은 문장이 반복되는 후기는 작성 시점·협찬 표기와 작성자의 다른 글·사진도 함께 확인합니다.'
+  },
+  {
+    id: 'c09', cat: 'compare', kind: 'ab', title: '물, 하루 5리터 마셔야 할까?',
+    prompt: '둘 중 가짜 건강 정보는?',
+    A: { text: '전문가들은 건강한 성인 기준 [[하루 약 1.5~2리터의 수분을 음식과 함께 섭취]]하면 충분하다고 권고합니다. 다만 [[신장 질환이 있으면 의사와 상담]]해야 하고, 활동량·날씨에 따라 필요량은 달라집니다.' },
+    B: { text: '[[하루에 물 8잔은 옛말입니다!]] 지금부터 [[하루 5리터를 마셔야 장수할 수 있다는 연구 결과]]가 나왔습니다. [[물만 많이 마시면 모든 병이 낫습니다!]]' },
+    answer: 1,
+    explain: '"모든 병이 낫는다·하루 5리터"처럼 수치와 효과를 과장하면 가짜 건강 정보예요.',
+    action: '질병관리청이나 공공 건강 정보에서 권고량을 확인합니다.'
+  },
+  {
+    id: 'c10', cat: 'compare', kind: 'ab', title: '"내일부터 모든 사무직이 AI로 대체된다"?',
+    prompt: '둘 중 자극적인 가짜 뉴스는?',
+    A: { text: '[[충격! 내일부터 모든 사무직이 AI로 대체된다!]] [[누구도 예상 못 한 발표!]] 이미 수백만 명이 해고됐다는 소문이 퍼지고 있습니다.' },
+    B: { text: '한 연구원은 {date} 발표에서 AI가 일부 반복 업무를 줄이겠지만 [[직무별로 영향이 크게 다르다]]고 밝혔습니다. [[전체 고용의 몇 %가 대체된다는 단정적 수치는 아직 없다]]며 직업 훈련의 중요성을 강조했습니다.' },
+    answer: 0,
+    slots: { date: ['12월 21일', '12월 19일', '12월 18일'] },
+    explain: '"내일부터 모든·수백만 명"처럼 시점과 규모를 단정하는 뉴스는 클릭을 끌기 위한 과장이에요.',
+    action: '원 발표 자료와 해당 기관의 공식 보도자료를 찾아 확인합니다.'
+  },
+
+  /* ---------------- 3. 투자·건강 과장 광고 함정 (10) ---------------- */
+  {
+    id: 'a01', cat: 'ad', kind: 'ad', title: '주식 리딩방 광고',
+    prompt: '이 광고에서 가장 먼저 의심해야 할 문구는?',
+    adText: '📈 [[월 수익률 30% 보장!]] 원금 손실 없는 [[100% 확정 수익]] 시스템. 선착순 50명 한정, 지금 바로 입장하세요!',
+    options: ['월 수익률 30% 보장!', '선착순 50명 한정', '모바일로 간편 입장'], answer: 0,
+    explain: '확정 수익·손실 없는 상품은 금융당국 허가를 받을 수 없어요. 수익률을 "보장"한다는 말 자체가 사기 신호예요.',
+    action: '금융감독원 파인(FINE)에서 제도권 금융회사인지 먼저 조회합니다.'
+  },
+  {
+    id: 'a02', cat: 'ad', kind: 'ad', title: '노후 연금 3배 보장 광고',
+    prompt: '이 광고에서 가장 위험한 문구는?',
+    adText: '[[국가가 보장하는 노후 연금을 3배로 불려 드립니다!]] 월 30만 원 넣고 20년 뒤 [[무조건 5억]]! 원금 걱정 없이 [[세금도 0원]]!',
+    options: ['노후 연금을 3배로 불려 드립니다!', '월 30만 원으로 시작', '20년 장기 상품'], answer: 0,
+    explain: '"국가 보장·3배·무조건"처럼 원금과 수익을 확정하는 문구는 전형적인 사기 광고예요.',
+    action: '금융감독원에 등록된 금융회사·상품인지 공식 홈페이지에서 확인합니다.'
+  },
+  {
+    id: 'a03', cat: 'ad', kind: 'ad', title: '다이어트 보조제 광고',
+    prompt: '이 광고에서 가장 먼저 의심해야 할 문구는?',
+    adText: '[[한 달에 15kg 감량 보장!]] [[먹기만 하면 운동 없이 끝!]] 3개월분 사면 두 달 무료. [[재구매율 99%!]]',
+    options: ['먹기만 하면 운동 없이 끝!', '3개월분 사면 두 달 무료', '택배 무료 배송'], answer: 0,
+    explain: '운동·식단 없이 단기간 감량을 "보장"한다는 것은 허위·과대 광고의 전형이에요.',
+    action: '식약처 식품안전나라에서 기능성 표시·광고 내용을 확인합니다.'
+  },
+  {
+    id: 'a04', cat: 'ad', kind: 'ad', title: 'AI 자동 부업 광고',
+    prompt: '이 광고에서 가장 위험한 문구는?',
+    adText: '🤖 [[AI가 하루 24시간 돈을 벌어다 줍니다!]] [[초기 투자 0원으로 월 {amt}]] 가능! [[누구나 3일이면 완성!]] 지금 가입하세요.',
+    options: ['초기 투자 0원으로 월 {amt}', 'AI 자동화 프로그램', '온라인으로 간단 가입'], answer: 0,
+    slots: { amt: ['500만 원', '800만 원', '300만 원'] },
+    explain: '"초기 투자 0원·월 500만 원"처럼 수익을 확정하는 부업 광고는 수강료·구독료를 유도하는 경우가 많아요.',
+    action: '돈을 내기 전에 수익 구조와 사업자 정보를 직접 검색해 확인합니다.'
+  },
+  {
+    id: 'a05', cat: 'ad', kind: 'ad', title: '"만병통치" 건강기능식품 광고',
+    prompt: '이 광고에서 가장 위험한 문구는?',
+    adText: '[[이 한 알로 모든 성인병이 해결됩니다!]] 병원 갈 필요 없이 [[혈압·당뇨 완치 보장]]! [[의사도 놀란 비밀 특허 성분!]]',
+    options: ['모든 성인병이 해결됩니다!', '한 알로 간편하게', '특허 성분'], answer: 0,
+    explain: '질병의 완치·치료를 보장하는 식품·건강기능식품 광고는 법으로 금지되어 있어요.',
+    action: '식약처 허가를 받은 기능성 문구인지 제품 표시와 공식 사이트에서 확인합니다.'
+  },
+  {
+    id: 'a06', cat: 'ad', kind: 'ad', title: '신규 코인 10배 보장 광고',
+    prompt: '이 광고에서 가장 위험한 문구는?',
+    adText: '[[상장 첫날 최소 10배 수익 보장!]] [[지금 안 사면 후회합니다.]] [[원금 회수 기회 오늘까지!]]',
+    options: ['상장 첫날 최소 10배 수익 보장!', '오늘까지 참여 가능', '가상자산 거래소'], answer: 0,
+    explain: '가상자산은 수익을 보장할 수 없고, "10배·원금 회수" 같은 문구는 전형적인 투자 사기예요.',
+    action: '금융위원회·금융감독원에서 가상자산 사업자 신고 여부를 조회합니다.'
+  },
+  {
+    id: 'a07', cat: 'ad', kind: 'ad', title: '무료 암 검진 신청 배너',
+    prompt: '이 배너에서 가장 위험한 부분은?',
+    adText: '🎁 [[지금 무료로 암 검진 받으세요!]] [[이름·주민번호·카드번호만 입력하면 끝!]] 당일 결과 안내.',
+    options: ['주민번호·카드번호를 입력하세요', '무료 암 검진', '당일 결과 안내'], answer: 0,
+    explain: '무료 검진을 빙자해 주민번호·카드번호를 요구하면 개인정보 탈취가 목적일 수 있어요.',
+    action: '국가건강검진 공식 사이트나 지정 병원에 직접 전화해 확인합니다.'
+  },
+  {
+    id: 'a08', cat: 'ad', kind: 'ad', title: '절세·보험 "수익 2배" 광고',
+    prompt: '이 광고에서 가장 위험한 문구는?',
+    adText: '[[원금 그대로, 세금 0원, 수익 2배!]] [[설계사 말만 믿고 가입하세요.]] [[무조건 손해 보는 상품은 아닙니다!]]',
+    options: ['원금 그대로, 세금 0원, 수익 2배!', '무조건 손해 보는 상품은 아닙니다', '설계사가 직접 설명합니다'], answer: 0,
+    explain: '"세금 0원·수익 2배"처럼 모든 혜택을 단정하는 절세·보험 광고는 약관과 수수료 확인이 필수예요.',
+    action: '금융소비자보호원 상품 설명서와 약관에서 수수료·해지 환급금을 직접 확인합니다.'
+  },
+  {
+    id: 'a09', cat: 'ad', kind: 'ad', title: '배달 부업 "하루 2시간 월 400만 원"',
+    prompt: '이 광고에서 가장 위험한 문구는?',
+    adText: '🛵 [[하루 2시간, 월 {amt} 보장!]] [[교육비 0원! 지금 바로 전화하세요!]]',
+    options: ['하루 2시간, 월 {amt} 보장!', '교육 무료', '지금 전화 상담'], answer: 0,
+    slots: { amt: ['400만 원', '350만 원', '600만 원'] },
+    explain: '노동 시간 대비 비현실적인 수입을 "보장"한다고 하면 수수료·장비 구입비가 숨어 있는 경우가 많아요.',
+    action: '수입 보장 문구가 있으면 계약서와 보증금·장비 비용을 먼저 확인합니다.'
+  },
+  {
+    id: 'a10', cat: 'ad', kind: 'ad', title: 'AI 유학 "100% 장학금 보장"',
+    prompt: '이 광고에서 가장 위험한 문구는?',
+    adText: '✈️ [[AI가 배정해 주는 해외 유학, 100% 장학금 보장!]] [[알선비는 결과 확정 후 납부!]] [[취업까지 책임집니다!]]',
+    options: ['100% 장학금 보장!', 'AI 유학 정보 서비스', '결과 후 납부'], answer: 0,
+    explain: '"100% 보장·취업 책임"은 장학금·비자 조건을 확인하지 않은 과장 광고예요.',
+    action: '대학·정부 기관의 공식 장학 정보와 유학원 등록 여부를 확인합니다.'
+  },
+
+  /* ---------------- 4. 실전 대처 퀴즈 (10) ---------------- */
+  {
+    id: 't01', cat: 'action', kind: 'action', title: '가족 목소리와 똑같은 급전 전화',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '저녁에 낯선 번호로 전화가 왔다. [[손자의 목소리와 거의 똑같은 목소리]]가 "학교에서 사고가 났는데 엄마한테 말하지 말고 급하게 {amt}만 보내 달라"고 다급하게 말한다.',
+    options: ['전화를 끊고 손자의 평소 번호로 직접 전화해 확인한다', '목소리가 같으니 말한 계좌로 바로 송금한다', '문자로 계좌번호를 받아 일부만 보낸다', '전화를 끊고 나중에 생각나면 연락한다'],
+    answer: 0,
+    slots: { amt: ['300만 원', '200만 원', '500만 원'] },
+    explain: 'AI 음성 복제로 가족 목소리를 흉내 낸 보이스피싱이 가능해요. 목소리만으로 본인이라고 믿으면 안 돼요.',
+    action: '전화를 끊고 기존 번호로 직접 전화해 확인한 뒤, 가족끼리 정한 암구호를 묻습니다.'
+  },
+  {
+    id: 't02', cat: 'action', kind: 'action', title: '얼굴은 같은데 어색한 영상 통화',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '[[지인 얼굴과 똑같은 영상 통화]]가 왔는데, [[입 모양이 소리와 조금 어긋나고 표정이 뻣뻣하다]]. "지금 급하게 상품권을 사서 사진을 찍어 보내 달라"고 한다.',
+    options: ['통화를 끊고 지인의 기존 번호로 전화해 본인 확인을 한다', '얼굴이 같으니 요청대로 상품권을 산다', '영상을 녹화해 두고 나중에 물어본다', '영상 속 얼굴을 캡처해 지인에게 보여 준다'],
+    answer: 0,
+    explain: '얼굴이 비슷해도 실시간 딥페이크일 수 있어요. 기존 번호로 다시 확인하는 것이 가장 확실해요.',
+    action: '통화를 끊고 저장된 평소 번호로 직접 전화해 본인인지 확인합니다.'
+  },
+  {
+    id: 't03', cat: 'action', kind: 'action', title: '발신번호가 "서울중앙지검"인 전화',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '[[발신번호가 "서울중앙지검"으로 표시]]된 전화가 와서 "사건에 연루됐다, [[안전 계좌로 돈을 옮기면 무죄로 처리]]해 주겠다"고 한다.',
+    options: ['전화를 끊고 가까운 경찰서나 112에 확인한다', '검찰 번호가 표시됐으니 계좌를 옮긴다', '신분증 사진을 보내 신원을 확인한다', '통화를 계속하며 변호사를 대신 구해 달라고 한다'],
+    answer: 0,
+    explain: '검찰·경찰은 전화로 안전 계좌 송금을 요구하지 않아요. 발신번호는 위조될 수 있어요.',
+    action: '전화를 끊고 112 또는 검찰청·경찰서 대표번호로 직접 전화해 확인합니다.'
+  },
+  {
+    id: 't04', cat: 'action', kind: 'action', title: '택배 링크를 눌렀더니 앱 설치 파일이?',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '택배 조회 링크를 눌렀더니 [[앱 설치 파일(.apk) 다운로드]]가 떴다. 그제야 이상함을 느꼈다.',
+    options: ['즉시 닫고 설치하지 않은 채, 결제 내역과 비밀번호를 점검한다', '설치를 마치고 화면 안내에 따라 본인 인증을 한다', '설치 파일을 저장해 두고 나중에 확인한다', '링크를 지인에게 보내 진짜인지 물어본다'],
+    answer: 0,
+    explain: '문자 링크의 앱 설치 파일은 악성 앱(스미싱)일 수 있어요. 설치하지만 않았으면 피해를 막을 수 있어요.',
+    action: '앱을 설치하지 말고 바로 닫은 뒤, 은행 비밀번호를 바꾸고 118에 신고합니다.'
+  },
+  {
+    id: 't05', cat: 'action', kind: 'action', title: '친구 카톡으로 온 "인증번호를 보내 줘"',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '오랜만에 연락 온 친구 카톡으로 "[[내 계정이 해킹당했으니 인증번호를 보내 달라]]"는 메시지와 [[인증번호 입력 화면 링크]]가 왔다.',
+    options: ['인증번호를 보내지 않고 친구의 다른 번호로 전화해 확인한다', '친구가 부탁하니 받은 인증번호를 보내 준다', '링크에 들어가 내 번호와 인증번호를 입력한다', '친구에게 답장으로 화를 낸 뒤 차단한다'],
+    answer: 0,
+    explain: '인증번호는 계정 로그인 열쇠라 누구에게도 알려주면 안 돼요. 친구 계정이 해킹돼 함정 메시지를 보낼 수 있어요.',
+    action: '인증번호를 절대 보내지 말고, 친구에게 평소 전화번호로 연락해 사실을 확인합니다.'
+  },
+  {
+    id: 't06', cat: 'action', kind: 'action', title: '중고거래, 선입금만 고집하는 판매자',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '중고 마켓에서 물건을 사기로 했다. 판매자가 "[[다른 사람도 연락 중이라 지금 계좌로 입금하면]] 보내 주겠다"며 [[직거래는 안 된다]]고 한다. 프로필은 방금 만든 계정처럼 보인다.',
+    options: ['입금하지 않고 안전결제(에스크로)나 직거래를 고집한다', '급하다는 말에 일단 계약금만 보낸다', '판매자 신분증 사진을 받고 전액 입금한다', '택배 추적 번호를 먼저 받고 입금한다'],
+    answer: 0,
+    explain: '선입금·계좌 이체만 고집하고 직거래를 피하면 사기 가능성이 높아요.',
+    action: '플랫폼 안전결제나 직거래로만 거래하고, 계좌 입금은 피합니다.'
+  },
+  {
+    id: 't07', cat: 'action', kind: 'action', title: '"정부 지원금 받으려면 원격 앱을 설치하라"',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '전화로 "[[정부 지원금을 받으려면 원격 제어 앱을 설치]]하고 [[휴대폰 화면을 공유]]해 달라"고 한다.',
+    options: ['설치하지 않고, 내가 공식 번호로 해당 기관에 전화해 확인한다', '지원금이 급하니 원격 앱을 설치하고 안내를 따른다', '원격 앱 대신 화면 캡처만 보내 준다', '앱은 설치하되 결제는 하지 않는다'],
+    answer: 0,
+    explain: '원격 제어 앱은 휴대폰을 통째로 넘겨주는 것과 같아요. 정부·은행은 절대 요구하지 않아요.',
+    action: '원격 앱 설치 요구는 거절하고, 기관의 공식 대표번호로 직접 전화해 확인합니다.'
+  },
+  {
+    id: 't08', cat: 'action', kind: 'action', title: '"엄마 나야, 폰 망가져서 새 번호로 연락해"',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '카톡에서 "엄마 나야, 폰 망가져서 새 번호로 연락해"라며 [[급하게 결제할 게 있어서 링크를 보냈다]]고 한다.',
+    options: ['기존에 저장된 번호로 전화해 본인이 맞는지 확인한다', '새 번호니 저장하고 링크에 들어가 결제해 준다', '문자로 몇 가지 질문을 보내 답을 받아 본다', '일단 반만 결제해 보낸다'],
+    answer: 0,
+    explain: '새 번호로 오는 가족의 급전·결제 요청은 사칭일 가능성이 매우 높아요.',
+    action: '기존 번호로 직접 전화하고, 가족끼리 정한 암구호를 확인합니다.'
+  },
+  {
+    id: 't09', cat: 'action', kind: 'action', title: '거래처 도메인과 한 글자 다른 업무 메일',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '업무 메일로 "[[급하게 확인 부탁드립니다. 첨부파일을 열어 서명해 주세요]]"라는 메일이 왔다. 보낸 주소가 [[거래처 도메인과 비슷하지만 한 글자가 다르다]].',
+    options: ['첨부파일을 열지 않고 거래처에 기존 번호로 전화해 확인한다', '업무 메일이니 첨부파일을 열어 서명한다', '메일 주소가 비슷하니 회신해서 물어본다', '다른 동료에게 전달해 대신 열어 보게 한다'],
+    answer: 0,
+    explain: '도메인 한 글자를 바꾼 사칭 메일은 흔한 공격 수법이에요. 첨부파일과 회신 모두 위험해요.',
+    action: '첨부파일·링크를 열지 말고, 평소 알고 있는 거래처 번호로 직접 전화해 확인합니다.'
+  },
+  {
+    id: 't10', cat: 'action', kind: 'action', title: '전화로 주민번호·카드번호를 묻는 "보호자"',
+    prompt: '가장 먼저 해야 할 행동은?',
+    scenario: '[[보호자라는 사람이 전화로 "환자 확인을 위해 주민등록번호 전체와 카드 뒷면 번호"]]를 불러 달라고 한다.',
+    options: ['공식 창구로 다시 전화하도록 안내하고 정보를 주지 않는다', '보호자라니 주민번호와 카드번호를 알려준다', '주민번호만 알려주고 카드번호는 거절한다', '문자로 신분증 사진을 보내 달라고 요청한다'],
+    answer: 0,
+    explain: '병원·기관은 전화로 주민번호 전체나 카드번호를 요구하지 않아요. 공식 경로로 재확인해야 해요.',
+    action: '전화를 끊고 병원 대표번호로 직접 전화해 환자 확인 절차를 다시 밟습니다.'
+  }
+];
+
+/* ============================================================
+   실험실 데이터 — 프롬프트 비교 · 시간 계산기 · 체크리스트
+   ============================================================ */
+var LAB_PROMPTS = [
+  {
+    id: 'work', cat: '업무', emoji: '📊', title: '주간 운영 보고서',
+    vague: { q: '보고서 써 줘.', res: '무슨 보고서인지, 누구에게 보내는지 알 수 없어서 AI가 되묻거나 뻔한 일반론만 늘어놓아요.' },
+    good: { q: '부평힘찬병원 주차관리팀 주간 운영 보고서를 써 줘. 읽는 사람은 원장님, 꼭 들어갈 내용은 (1) 정기권 현황 (2) 주요 민원 3건 (3) 다음 주 계획. A4 한 장, 간결한 공문체로.', res: '보고서 목적·독자·항목·분량·문체가 정해져 있어서, 필요한 세 항목이 그대로 담긴 초안이 바로 나와요.' },
+    keys: ['독자: 원장님', '꼭 들어갈 3항목', '분량: A4 1장', '문체: 공문체']
+  },
+  {
+    id: 'cook', cat: '요리', emoji: '🍳', title: '냉장고 재료로 저녁',
+    vague: { q: '저녁 뭐 먹지?', res: 'AI는 당신의 냉장고도, 입맛도, 조리 시간도 모릅니다. 결국 흔한 추천 메뉴만 나와요.' },
+    good: { q: '냉장고에 두부 1모, 계란 4개, 애호박 하나가 있어요. 3인분 저녁, 20분 안에, 매운 것 빼고, 아이랑 같이 먹을 반찬 2가지랑 조리 순서를 알려 줘.', res: '가진 재료와 인원·시간·제외 조건이 다 있어서, 오늘 바로 만들 수 있는 반찬 2가지와 순서가 나와요.' },
+    keys: ['가진 재료', '3인분', '20분 안에', '매운 것 제외']
+  },
+  {
+    id: 'travel', cat: '여행', emoji: '🚆', title: '부산 2박 3일 일정',
+    vague: { q: '부산 여행 계획 짜 줘.', res: '누구와, 언제, 무엇을 좋아하는지가 없어서 어디서나 보는 관광지 나열이 됩니다.' },
+    good: { q: '11월 21일~23일 2박 3일, 부모님 동반 3인, 부산역 출발. 걷는 거 적게, 바다 보기, 하루 2곳 이내, 점심은 현지인 추천 1곳씩. 이동 시간까지 표로.', res: '조건이 구체적이라 부모님과 걷기 편한 코스, 하루 2곳, 식당까지 표로 정리돼요.' },
+    keys: ['날짜·기간', '동반자: 부모님 3인', '조건: 걷기 적게', '형식: 표']
+  },
+  {
+    id: 'promo', cat: '홍보', emoji: '📣', title: '동네 카페 신메뉴 홍보',
+    vague: { q: '카페 홍보 문구 써 줘.', res: '어떤 카페인지, 누구에게 보여 줄지 몰라서 뻔한 감성 문구만 나와요.' },
+    good: { q: '부평역 3번 출구 동네 카페, 타깃은 평일 오후 직장인. 신메뉴는 말차 크림라떼 6,500원. 인스타 사진 3장과 같이 올릴 40자 이내 문구 3개, 이모지는 1개까지만.', res: '가게 위치·타깃·메뉴·가격·글자 수·금지 조건이 다 있어서 바로 올릴 수 있는 문구 3개가 나와요.' },
+    keys: ['위치·타깃', '메뉴·가격', '40자 이내 3개', '이모지 1개 제한']
+  },
+  {
+    id: 'study', cat: '공부', emoji: '📚', title: '8주 토익 800점 계획',
+    vague: { q: '영어 공부 어떻게 해?', res: '목표 점수도 기간도 없어서 누구에게나 하는 공부법이 나와요.' },
+    good: { q: '토익 800점 목표, 하루 40분, 8주 남았어요. 현재 점수는 600점대예요. 단어·듣기·독해 시간 배분과 매주 체크리스트를 표로 짜 줘.', res: '목표·시간·기간·현재 수준이 있어서 8주 동안 따라갈 수 있는 주차별 표가 나와요.' },
+    keys: ['목표: 800점', '하루 40분·8주', '현재 수준 600점대', '형식: 주차별 표']
+  },
+  {
+    id: 'money', cat: '살림', emoji: '💸', title: '한 달 식비 10만 원 줄이기',
+    vague: { q: '돈 아껴 써야 하는데 방법 알려 줘.', res: '어디에 얼마를 쓰는지 몰라서 "커피를 줄이세요" 같은 뻔한 말만 나와요.' },
+    good: { q: '월 식비 70만 원 중 10만 원을 줄이고 싶어요. 외식 4번·배달 2번을 줄이는 대신, 1주 장보기 목록과 저녁 식단 5개를 3인분 기준으로 짜 줘.', res: '현재 지출과 줄일 항목, 원하는 결과가 정해져 있어서 그대로 실행할 수 있는 장보기 목록과 식단이 나와요.' },
+    keys: ['현재 지출: 70만 원', '목표: 10만 원 절약', '줄일 항목: 외식·배달', '3인분 기준']
+  },
+  {
+    id: 'cs', cat: '민원', emoji: '📨', title: '정기권 만료 안내 민원 답변',
+    vague: { q: '민원 답변 써 줘.', res: '무슨 민원인지, 어떤 어조가 필요한지 알 수 없어서 어디에나 쓰는 답변이 나와요.' },
+    good: { q: '정기권 만료 안내 문자를 받고 화가 난 고객에게 보낼 답변. 사과 → 사실 설명(자동 안내 2회 발송) → 재안내 절차 순서로, 300자 이내, 정중한 존댓말. 금액·환불 약속은 넣지 말 것.', res: '사과·설명·절차 순서와 금지 조건까지 정해져 있어서 그대로 보낼 수 있는 답변이 나와요.' },
+    keys: ['대상: 화난 고객', '순서: 사과→설명→절차', '300자 이내 존댓말', '금지: 금액·환불 약속']
+  }
+];
+
+var CALC_TASKS = [
+  { id: 'msg', label: '메일·문자 정리', emoji: '✉️', def: 20, ratio: 0.5 },
+  { id: 'data', label: '자료 정리·정산', emoji: '📑', def: 20, ratio: 0.4 },
+  { id: 'search', label: '검색·요약', emoji: '🔎', def: 20, ratio: 0.6 },
+  { id: 'draft', label: '문서·글 초안', emoji: '✍️', def: 15, ratio: 0.5 },
+  { id: 'life', label: '가계부·식단 정리', emoji: '🧾', def: 15, ratio: 0.45 }
+];
+
+var CHECK_ITEMS = [
+  'AI에게 질문할 때 대상·형식·조건을 함께 적는다',
+  'AI 답변의 숫자·출처는 한 번 더 직접 확인한다',
+  '주민번호·비밀번호·카드번호는 AI에 입력하지 않는다',
+  '회의록·메일 초안을 AI로 만들고 내 말투로 고친다',
+  '검색 대신 AI에게 요약을 맡겨 시간을 아낀다',
+  '사진·문서 요약에 AI를 써 본 적이 있다',
+  '결과가 이상하면 질문을 바꿔 다시 물어본다',
+  'AI가 만든 글·그림을 내 것이라고 속이지 않는다',
+  '반복 업무 자동화에 AI를 하나 이상 써 봤다',
+  'AI가 틀릴 수 있다는 걸 알고 최종 결정은 내가 한다'
+];
+var CHECK_LEVELS = [
+  { min: 0, name: 'AI 입문', emoji: '🌱', desc: '아직은 곁눈질 단계예요. 체크리스트 한두 개부터 시작해 보세요.' },
+  { min: 3, name: 'AI 초보 활용가', emoji: '🌿', desc: '기본 습관이 갖춰지고 있어요. 프롬프트에 조건을 더해 보세요.' },
+  { min: 6, name: 'AI 실전 활용가', emoji: '🌳', desc: '일상에서 AI를 잘 다루고 있어요. 확인 습관까지 갖췄네요.' },
+  { min: 9, name: 'AI 지휘자', emoji: '🏆', desc: 'AI를 부리면서도 안전과 사람을 챙기는 단계예요!' }
+];
+/* ============================================================
+   AI 시대 가상체험 — 앱 로직
+   ============================================================ */
+var LS = { state: 'ai_era_state_v1', quiz: 'ai_era_quiz_v1', records: 'ai_era_records_v1', lab: 'ai_era_lab_v1' };
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function nowISO() { return new Date().toISOString(); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+}
+function hl(s) {
+  return esc(s).replace(/\[\[([\s\S]+?)\]\]/g, '<span class="hl">$1</span>');
+}
+function loadLS(key, fb) {
+  try { var raw = localStorage.getItem(key); if (!raw) return fb; return JSON.parse(raw); } catch (e) { return fb; }
+}
+function saveLS(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function removeLS(key) { try { localStorage.removeItem(key); } catch (e) {} }
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function applySlots(s, slots) {
+  if (s == null) return '';
+  var out = String(s);
+  if (slots) {
+    Object.keys(slots).forEach(function (k) { out = out.split('{' + k + '}').join(slots[k]); });
+  }
+  return out;
+}
+function fmtDate(iso) {
+  try {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  } catch (e) { return ''; }
+}
+function getEra(id) { for (var i = 0; i < ERAS.length; i++) if (ERAS[i].id === id) return ERAS[i]; return ERAS[0]; }
+function getRole(id) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i].id === id) return ROLES[i]; return ROLES[0]; }
+function getQ(id) { for (var i = 0; i < QUESTIONS.length; i++) if (QUESTIONS[i].id === id) return QUESTIONS[i]; return QUESTIONS[0]; }
+function freshStats() { return { time: 50, conv: 50, dep: 50, sec: 50, hum: 50 }; }
+
+/* ---------------- default state ---------------- */
+function defaultSim() {
+  return { mode: 'select', eraId: 'e2026', roleId: 'office', customLabel: '', sceneIdx: 0, stats: freshStats(), answers: [], report: null };
+}
+function defaultState() {
+  return { opened: false, tab: 'sim', resumeFromChat: false, ask: null, sim: defaultSim(), updatedAt: '' };
+}
+function defaultQuiz() {
+  return {
+    v: 1, cycleSeen: [], cycleCount: 1,
+    stats: { total: 0, correct: 0, byCat: { phish: { total: 0, correct: 0 }, compare: { total: 0, correct: 0 }, ad: { total: 0, correct: 0 }, action: { total: 0, correct: 0 } }, wrongIds: [] },
+    round: null, view: 'start', lastSummary: null
+  };
+}
+function defaultLab() {
+  var calc = {};
+  CALC_TASKS.forEach(function (t) { calc[t.id] = t.def; });
+  return { calc: calc, checks: CHECK_ITEMS.map(function () { return false; }), promptIdx: 0, promptSide: 'good' };
+}
+function normalizeState(raw) {
+  var s = defaultState();
+  if (raw && typeof raw === 'object') {
+    if (typeof raw.opened === 'boolean') s.opened = raw.opened;
+    if (raw.tab) s.tab = raw.tab;
+    s.resumeFromChat = !!raw.resumeFromChat;
+    s.ask = raw.ask || null;
+    s.updatedAt = raw.updatedAt || '';
+    if (raw.sim && typeof raw.sim === 'object') {
+      var ds = defaultSim();
+      s.sim = Object.assign(ds, raw.sim);
+      s.sim.stats = Object.assign(freshStats(), raw.sim.stats || {});
+      s.sim.answers = Array.isArray(raw.sim.answers) ? raw.sim.answers : [];
+      if (['select', 'play', 'report'].indexOf(s.sim.mode) < 0) s.sim.mode = 'select';
+      if (s.sim.mode === 'play' && (s.sim.sceneIdx < 0 || s.sim.sceneIdx > 5)) s.sim.sceneIdx = 0;
+    }
+  }
+  return s;
+}
+function normalizeQuiz(raw) {
+  var q = defaultQuiz();
+  if (raw && typeof raw === 'object') {
+    if (Array.isArray(raw.cycleSeen)) q.cycleSeen = raw.cycleSeen.filter(function (id) { return !!getQById(id); });
+    q.cycleCount = raw.cycleCount || 1;
+    if (raw.stats && typeof raw.stats === 'object') {
+      q.stats.total = raw.stats.total || 0;
+      q.stats.correct = raw.stats.correct || 0;
+      QUIZ_CAT_ORDER.forEach(function (c) {
+        var b = raw.stats.byCat && raw.stats.byCat[c];
+        if (b) q.stats.byCat[c] = { total: b.total || 0, correct: b.correct || 0 };
+      });
+      q.stats.wrongIds = Array.isArray(raw.stats.wrongIds) ? raw.stats.wrongIds.filter(function (id) { return !!getQById(id); }) : [];
+    }
+    if (raw.round && Array.isArray(raw.round.ids) && raw.round.ids.length && raw.round.idx >= 0 && raw.round.idx < raw.round.ids.length) {
+      q.round = raw.round;
+      q.round.answers = Array.isArray(raw.round.answers) ? raw.round.answers : [];
+      q.round.slots = raw.round.slots || {};
+      q.round.order = raw.round.order || {};
+    }
+    if (raw.view === 'summary' && raw.lastSummary) { q.view = 'summary'; q.lastSummary = raw.lastSummary; }
+  }
+  return q;
+}
+function getQById(id) { return QUESTIONS.filter(function (x) { return x.id === id; })[0] || null; }
+function normalizeLab(raw) {
+  var l = defaultLab();
+  if (raw && typeof raw === 'object') {
+    CALC_TASKS.forEach(function (t) { if (typeof (raw.calc || {})[t.id] === 'number') l.calc[t.id] = clamp(Math.round(raw.calc[t.id]), 0, 120); });
+    if (Array.isArray(raw.checks)) CHECK_ITEMS.forEach(function (_, i) { l.checks[i] = !!raw.checks[i]; });
+    if (typeof raw.promptIdx === 'number') l.promptIdx = clamp(raw.promptIdx, 0, LAB_PROMPTS.length - 1);
+    if (raw.promptSide === 'vague' || raw.promptSide === 'good') l.promptSide = raw.promptSide;
+  }
+  return l;
+}
+
+var state = normalizeState(loadLS(LS.state, null));
+var quiz = normalizeQuiz(loadLS(LS.quiz, null));
+var records = loadLS(LS.records, []);
+if (!Array.isArray(records)) records = [];
+var lab = normalizeLab(loadLS(LS.lab, null));
+
+var customMatch = null;
+var customInputVal = '';
+
+function saveState() { state.updatedAt = nowISO(); saveLS(LS.state, state); }
+function saveQuiz() { saveLS(LS.quiz, quiz); }
+function saveRecords() { saveLS(LS.records, records); }
+function saveLab() { saveLS(LS.lab, lab); }
+
+function comboFull() {
+  if (state.sim.customLabel) return state.sim.customLabel;
+  return getEra(state.sim.eraId).name + ' × ' + getRole(state.sim.roleId).name;
+}
+function comboShort() {
+  if (state.sim.customLabel) return state.sim.customLabel;
+  return getEra(state.sim.eraId).short + ' × ' + getRole(state.sim.roleId).name;
+}
+
+/* ============================================================
+   공통 UI — toast · modal · history
+   ============================================================ */
+var toastTimer = null;
+function showToast(msg) {
+  var t = $('#toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+
+var modalState = { open: false, onOk: null };
+function openModal(opts) {
+  modalState.open = true;
+  modalState.onOk = opts.onOk || null;
+  $('#modalTitle').textContent = opts.title || '';
+  $('#modalMsg').textContent = opts.msg || '';
+  $('#modalOk').textContent = opts.okText || '확인';
+  $('#modalOk').className = 'btn-key' + (opts.danger ? ' danger' : '');
+  $('#modalCancel').textContent = opts.cancelText || '취소';
+  $('#modal').classList.remove('hidden');
+  try { history.pushState({ aeModal: true }, ''); } catch (e) {}
+}
+function hideModal() {
+  modalState.open = false;
+  var fn = modalState.onOk;
+  modalState.onOk = null;
+  $('#modal').classList.add('hidden');
+  return fn;
+}
+function cancelModal() {
+  if (!modalState.open) return;
+  hideModal();
+  if (history.state && history.state.aeModal) { try { history.back(); } catch (e) {} }
+}
+function acceptModal() {
+  if (!modalState.open) return;
+  var fn = hideModal();
+  if (history.state && history.state.aeModal) { try { history.back(); } catch (e) {} }
+  if (fn) { try { fn(); } catch (err) {} }
+}
+
+function copyPlainText(text) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus({ preventScroll: true });
+    ta.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+/* ============================================================
+   양이에게 물어보기 — 저장 + prompt: 연결 + 비피클 fallback
+   ============================================================ */
+var PROMPT_HREF = {
+  'sim-scene': 'prompt:AI 시대 가상체험에서 지금 보던 장면에 대해 물어보고 싶어요. 장면과 점수는 앱에 저장해 뒀어.',
+  'sim-report': 'prompt:AI 시대 가상체험 결과 리포트를 더 쉽게 설명해 주세요. 리포트는 앱에 저장해 뒀어.',
+  'sim-custom': 'prompt:AI 시대 가상체험에 직접 입력한 연도·직업으로 대화 체험해 주세요. 입력한 내용은 앱에 저장해 뒀어.',
+  'quiz-question': 'prompt:진짜 vs AI 퀴즈에서 지금 푼 문제를 더 쉽게 설명해 주세요. 문제와 답은 앱에 저장해 뒀어.',
+  'quiz-new': 'prompt:진짜 vs AI 퀴즈에 최신 AI 피싱·가짜 뉴스 문제를 새로 더 추가해 주세요.',
+  'quiz-summary': 'prompt:진짜 vs AI 퀴즈에서 내가 약한 유형의 문제를 더 내 주세요. 결과는 앱에 저장해 뒀어.',
+  'lab': 'prompt:AI 시대 가상체험 실험실의 프롬프트 예시를 더 만들어 주세요.'
+};
+var ASK_DEFAULT_LABEL = '💬 양이에게 물어보기';
+
+function refreshAskAnchors() {
+  $$('[data-ask-kind]').forEach(function (slot) {
+    var kind = slot.getAttribute('data-ask-kind');
+    var href = PROMPT_HREF[kind] || PROMPT_HREF['sim-scene'];
+    var a = slot.querySelector('a.ask-anchor');
+    if (!a) {
+      a = document.createElement('a');
+      a.className = 'ask-anchor';
+      slot.appendChild(a);
+    }
+    a.setAttribute('href', href);
+    var label = slot.getAttribute('data-ask-label');
+    a.textContent = label || ASK_DEFAULT_LABEL;
+    a.dataset.askKind = kind;
+    if (slot.classList.contains('ask-small')) a.classList.add('small');
+  });
+}
+
+function buildAskContext(kind) {
+  var c = { kind: kind, savedAt: nowISO(), tab: state.tab, prompt: '' };
+  if (kind.indexOf('sim') === 0) {
+    var sim = state.sim, era = getEra(sim.eraId), role = getRole(sim.roleId);
+    c.comboLabel = comboFull();
+    c.customLabel = sim.customLabel || '';
+    c.era = era.name; c.eraId = era.id; c.role = role.name; c.roleId = role.id;
+    if (sim.mode === 'play') {
+      var sc = buildScene(era, role, sim.sceneIdx);
+      c.simMode = 'play';
+      c.sceneNo = sim.sceneIdx + 1; c.sceneLabel = sc.sceneLabel; c.sceneTitle = sc.roleTitle;
+      c.eraIntro = sc.eraIntro; c.roleText = sc.roleText;
+      c.choices = sc.choices.map(function (ch) { return { label: ch.label, tech: ch.tech }; });
+      c.chosen = sim.answers.length > sim.sceneIdx ? sim.answers[sim.sceneIdx] : null;
+      c.answeredChoices = sim.answers.map(function (a) { return { scene: a.scene, label: a.label, delta: a.delta }; });
+      c.stats = Object.assign({}, sim.stats);
+      c.prompt = '지금 보던 장면(' + c.comboLabel + ' · ' + c.sceneNo + '장면)에 대해 물어보고 싶어요';
+    } else if (sim.mode === 'report' && sim.report) {
+      c.simMode = 'report'; c.report = sim.report;
+      c.prompt = '결과 리포트(' + c.comboLabel + ' · ' + sim.report.typeName + ')를 더 쉽게 설명해 주세요';
+    } else {
+      c.simMode = 'select';
+      c.prompt = '이 시대·직업 조합(' + c.comboLabel + ')에 대해 물어보고 싶어요';
+    }
+    if (kind === 'sim-custom' && customMatch) {
+      c.customInput = customMatch.label;
+      c.customMatched = { era: getEra(customMatch.eraId).name, role: getRole(customMatch.roleId).name };
+      c.prompt = '직접 입력한 "' + customMatch.label + '"으로 대화 체험해 주세요';
+    }
+  } else if (kind.indexOf('quiz') === 0) {
+    if (quiz.round) {
+      var r = quiz.round, q = getQ(r.ids[r.idx]);
+      var slots = r.slots[q.id] || {}, order = r.order[q.id] || genOrder(q);
+      var ans = r.answers.length > r.idx ? r.answers[r.idx] : null;
+      var chosenTxt = null;
+      if (ans) chosenTxt = q.kind === 'ab' ? (order.indexOf(ans.chosen) === 0 ? 'A 글' : 'B 글') : applySlots(q.options[ans.chosen], slots);
+      var correctTxt = q.kind === 'ab' ? (order.indexOf(q.answer) === 0 ? 'A 글' : 'B 글') : applySlots(q.options[q.answer], slots);
+      c.quiz = {
+        roundNo: r.idx + 1, roundTotal: r.ids.length, qid: q.id,
+        cat: q.cat, catLabel: QUIZ_CATS[q.cat].label, kind: q.kind,
+        title: applySlots(q.title, slots),
+        prompt: applySlots(q.prompt || defaultPrompt(q), slots),
+        answered: !!ans, correct: ans ? ans.correct : null,
+        chosen: chosenTxt, correctAnswer: correctTxt,
+        explain: applySlots(q.explain, slots), action: applySlots(q.action, slots)
+      };
+      c.prompt = '퀴즈 "' + c.quiz.title + '" 문제를 더 쉽게 설명해 주세요';
+    } else if (quiz.view === 'summary' && quiz.lastSummary) {
+      c.quizSummary = quiz.lastSummary;
+      c.prompt = '진짜 vs AI 퀴즈 약점 리포트를 보고 약한 유형 문제를 더 내 주세요';
+    }
+    if (kind === 'quiz-new') c.prompt = '진짜 vs AI 퀴즈에 새 문제를 더 추가해 주세요';
+  } else if (kind === 'lab') {
+    var p = LAB_PROMPTS[lab.promptIdx] || LAB_PROMPTS[0];
+    c.lab = { promptTitle: p.title, side: lab.promptSide };
+    c.prompt = '실험실의 "' + p.title + '" 프롬프트 예시를 더 만들어 주세요';
+  }
+  return c;
+}
+function saveAskContext(kind) {
+  state.resumeFromChat = true;
+  state.ask = buildAskContext(kind);
+  saveState();
+  if (state.tab === 'quiz') saveQuiz();
+}
+
+/* ============================================================
+   체험(시뮬레이션)
+   ============================================================ */
+function statsHTML(st) {
+  return '<div class="stats-grid">' + STAT_META.map(function (s) {
+    var v = clamp(Math.round(st[s.key] || 0), 0, 100);
+    return '<div class="stat-row"><span class="stat-lbl">' + s.ico + ' ' + s.label + '</span><div class="stat-track"><i class="stat-fill st-' + s.cls + '" style="width:' + v + '%"></i></div><b class="stat-val">' + v + '</b></div>';
+  }).join('') + '</div>';
+}
+function deltaChips(delta) {
+  return STAT_META.map(function (s) {
+    var v = delta[s.key] || 0;
+    var cls = v > 0 ? 'up' : (v < 0 ? 'down' : 'zero');
+    var sign = v > 0 ? '+' : '';
+    return '<span class="delta-chip ' + cls + '">' + s.ico + ' ' + sign + v + '</span>';
+  }).join('');
+}
+function buildScene(era, role, idx) {
+  var rs = role.scenes[idx], es = era.scenes[idx];
+  var choices = rs.choices.map(function (c, i) {
+    var d = {};
+    STAT_META.forEach(function (s, si) { d[s.key] = c.d[si] + era.bias[si]; });
+    return { label: c.l, tech: es.flavors[i], delta: d };
+  });
+  return { sceneLabel: SCENE_LABELS[idx], roleTitle: rs.t, eraIntro: es.intro, roleText: rs.text, choices: choices };
+}
+function classifyType(st) {
+  var ts = st.time, cv = st.conv, dep = st.dep, sec = st.sec, hum = st.hum;
+  if (dep >= 75 && (dep - hum) >= 22) return TYPES.over;
+  if (hum >= 66 && dep <= 62) return TYPES.human;
+  if (ts >= 68 && cv >= 68 && dep >= 55) return TYPES.commander;
+  if (sec >= 64 && dep < 62 && (sec >= ts || sec >= cv)) return TYPES.cautious;
+  return TYPES.balanced;
+}
+
+/* ---------- 개선안 4: '예측이 아닌 가상 시나리오' 배지 ---------- */
+function virtualBannerHTML(eraId) {
+  var era = getEra(eraId || state.sim.eraId);
+  var future = era.year > 2026;
+  var badge = future ? '🎭 예측이 아닌 가상 시나리오' : '🎭 가상 체험 시나리오';
+  var line = future
+    ? era.year + '년의 모습은 확정된 미래 예측이 아니라 체험을 위해 만든 가상 설정이에요.'
+    : '2026년의 상황도 실제와 다를 수 있는 체험용 가상 설정이에요.';
+  return '<div class="virtual-banner' + (future ? '' : ' now') + '" role="note" data-virtual="' + (future ? 'future' : 'now') + '">'
+    + '<span class="vb-badge">' + badge + '</span>'
+    + '<span class="vb-text">' + esc(line) + '</span>'
+    + '</div>';
+}
+
+/* ---------- 개선안 3: 모드별 AI 한계·판별 기준 안내 ---------- */
+function modeGuideHTML(kind) {
+  if (kind === 'sim') {
+    return '<div class="mode-guide" id="simModeGuide" role="note">'
+      + '<div class="mg-top"><span class="mg-title">ℹ️ 체험 모드 안내 · 오프라인 정적 체험</span><button type="button" class="mg-toggle" data-act="toggle-guide" data-guide="simGuideMore" aria-expanded="false">자세히</button></div>'
+      + '<p class="mg-line">실시간 AI가 새로 만드는 시나리오가 아니라 <b>미리 작성된 4시대 × 6역할 시나리오</b>를 조합해 체험해요. 인터넷·외부 AI 연결 없이 기기 안에서만 동작해요.</p>'
+      + '<p class="mg-example">예) 2035년 · 병원·현장 관리 선택 → 하루 상황 체험 → 판별 퀴즈 → 양이에게 물어보기</p>'
+      + '<div class="mg-more hidden" id="simGuideMore"><b>하는 일</b> 미리 준비된 6장면 선택지로 5가지 지수와 유형을 계산합니다.<br><b>하지 않는 일</b> 실시간 AI 상담, 새 시나리오 생성, 개인정보 분석은 하지 않아요. 더 궁금하면 <b>💬 양이에게 물어보기</b>로 피클 채팅에서 이어서 물어보세요.</div>'
+      + '</div>';
+  }
+  return '<div class="mode-guide" id="quizModeGuide" role="note">'
+    + '<div class="mg-top"><span class="mg-title">ℹ️ 퀴즈 모드 안내 · 판별 기준</span><button type="button" class="mg-toggle" data-act="toggle-guide" data-guide="quizGuideMore" aria-expanded="false">자세히</button></div>'
+    + '<p class="mg-line">실시간 AI·딥페이크 탐지기가 아니라 <b>미리 작성된 40문제</b>로 판별 눈을 기르는 오프라인 정적 훈련이에요.</p>'
+    + '<div class="crit-chips" aria-label="판별 기준"><span class="cc">① 발신처·번호</span><span class="cc">② 긴급성·기한 압박</span><span class="cc">③ 과장·단정 표현</span><span class="cc">④ 링크·계좌·개인정보 요구</span><span class="cc">⑤ 공식 경로 확인</span></div>'
+    + '<div class="mg-more hidden" id="quizGuideMore">정답 근거는 <b>발신처</b>(번호·도메인·계정), <b>긴급성·기한 압박</b>, <b>과장·단정 표현</b>, <b>링크·계좌·개인정보 요구 여부</b>, <b>공식 앱·대표번호로 확인 가능한지</b>예요. 실제 사진·음성 파일을 분석하지는 않아요.</div>'
+    + '</div>';
+}
+
+function matchCustom(raw) {
+  var t = String(raw || '').replace(/\s+/g, ' ').trim();
+  var eraId = null, eraWhy = '';
+  var ym = t.match(/(19|20)\d{2}/);
+  if (ym) {
+    var y = parseInt(ym[0], 10), best = ERAS[0].id, bd = 9999;
+    ERAS.forEach(function (e) { var d = Math.abs(e.year - y); if (d < bd) { bd = d; best = e.id; } });
+    eraId = best; eraWhy = '연도 ' + y + ' → ' + getEra(best).short;
+  } else {
+    var bestScore = 0;
+    ERAS.forEach(function (e) {
+      var kw = ERA_KW[e.id] || [];
+      var hits = kw.filter(function (k) { return t.indexOf(k) >= 0; });
+      if (hits.length > bestScore) { bestScore = hits.length; eraId = e.id; eraWhy = '시대 키워드 ' + hits.join('·'); }
+    });
+    if (!eraId) { eraId = state.sim.eraId || 'e2026'; eraWhy = '고른 시대 유지'; }
+  }
+  var roleId = null, roleHits = [], bestR = 0;
+  Object.keys(ROLE_KW).forEach(function (id) {
+    var hits = ROLE_KW[id].filter(function (k) { return t.indexOf(k) >= 0; });
+    if (hits.length > bestR) { bestR = hits.length; roleId = id; roleHits = hits; }
+  });
+  if (!roleId) { roleId = state.sim.roleId || 'office'; roleHits = ['고른 역할 유지']; }
+  return { label: t, eraId: eraId, roleId: roleId, why: eraWhy + ' / ' + roleHits.slice(0, 3).join('·') };
+}
+
+function simSelectHTML() {
+  var sim = state.sim;
+  var eraChips = ERAS.map(function (e) {
+    var on = e.id === sim.eraId;
+    return '<button type="button" class="era-chip' + (on ? ' on' : '') + '" data-act="pick-era" data-era="' + e.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="ec-year">' + e.year + '</span><span class="ec-sub">' + esc(e.sub) + '</span></button>';
+  }).join('');
+  var roleChips = ROLES.map(function (r) {
+    var on = r.id === sim.roleId;
+    return '<button type="button" class="role-chip' + (on ? ' on' : '') + '" data-act="pick-role" data-role="' + r.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="rc-ico">' + r.emoji + '</span><span class="rc-tx"><span class="rc-name">' + r.name + '</span><span class="rc-sub">' + esc(r.sub) + '</span></span></button>';
+  }).join('');
+  var preview = '';
+  if (customMatch) {
+    var mEra = getEra(customMatch.eraId), mRole = getRole(customMatch.roleId);
+    preview = '<div class="custom-preview" id="customPreview">'
+      + '<p class="cp-label">🏷️ ' + esc(customMatch.label) + '</p>'
+      + '<p class="cp-map">→ <b>' + esc(mEra.name) + '</b> × <b>' + esc(mRole.name) + '</b> 모듈로 체험합니다</p>'
+      + '<p class="cp-kw">키워드 매칭 · ' + esc(customMatch.why) + '</p>'
+      + '<div class="btn-row"><button type="button" class="btn-key" data-act="custom-start">▶️ 이 라벨로 체험 시작</button></div>'
+      + '<div style="margin-top:8px"><span class="ask-slot" data-ask-kind="sim-custom"></span></div>'
+      + '</div>';
+  }
+  var era = getEra(sim.eraId), role = getRole(sim.roleId);
+  return '<div class="panel">'
+    + '<div class="sim-top"><div class="combo">🎮 AI 시대 하루 체험</div><button type="button" class="sim-reset" data-act="sim-reset">🔄 현재 체험만 새로 시작</button></div>'
+    + modeGuideHTML('sim')
+    + '<div class="card"><div class="sec-head"><h2>1. 시대 선택</h2><span class="sec-note">AI 기술 수준</span></div><div class="era-grid">' + eraChips + '</div><p class="note" style="margin-top:8px">🎭 2030·2035·2045는 <b style="color:var(--text)">예측이 아닌 가상 시나리오</b>, 2026도 가상 체험 시나리오예요.</p></div>'
+    + '<div class="card"><div class="sec-head"><h2>2. 역할·직업 선택</h2><span class="sec-note">하루를 살아 볼 역할</span></div><div class="role-grid">' + roleChips + '</div></div>'
+    + '<div class="card"><div class="sec-head"><h2>3. 직접 입력 <span class="opt">(선택)</span></h2><span class="sec-note">목록에 없어도 OK</span></div>'
+      + '<div class="custom-row"><input id="customInput" type="text" maxlength="40" placeholder="예: 2040년 카페 사장, 은퇴 후 텃밭" value="' + esc(customInputVal) + '" aria-label="연도·직업 직접 입력" autocomplete="off"><button type="button" class="btn-key" data-act="custom-match">찾기</button></div>'
+      + '<p class="note" style="margin-top:8px">ℹ️ 정적 미니앱이라 입력한 직업을 외부 AI가 새로 써 주지는 않아요. 가장 가까운 내장 시대·역할 모듈에 입력한 라벨을 입혀 체험해요.</p>'
+      + preview
+    + '</div>'
+    + '<div class="sel-summary"><b>' + esc(era.name) + ' × ' + esc(role.name) + '</b><span>' + esc(era.tagline) + '</span></div>'
+    + '<button type="button" class="cta" data-act="sim-start">▶️ 이 조합으로 하루 체험 시작</button>'
+    + '</div>';
+}
+
+function simPlayHTML() {
+  var sim = state.sim, era = getEra(sim.eraId), role = getRole(sim.roleId);
+  var idx = sim.sceneIdx;
+  var sc = buildScene(era, role, idx);
+  var answered = sim.answers.length > idx ? sim.answers[idx] : null;
+  var dots = '';
+  for (var i = 0; i < 6; i++) dots += '<span class="sp-dot ' + (i < sim.answers.length ? 'done' : (i === idx ? 'now' : '')) + '"></span>';
+  var choicesHTML = sc.choices.map(function (ch, ci) {
+    var cls = 'choice-btn';
+    var extra = '';
+    if (answered) {
+      if (ci === answered.ci) { cls += ' chosen'; extra = '<span class="delta-row">' + deltaChips(ch.delta) + '</span>'; }
+      else cls += ' dim';
+    }
+    return '<button type="button" class="' + cls + '" data-act="sim-choose" data-ci="' + ci + '"' + (answered ? ' disabled' : '') + '>'
+      + '<span class="ch-top"><span class="ch-key">' + ['A', 'B', 'C'][ci] + '</span><span class="ch-label">' + esc(ch.label) + '</span></span>'
+      + '<span class="ch-tech">✨ ' + esc(era.short) + ' 기술 · ' + esc(ch.tech) + '</span>' + extra + '</button>';
+  }).join('');
+  var nextLabel = idx >= 5 ? '📊 AI 시대 유형 리포트 보기 →' : '다음 장면 →';
+  var customNote = sim.customLabel ? '<p class="note" style="margin-top:6px">🏷️ ' + esc(sim.customLabel) + ' → ' + esc(era.name) + ' × ' + esc(role.name) + ' 모듈로 체험 중</p>' : '';
+  return '<div class="panel">'
+    + '<div class="sim-top"><div class="combo">🏷️ ' + esc(comboFull()) + '</div><button type="button" class="sim-reset" data-act="sim-reset">🔄 현재 체험만 새로 시작</button></div>'
+    + customNote
+    + virtualBannerHTML(sim.eraId)
+    + '<div class="scene-progress" aria-hidden="true">' + dots + '</div>'
+    + '<div class="card stats-card"><div class="sec-head" style="margin-bottom:8px"><h3>내 5가지 지수</h3><span class="sec-note">장면 ' + (idx + 1) + ' / 6</span></div>' + statsHTML(sim.stats) + '</div>'
+    + '<div class="card scene-card">'
+      + '<div class="scene-meta"><span class="pill key">' + SCENE_LABELS[idx] + '</span><span class="pill">' + esc(era.name) + '</span><span class="pill teal">' + role.emoji + ' ' + esc(role.name) + '</span></div>'
+      + '<h2 class="scene-title">' + esc(sc.roleTitle) + '</h2>'
+      + '<p class="scene-era-text">' + esc(sc.eraIntro) + '</p>'
+      + '<p class="scene-role-text">' + esc(sc.roleText) + '</p>'
+      + '<div class="choice-list">' + choicesHTML + '</div>'
+      + '<div class="scene-foot" id="simFoot">'
+      + (answered ? '<button type="button" class="cta" data-act="sim-next" id="btnSimNext">' + nextLabel + '</button>' : '<p class="note">선택지를 고르면 5가지 지수가 바로 바뀌어요.</p>')
+      + '<span class="ask-slot" data-ask-kind="sim-scene"></span>'
+      + '</div>'
+    + '</div>'
+    + '</div>';
+}
+
+function simReportHTML() {
+  var rep = state.sim.report, t = TYPES[rep.type] || TYPES.balanced;
+  var role = getRole(rep.roleId);
+  var chips = '<span class="rh-chip">' + esc(rep.eraName) + '</span><span class="rh-chip">' + role.emoji + ' ' + esc(rep.roleName) + '</span>' + (rep.customLabel ? '<span class="rh-chip">🏷️ ' + esc(rep.customLabel) + '</span>' : '');
+  var cs = rep.choices.map(function (c) {
+    return '<div class="cs-item"><span class="cs-scene">' + esc(c.scene) + '</span><span class="cs-txt">' + esc(c.label) + '</span></div>';
+  }).join('');
+  return '<div class="panel">'
+    + '<div class="report-hero"><p class="rh-kicker">AI 시대 유형 리포트</p><div class="rh-emoji">' + t.emoji + '</div><h2 class="rh-name">' + t.name + '</h2><p class="rh-line">' + esc(t.line) + '</p><div class="rh-combo">' + chips + '</div></div>'
+    + virtualBannerHTML(rep.eraId)
+    + '<div class="card"><div class="sec-head"><h3>유형 설명</h3><span class="pill key">' + esc(fmtDate(rep.ts)) + '</span></div><p class="note" style="font-size:14.5px;color:var(--text);line-height:1.65">' + esc(t.desc) + '</p><p class="note" style="margin-top:8px">💡 ' + esc(t.tip) + '</p></div>'
+    + '<div class="card"><div class="sec-head"><h3>5가지 지수</h3><span class="sec-note">체험 중 선택의 결과</span></div>' + statsHTML(rep.stats) + '</div>'
+    + '<div class="card"><div class="sec-head"><h3>핵심 선택 요약</h3><span class="sec-note">6장면</span></div><div class="choice-summary">' + cs + '</div></div>'
+    + '<span class="ask-slot" data-ask-kind="sim-report"></span>'
+    + '<button type="button" class="cta" data-act="sim-again">🔄 다른 시대·직업으로 다시 해 보기</button>'
+    + '<button type="button" class="cta soft" data-act="goto-records">📊 내 기록 보기</button>'
+    + '<p class="note" style="text-align:center">✔ 이 리포트는 <b>내 기록</b> 탭에 자동 저장됐어요.</p>'
+    + '</div>';
+}
+
+function renderSim() {
+  var root = $('#tab-sim');
+  var sim = state.sim;
+  if (sim.mode === 'play') root.innerHTML = simPlayHTML();
+  else if (sim.mode === 'report' && sim.report) root.innerHTML = simReportHTML();
+  else root.innerHTML = simSelectHTML();
+}
+
+function startSim() {
+  var sim = state.sim;
+  sim.mode = 'play';
+  sim.sceneIdx = 0;
+  sim.stats = freshStats();
+  sim.answers = [];
+  sim.report = null;
+  saveState();
+  renderAll();
+  window.scrollTo(0, 0);
+}
+function resetSimKeepSelection() {
+  return { mode: 'select', eraId: state.sim.eraId, roleId: state.sim.roleId, customLabel: '', sceneIdx: 0, stats: freshStats(), answers: [], report: null };
+}
+function chooseSim(ci) {
+  var sim = state.sim;
+  if (sim.mode !== 'play' || sim.answers.length > sim.sceneIdx) return;
+  var era = getEra(sim.eraId), role = getRole(sim.roleId);
+  var sc = buildScene(era, role, sim.sceneIdx);
+  var ch = sc.choices[ci];
+  if (!ch) return;
+  STAT_META.forEach(function (s) { sim.stats[s.key] = clamp(sim.stats[s.key] + ch.delta[s.key], 0, 100); });
+  sim.answers.push({ ci: ci, label: ch.label, tech: ch.tech, delta: ch.delta, scene: SCENE_SHORT[sim.sceneIdx] });
+  saveState();
+  renderSim();
+  refreshAskAnchors();
+  var btn = $('#btnSimNext');
+  if (btn && btn.scrollIntoView) { try { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+}
+function nextScene() {
+  var sim = state.sim;
+  if (sim.mode !== 'play' || sim.answers.length <= sim.sceneIdx) return;
+  if (sim.sceneIdx >= 5) { finishSim(); return; }
+  sim.sceneIdx++;
+  saveState();
+  renderSim();
+  refreshAskAnchors();
+  window.scrollTo(0, 0);
+}
+function finishSim() {
+  var sim = state.sim, era = getEra(sim.eraId), role = getRole(sim.roleId);
+  if (sim.report) { sim.mode = 'report'; saveState(); renderAll(); return; }
+  var type = classifyType(sim.stats);
+  var report = {
+    id: 'r' + Date.now(), ts: nowISO(),
+    eraId: era.id, eraName: era.name, roleId: role.id, roleName: role.name,
+    customLabel: sim.customLabel || '', comboLabel: comboFull(),
+    stats: Object.assign({}, sim.stats),
+    type: type.id, typeName: type.name,
+    choices: sim.answers.map(function (a, i) { return { scene: SCENE_LABELS[i], label: a.label }; })
+  };
+  sim.mode = 'report';
+  sim.report = report;
+  records.unshift(report);
+  saveRecords();
+  saveState();
+  renderAll();
+  window.scrollTo(0, 0);
+  showToast('📊 유형 리포트가 내 기록에 저장됐어요');
+}
+function askSimReset() {
+  var sim = state.sim;
+  if (sim.mode === 'select' && !sim.customLabel) { showToast('이미 시대·직업 선택 화면이에요'); return; }
+  openModal({
+    title: '현재 체험만 새로 시작할까요?',
+    msg: '진행 중인 장면과 점수가 비워지고 시대·직업 선택 화면으로 돌아가요. 진짜 vs AI 퀴즈 기록과 내 체험 기록은 그대로 남아요.',
+    okText: '새로 시작',
+    onOk: function () {
+      state.sim = resetSimKeepSelection();
+      customMatch = null; customInputVal = '';
+      saveState(); renderAll(); window.scrollTo(0, 0);
+      showToast('현재 체험을 새로 시작할 준비가 됐어요');
+    }
+  });
+}
+function doCustomMatch() {
+  var el = $('#customInput');
+  var text = el ? el.value.trim() : customInputVal;
+  customInputVal = text;
+  if (!text) { showToast('원하는 연도나 직업을 먼저 적어 주세요'); return; }
+  customMatch = matchCustom(text);
+  renderSim();
+  refreshAskAnchors();
+}
+
+/* ============================================================
+   진짜 vs AI 판별 퀴즈
+   ============================================================ */
+function defaultPrompt(q) {
+  if (q.kind === 'bubble') return '이 문자는 진짜일까요, AI 피싱일까요?';
+  if (q.kind === 'ab') return '둘 중 AI가 만든 가짜 글은?';
+  if (q.kind === 'ad') return '이 광고에서 가장 먼저 의심해야 할 문구는?';
+  return '가장 먼저 해야 할 행동은?';
+}
+function genSlots(q) {
+  var out = {};
+  if (q.slots) Object.keys(q.slots).forEach(function (k) { var arr = q.slots[k]; out[k] = arr[Math.floor(Math.random() * arr.length)]; });
+  return out;
+}
+function genOrder(q) {
+  if (q.kind === 'ab') return Math.random() < 0.5 ? [0, 1] : [1, 0];
+  var idx = [];
+  for (var i = 0; i < q.options.length; i++) idx.push(i);
+  return shuffle(idx);
+}
+
+function startQuizRound(mode, wrongOnly) {
+  var ids = [], i;
+  var n = mode || 5;
+  if (wrongOnly) {
+    var poolW = quiz.stats.wrongIds.slice();
+    shuffle(poolW);
+    ids = poolW.slice(0, Math.min(10, poolW.length));
+    if (!ids.length) { showToast('다시 풀 틀린 문제가 없어요'); return; }
+  } else {
+    if (quiz.cycleSeen.length >= QUESTIONS.length) { quiz.cycleSeen = []; quiz.cycleCount = (quiz.cycleCount || 1) + 1; }
+    var unseen = [], seen = [];
+    shuffle(QUESTIONS.slice()).forEach(function (q) {
+      if (quiz.cycleSeen.indexOf(q.id) < 0) unseen.push(q.id); else seen.push(q.id);
+    });
+    ids = unseen.slice(0, n);
+    if (ids.length < n) ids = ids.concat(seen.slice(0, n - ids.length));
+    ids = ids.slice(0, n);
+  }
+  var slotsBy = {}, orderBy = {};
+  ids.forEach(function (id) { var q = getQ(id); slotsBy[id] = genSlots(q); orderBy[id] = genOrder(q); });
+  quiz.round = { mode: n, wrongOnly: !!wrongOnly, ids: ids, idx: 0, answers: [], slots: slotsBy, order: orderBy };
+  quiz.view = 'question';
+  saveQuiz();
+  renderQuiz();
+  refreshAskAnchors();
+  window.scrollTo(0, 0);
+}
+
+function answerQuiz(origIdx) {
+  var r = quiz.round;
+  if (!r || r.answers.length > r.idx) return;
+  var q = getQ(r.ids[r.idx]);
+  if (isNaN(origIdx)) return;
+  var correct = origIdx === q.answer;
+  r.answers.push({ qid: q.id, chosen: origIdx, correct: correct });
+  quiz.stats.total++;
+  if (correct) quiz.stats.correct++;
+  var bc = quiz.stats.byCat[q.cat] || (quiz.stats.byCat[q.cat] = { total: 0, correct: 0 });
+  bc.total++;
+  if (correct) bc.correct++;
+  if (quiz.cycleSeen.indexOf(q.id) < 0) quiz.cycleSeen.push(q.id);
+  var wi = quiz.stats.wrongIds.indexOf(q.id);
+  if (correct) { if (wi >= 0) quiz.stats.wrongIds.splice(wi, 1); }
+  else if (wi < 0) quiz.stats.wrongIds.push(q.id);
+  saveQuiz();
+  renderQuiz();
+  refreshAskAnchors();
+  var fb = $('#quizFeedback');
+  if (fb && fb.scrollIntoView) { try { fb.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+}
+
+function nextQuiz() {
+  var r = quiz.round;
+  if (!r || r.answers.length <= r.idx) return;
+  if (r.idx + 1 < r.ids.length) {
+    r.idx++;
+    saveQuiz();
+    renderQuiz();
+    refreshAskAnchors();
+    window.scrollTo(0, 0);
+  } else {
+    finishQuizRound();
+  }
+}
+
+function finishQuizRound() {
+  var r = quiz.round;
+  if (!r) return;
+  var byCatRound = {};
+  QUIZ_CAT_ORDER.forEach(function (c) { byCatRound[c] = { total: 0, correct: 0 }; });
+  var wrongIdsRound = [];
+  r.answers.forEach(function (a) {
+    var q = getQ(a.qid);
+    byCatRound[q.cat].total++;
+    if (a.correct) byCatRound[q.cat].correct++;
+    else if (wrongIdsRound.indexOf(a.qid) < 0) wrongIdsRound.push(a.qid);
+  });
+  var total = r.answers.length;
+  var correct = r.answers.filter(function (a) { return a.correct; }).length;
+  var weak = null, minP = 2;
+  QUIZ_CAT_ORDER.forEach(function (c) {
+    var b = byCatRound[c];
+    if (b.total > 0) { var p = b.correct / b.total; if (p < minP) { minP = p; weak = c; } }
+  });
+  if (minP >= 1) weak = null;
+  quiz.lastSummary = {
+    ts: nowISO(), mode: r.mode, wrongOnly: r.wrongOnly,
+    total: total, correct: correct, byCat: byCatRound,
+    weak: weak, wrongIds: wrongIdsRound
+  };
+  quiz.round = null;
+  quiz.view = 'summary';
+  saveQuiz();
+  renderQuiz();
+  refreshAskAnchors();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 개선안 1: 퀴즈 유형별 정답률·오답 통계 ---------- */
+var QUIZ_CAT_FILL = { phish: 'st-time', compare: 'st-conv', ad: 'st-sec', action: 'st-dep' };
+function quizStatsSummary() {
+  var total = quiz.stats.total || 0;
+  var per = {}, attempted = [];
+  QUIZ_CAT_ORDER.forEach(function (c) {
+    var b = quiz.stats.byCat[c] || { total: 0, correct: 0 };
+    var t = b.total || 0, co = b.correct || 0;
+    var pct = t ? Math.round(co / t * 100) : 0;
+    per[c] = { total: t, correct: co, wrong: t - co, pct: pct };
+    if (t > 0) attempted.push(c);
+  });
+  var weak = null;
+  attempted.forEach(function (c) {
+    if (per[c].pct < 100 && (!weak || per[c].pct < per[weak].pct)) weak = c;
+  });
+  return { total: total, per: per, attempted: attempted, weak: weak };
+}
+function quizCatStatsHTML(opts) {
+  opts = opts || {};
+  var s = quizStatsSummary();
+  var rows = QUIZ_CAT_ORDER.map(function (c) {
+    var cat = QUIZ_CATS[c], p = s.per[c];
+    var seenCat = 0;
+    quiz.cycleSeen.forEach(function (id) { var q = getQ(id); if (q && q.cat === c) seenCat++; });
+    var fill = QUIZ_CAT_FILL[c] || 'st-conv';
+    var barW = p.total ? p.pct : 0;
+    return '<div class="qstat-row" data-cat="' + c + '">'
+      + '<div class="qs-top"><span class="qs-name">' + cat.emoji + ' ' + cat.label + '</span><span class="qs-pct" data-stat="pct">' + barW + '%</span></div>'
+      + '<div class="stat-track"><i class="stat-fill ' + fill + (barW ? '' : ' zero') + '" style="width:' + barW + '%" data-bar="' + c + '" data-pct="' + barW + '"></i></div>'
+      + '<div class="qs-meta"><span data-stat="total">푼 ' + p.total + '</span> · <span data-stat="correct">맞힌 ' + p.correct + '</span> · <span data-stat="wrong">오답 ' + p.wrong + '</span> · 이번 바퀴 ' + seenCat + '/10</div>'
+      + '</div>';
+  }).join('');
+  var nudge;
+  if (!s.total) {
+    nudge = '<div class="note-box qstat-nudge" id="quizWeakNudge"><span aria-hidden="true">💡</span><div>아직 푼 문제가 없어요. <b>5문제 빠른 판</b>부터 풀면 유형별 정답률과 취약 유형을 여기에 정리해 드려요.</div></div>';
+  } else if (!s.weak) {
+    nudge = '<div class="weak-box qstat-nudge" id="quizWeakNudge" style="background:var(--ok-soft);color:var(--ok-ink)"><b>약한 유형이 아직 없어요!</b><br>시도한 유형을 모두 맞혔어요. 다른 유형도 이어서 풀어 보세요.</div>';
+  } else {
+    var wc = QUIZ_CATS[s.weak];
+    nudge = '<div class="weak-box qstat-nudge" id="quizWeakNudge"><b>취약 유형 · ' + wc.emoji + ' ' + wc.label + ' (정답률 ' + s.per[s.weak].pct + '%)</b><br>예: ' + wc.short + ' 유형을 한 번 더 연습해 보세요. ' + esc(wc.tip) + '</div>';
+  }
+  return '<div class="card" id="quizCatStatsCard">'
+    + '<div class="sec-head"><h3>📊 유형별 정답률 · 오답 통계</h3><span class="sec-note">' + (opts.note || '누적 기록 기준') + '</span></div>'
+    + '<div class="qstat-list">' + rows + '</div>'
+    + nudge
+    + '</div>';
+}
+
+function quizStartHTML() {
+  var totalQ = QUESTIONS.length;
+  var seen = quiz.cycleSeen.length;
+  var complete = seen >= totalQ;
+  var wrongN = quiz.stats.wrongIds.length;
+  var accPct = quiz.stats.total ? Math.round(quiz.stats.correct / quiz.stats.total * 100) : null;
+  var modeHTML = complete
+    ? '<div class="weak-box" style="background:var(--ok-soft);color:var(--ok-ink);margin-top:0"><b>🎉 40문제 한 바퀴 완료!</b><br>틀린 문제만 골라 다시 풀거나, 새 바퀴를 시작할 수 있어요.</div>'
+      + '<div class="btn-row" style="margin-top:10px"><button type="button" class="btn-key" data-act="quiz-new-cycle">🔄 새 바퀴 시작 (40문제)</button>' + (wrongN ? '<button type="button" class="btn-soft" data-act="quiz-wrong">❌ 틀린 문제만 다시 풀기 (' + wrongN + ')</button>' : '') + '</div>'
+    : '<div class="mode-grid">'
+      + '<button type="button" class="mode-btn" data-act="quiz-start" data-n="5"><span class="mb-top">⚡ 5문제 빠른 판</span><span class="mb-sub">약 2분 · 안 푼 문제 먼저</span></button>'
+      + '<button type="button" class="mode-btn primary" data-act="quiz-start" data-n="10"><span class="mb-top">🎯 10문제 도전 판</span><span class="mb-sub">약 4분 · 안 푼 문제 먼저</span></button>'
+      + '</div>'
+      + (wrongN ? '<button type="button" class="cta soft" data-act="quiz-wrong" style="margin-top:9px">❌ 틀린 문제만 다시 풀기 (' + wrongN + '문제)</button>' : '');
+  return '<div class="panel">'
+    + modeGuideHTML('quiz')
+    + '<div class="card">'
+      + '<div class="quiz-hero"><div><h2>🕵️ 진짜 vs AI 판별 퀴즈</h2><p>4가지 유형 × 10문제 = 40문제 · 아직 안 푼 문제부터 출제돼요</p></div>' + (accPct !== null ? '<span class="pill key">누적 정답률 ' + accPct + '%</span>' : '') + '</div>'
+      + '<div class="cycle-bar" aria-hidden="true"><i style="width:' + Math.round(seen / totalQ * 100) + '%"></i></div>'
+      + '<div class="note"><b style="color:var(--text)">이번 바퀴 ' + seen + ' / ' + totalQ + ' 완료</b>' + (complete ? ' · 한 바퀴 다 돌았어요!' : ' · 남은 문제 ' + (totalQ - seen) + '개') + '</div>'
+    + '</div>'
+    + '<div class="card">' + modeHTML + '</div>'
+    + quizCatStatsHTML({ note: '누적 기록 기준' })
+    + '<span class="ask-slot" data-ask-kind="quiz-new" data-ask-label="➕ 새 문제 추가 요청"></span>'
+    + ((quiz.stats.total > 0 || seen > 0) ? '<button type="button" class="btn-danger-soft" data-act="quiz-reset" style="width:100%">🧹 퀴즈 기록만 초기화</button>' : '')
+    + '</div>';
+}
+
+function quizSummaryHTML() {
+  var s = quiz.lastSummary;
+  var pct = s.total ? Math.round(s.correct / s.total * 100) : 0;
+  var head = pct >= 80 ? '훤히 꿰뚫는 눈이에요!' : (pct >= 60 ? '꽤 잘 잡아내고 있어요!' : '조금 더 연습해 보면 좋아요');
+  var rows = QUIZ_CAT_ORDER.map(function (c) {
+    var b = s.byCat[c] || { total: 0, correct: 0 };
+    var cat = QUIZ_CATS[c];
+    var cp = b.total ? Math.round(b.correct / b.total * 100) : 0;
+    var weak = s.weak === c;
+    return '<div class="rc-row' + (weak ? ' weak' : '') + '"><div class="rc-top"><span class="rc-name">' + cat.emoji + ' ' + cat.label + (weak ? ' · 약점' : '') + '</span><span class="rc-val">' + (b.total ? b.correct + '/' + b.total + ' (' + cp + '%)' : '이번 판 없음') + '</span></div><div class="stat-track"><i class="stat-fill ' + (weak ? 'st-hum' : 'st-conv') + '" style="width:' + cp + '%"></i></div></div>';
+  }).join('');
+  var weakBox = s.weak
+    ? '<div class="weak-box"><b>약점 유형 · ' + QUIZ_CATS[s.weak].label + '</b><br>' + QUIZ_CATS[s.weak].tip + '</div>'
+    : '<div class="weak-box" style="background:var(--ok-soft);color:var(--ok-ink)"><b>이번 판은 약점이 없었어요!</b><br>다른 유형의 문제도 이어서 풀어 보세요.</div>';
+  var wrongN = s.wrongIds ? s.wrongIds.length : 0;
+  var cycleDone = quiz.cycleSeen.length >= QUESTIONS.length;
+  var globalWrong = quiz.stats.wrongIds.length;
+  return '<div class="panel">'
+    + '<div class="score-hero"><div class="sh-num">' + s.correct + ' / ' + s.total + '</div><div class="sh-sub">' + pct + '% 정답 · ' + head + '</div></div>'
+    + '<div class="card"><div class="sec-head"><h3>유형별 정답률 · 약점 리포트</h3><span class="sec-note">이번 판 기준</span></div><div class="report-cat">' + rows + '</div>' + weakBox + '</div>'
+    + quizCatStatsHTML({ note: '누적 기록 기준' })
+    + '<span class="ask-slot" data-ask-kind="quiz-summary"></span>'
+    + '<div class="panel">'
+      + (globalWrong ? '<button type="button" class="cta" data-act="quiz-wrong">❌ 틀린 문제만 다시 풀기 (' + globalWrong + '문제)</button>' : '')
+      + '<button type="button" class="cta soft" data-act="quiz-to-start">🎯 문제 목록으로 돌아가기</button>'
+      + (cycleDone ? '<button type="button" class="btn-soft" data-act="quiz-new-cycle">🔄 40문제 새 바퀴 시작</button>' : '')
+      + '<button type="button" class="btn-danger-soft" data-act="quiz-reset">🧹 퀴즈 기록만 초기화</button>'
+    + '</div>'
+    + '</div>';
+}
+
+function renderQuizRound(root) {
+  var r = quiz.round;
+  var q = getQ(r.ids[r.idx]);
+  var slots = (r.slots && r.slots[q.id]) || {};
+  var order = (r.order && r.order[q.id]) || genOrder(q);
+  var answered = r.answers.length > r.idx ? r.answers[r.idx] : null;
+  var cat = QUIZ_CATS[q.cat];
+  var title = applySlots(q.title, slots);
+  var prompt = applySlots(q.prompt || defaultPrompt(q), slots);
+  var body = '';
+  if (q.kind === 'bubble') {
+    var reveal = q.answer === 1 ? 'fake' : 'real';
+    var sender = q.sender;
+    body = '<div class="bubble-phone' + (answered ? ' reveal ' + reveal : '') + '">'
+      + '<div class="bp-head"><span class="bp-av" aria-hidden="true">' + esc(sender.avatar) + '</span><div class="bp-who"><div class="bp-name">' + esc(applySlots(sender.name, slots)) + '</div><div class="bp-num">' + esc(applySlots(sender.number, slots)) + '</div></div></div>'
+      + '<div class="bp-msgs">' + q.messages.map(function (m) { return '<div class="msg ' + m.who + '">' + hl(applySlots(m.text, slots)) + '</div>'; }).join('') + '</div>'
+      + '</div>'
+      + optionsHTML(q, slots, order, answered);
+  } else if (q.kind === 'ab') {
+    body = '<div class="ab-wrap">' + order.map(function (orig, pos) {
+      var letter = pos === 0 ? 'A' : 'B';
+      var text = hl(applySlots(orig === 0 ? q.A.text : q.B.text, slots));
+      var cls = 'ab-card', badge = '';
+      if (answered) {
+        var isFake = orig === q.answer;
+        cls += isFake ? ' sel-fake reveal fake' : ' sel-real reveal real';
+        badge = '<span class="ab-badge">' + (isFake ? 'AI 가짜' : '진짜 글') + '</span>';
+        if (orig === answered.chosen) cls += answered.correct ? ' chosen-right' : ' chosen-wrong';
+      }
+      return '<button type="button" class="' + cls + '" data-act="quiz-answer" data-orig="' + orig + '"' + (answered ? ' disabled' : '') + '><span class="ab-key"><i>' + letter + '</i>글 ' + letter + badge + '</span><span class="ab-text">' + text + '</span></button>';
+    }).join('') + '</div>';
+  } else if (q.kind === 'ad') {
+    body = '<div class="ad-card' + (answered ? ' reveal warn' : '') + '"><span class="ad-tag">광고</span><p class="ad-text">' + hl(applySlots(q.adText, slots)) + '</p></div>' + optionsHTML(q, slots, order, answered);
+  } else {
+    body = '<div class="ad-card' + (answered ? ' reveal warn' : '') + '"><p class="ad-text">' + hl(applySlots(q.scenario, slots)) + '</p></div>' + optionsHTML(q, slots, order, answered);
+  }
+  var nextLabel = (r.idx + 1 >= r.ids.length) ? '📊 결과 보기 →' : '다음 문제 →';
+  root.innerHTML = '<div class="panel">'
+    + '<div class="q-head"><span class="q-count">문제 ' + (r.idx + 1) + ' / ' + r.ids.length + '</span><span class="pill key">' + cat.emoji + ' ' + cat.label + '</span></div>'
+    + '<div class="cycle-bar" aria-hidden="true"><i style="width:' + Math.round((r.idx + (answered ? 1 : 0)) / r.ids.length * 100) + '%"></i></div>'
+    + '<div class="guide-mini"><span aria-hidden="true">ℹ️</span><span><b>정적 훈련 퀴즈</b> · 판별 기준: 발신처·번호 · 긴급성·기한 압박 · 과장·단정 표현 · 공식 경로 확인</span></div>'
+    + '<div class="card">'
+    + '<h2 class="q-title">' + esc(title) + '</h2>'
+    + '<p class="prompt-line">' + esc(prompt) + '</p>'
+    + body
+    + '</div>'
+    + (answered ? quizFeedbackHTML(q, slots, order, answered, nextLabel) : '')
+    + '</div>';
+}
+
+function optionsHTML(q, slots, order, answered) {
+  return '<div class="q-options">' + order.map(function (orig) {
+    var label = hl(applySlots(q.options[orig], slots));
+    var cls = 'quiz-option';
+    var mark = '';
+    if (answered) {
+      if (orig === q.answer) { cls += ' correct'; mark = '✓'; }
+      else if (orig === answered.chosen) { cls += ' wrong'; mark = '✕'; }
+      else cls += ' dim';
+    }
+    return '<button type="button" class="' + cls + '" data-act="quiz-answer" data-orig="' + orig + '"' + (answered ? ' disabled' : '') + '><span class="qo-mark" aria-hidden="true">' + mark + '</span><span class="qo-text">' + label + '</span></button>';
+  }).join('') + '</div>';
+}
+
+function quizFeedbackHTML(q, slots, order, answered, nextLabel) {
+  var correctText;
+  if (q.kind === 'ab') {
+    var pos = order.indexOf(q.answer);
+    correctText = 'AI 가짜 쪽은 ' + (pos === 0 ? 'A' : 'B') + ' 글';
+  } else {
+    correctText = applySlots(q.options[q.answer], slots);
+  }
+  var verdict = answered.correct
+    ? '<p class="fb-verdict ok">⭕ 정답!</p>'
+    : '<p class="fb-verdict no">❌ 아쉬워요 · 정답은 "' + esc(correctText) + '"</p>';
+  var fix = '';
+  if (q.kind === 'bubble') fix = '<p class="fb-fix">' + (q.answer === 1 ? '형광 표시한 부분이 가짜 문자의 결정적 단서예요.' : '형광 표시한 부분처럼 링크·계좌 없이 공식 창구만 안내하는 게 진짜 안내의 특징이에요.') + '</p>';
+  else if (q.kind === 'ab') fix = '<p class="fb-fix">노란 형광 구절이 과장·합성 신호, 초록 형광 구절이 실제 글의 구체적인 근거예요.</p>';
+  return '<div class="fb-card" id="quizFeedback">'
+    + verdict + fix
+    + '<p class="fb-why"><b>왜?</b> ' + esc(applySlots(q.explain, slots)) + '</p>'
+    + '<div class="fb-action" data-action-tip="1"><span class="fa-lbl">✅ 실제 확인 행동</span><span class="fa-txt">' + esc(applySlots(q.action, slots)) + '</span></div>'
+    + '<div class="fb-foot">'
+    + '<span class="ask-slot" data-ask-kind="quiz-question"></span>'
+    + '<button type="button" class="cta" data-act="quiz-next" id="btnQuizNext">' + nextLabel + '</button>'
+    + '</div></div>';
+}
+
+function renderQuiz() {
+  var root = $('#tab-quiz');
+  if (quiz.round) { renderQuizRound(root); return; }
+  if (quiz.view === 'summary' && quiz.lastSummary) { root.innerHTML = quizSummaryHTML(); return; }
+  root.innerHTML = quizStartHTML();
+}
+function askQuizReset() {
+  openModal({
+    title: '퀴즈 기록만 초기화할까요?',
+    msg: '푼 문제, 정답 기록, 유형별 정답률·오답 통계, 틀린 문제 목록이 모두 지워져요. 체험 리포트와 실험실 설정은 그대로 남아요.',
+    okText: '초기화', danger: true,
+    onOk: function () {
+      quiz = defaultQuiz();
+      saveQuiz(); renderAll(); window.scrollTo(0, 0);
+      showToast('🧹 퀴즈 기록을 초기화했어요');
+    }
+  });
+}
+
+/* ============================================================
+   실험실 — 프롬프트 비교 · 시간 계산기 · 체크리스트
+   ============================================================ */
+function fmtHM(min) {
+  min = Math.max(0, Math.round(min));
+  if (min <= 0) return '0분';
+  var h = Math.floor(min / 60), m = min % 60;
+  return h ? (h + '시간' + (m ? ' ' + m + '분' : '')) : (m + '분');
+}
+function calcTotals() {
+  var mins = 0, saved = 0;
+  CALC_TASKS.forEach(function (t) {
+    var m = Number(lab.calc[t.id]) || 0;
+    mins += m;
+    saved += Math.round(m * t.ratio);
+  });
+  return { mins: mins, saved: saved, week: saved * 5, month: saved * 20 };
+}
+function calcResultHTML() {
+  var tt = calcTotals();
+  var yearDays = (tt.saved * 240 / 60 / 24);
+  var wDay = tt.month ? Math.max(2, Math.round(tt.saved / tt.month * 100)) : 2;
+  var wWeek = tt.month ? Math.max(2, Math.round(tt.week / tt.month * 100)) : 2;
+  var wMonth = tt.month ? 100 : 2;
+  var pctOfDay = tt.mins ? Math.round(tt.saved / tt.mins * 100) : 0;
+  return '<p class="cr-k">AI가 하루에 아껴 주는 시간</p>'
+    + '<div class="cr-big">' + fmtHM(tt.saved) + '</div>'
+    + '<div class="calc-tiles">'
+    + '<div class="calc-tile"><span class="cl-k">하루</span><span class="cl-v">' + fmtHM(tt.saved) + '</span></div>'
+    + '<div class="calc-tile"><span class="cl-k">일주일 (5일)</span><span class="cl-v">' + fmtHM(tt.week) + '</span></div>'
+    + '<div class="calc-tile"><span class="cl-k">한 달 (20일)</span><span class="cl-v">' + fmtHM(tt.month) + '</span></div>'
+    + '</div>'
+    + '<div class="calc-bars">'
+    + '<div class="calc-bar-row"><span>하루</span><div class="cb-track"><i class="cb-fill" style="width:' + wDay + '%"></i></div></div>'
+    + '<div class="calc-bar-row"><span>일주일</span><div class="cb-track"><i class="cb-fill" style="width:' + wWeek + '%"></i></div></div>'
+    + '<div class="calc-bar-row"><span>한 달</span><div class="cb-track"><i class="cb-fill" style="width:' + wMonth + '%"></i></div></div>'
+    + '</div>'
+    + '<p class="note" style="margin-top:10px;color:rgba(226,240,255,.8)">하루 반복 업무 ' + fmtHM(tt.mins) + ' 중 ' + pctOfDay + '%를 AI가 돕는다는 가정 · 1년(240일)이면 약 ' + yearDays.toFixed(1) + '일</p>';
+}
+function updateCalcUI() {
+  CALC_TASKS.forEach(function (t) {
+    var m = Number(lab.calc[t.id]) || 0;
+    var ve = document.querySelector('[data-calc-val="' + t.id + '"]');
+    if (ve) ve.textContent = '하루 ' + m + '분';
+    var se = document.querySelector('[data-calc-saved="' + t.id + '"]');
+    if (se) se.textContent = 'AI로 약 ' + Math.round(m * t.ratio) + '분 절약';
+  });
+  var cr = $('#calcResult');
+  if (cr) cr.innerHTML = calcResultHTML();
+}
+function checkLevel(n) {
+  var lv = CHECK_LEVELS[0];
+  CHECK_LEVELS.forEach(function (x) { if (n >= x.min) lv = x; });
+  return lv;
+}
+function labHTML() {
+  var p = LAB_PROMPTS[lab.promptIdx] || LAB_PROMPTS[0];
+  var side = lab.promptSide === 'vague' ? 'vague' : 'good';
+  var pills = LAB_PROMPTS.map(function (x, i) {
+    return '<button type="button" class="pp-chip' + (i === lab.promptIdx ? ' on' : '') + '" data-act="lab-prompt" data-i="' + i + '"><span>' + x.emoji + '</span><span><span class="pp-cat">' + x.cat + '</span> ' + x.title + '</span></button>';
+  }).join('');
+  var compare = '<div class="seg" role="tablist" aria-label="질문 비교">'
+    + '<button type="button" class="seg-btn' + (side === 'vague' ? ' on' : '') + '" data-act="lab-side" data-side="vague" role="tab" aria-selected="' + (side === 'vague' ? 'true' : 'false') + '">😐 모호한 질문</button>'
+    + '<button type="button" class="seg-btn good' + (side === 'good' ? ' on' : '') + '" data-act="lab-side" data-side="good" role="tab" aria-selected="' + (side === 'good' ? 'true' : 'false') + '">✨ 잘 쓴 질문</button>'
+    + '</div>'
+    + '<div class="prompt-q' + (side === 'vague' ? ' vague' : '') + '">"' + esc(side === 'vague' ? p.vague.q : p.good.q) + '"</div>'
+    + '<p class="prompt-res">' + esc(side === 'vague' ? p.vague.res : p.good.res) + '</p>'
+    + (side === 'good'
+      ? '<div class="key-chips">' + p.keys.map(function (k) { return '<span class="pill teal">' + esc(k) + '</span>'; }).join('') + '</div>'
+        + '<div style="margin-top:10px"><button type="button" class="btn-soft" data-act="lab-copy-prompt" style="width:100%">📋 이 질문 복사해 쓰기</button></div>'
+      : '<div class="key-chips"><span class="pill amber">💡 대상이 누구인지</span><span class="pill amber">💡 원하는 형식·분량</span><span class="pill amber">💡 조건과 제외할 것</span></div>');
+  var tasks = CALC_TASKS.map(function (t) {
+    var m = Number(lab.calc[t.id]) || 0;
+    return '<div class="calc-task">'
+      + '<div class="ct-top"><span class="ct-name">' + t.emoji + ' ' + t.label + '</span><span class="ct-val" data-calc-val="' + t.id + '">하루 ' + m + '분</span></div>'
+      + '<input type="range" class="calc-range" data-task="' + t.id + '" min="0" max="120" step="5" value="' + m + '" aria-label="' + t.label + ' 하루 사용 시간">'
+      + '<div class="ct-saved" data-calc-saved="' + t.id + '">AI로 약 ' + Math.round(m * t.ratio) + '분 절약</div>'
+      + '</div>';
+  }).join('');
+  var checked = lab.checks.filter(Boolean).length;
+  var lvl = checkLevel(checked);
+  var checks = CHECK_ITEMS.map(function (it, i) {
+    return '<label class="chk-label"><input type="checkbox" class="lab-check" data-i="' + i + '"' + (lab.checks[i] ? ' checked' : '') + '><span>' + esc(it) + '</span></label>';
+  }).join('');
+  return '<div class="panel">'
+    + '<div class="card"><div class="sec-head"><h2>💬 프롬프트 비교</h2><span class="sec-note">모호한 질문 vs 잘 쓴 질문</span></div>'
+      + '<div class="prompt-pills">' + pills + '</div>'
+      + '<div class="sec-head" style="margin-bottom:8px"><h3>' + p.emoji + ' ' + esc(p.title) + '</h3><span class="pill teal">' + p.cat + '</span></div>'
+      + compare
+    + '</div>'
+    + '<div class="card"><div class="sec-head"><h2>⏱ AI 시간 절약 계산기</h2><span class="sec-note">하루 반복 업무</span></div>'
+      + '<div id="calcTasks">' + tasks + '</div>'
+      + '<div class="calc-result" id="calcResult">' + calcResultHTML() + '</div>'
+      + '<p class="note" style="margin-top:8px">ℹ️ 업무별로 AI가 줄여 주는 비율(40~60%)을 가정한 어림치예요. 사람이 확인·검토하는 시간은 남아 있어요.</p>'
+    + '</div>'
+    + '<div class="card"><div class="sec-head"><h2>🧗 AI 활용 레벨 체크리스트</h2><span class="sec-note">체크 상태 자동 저장</span></div>'
+      + '<div class="check-progress"><span class="cp-emoji" aria-hidden="true">' + lvl.emoji + '</span><div class="cp-tx"><b>' + lvl.name + ' · ' + checked + '/10</b><span>' + esc(lvl.desc) + '</span></div></div>'
+      + '<div class="stat-track" style="margin-bottom:6px"><i class="stat-fill st-conv" style="width:' + (checked * 10) + '%"></i></div>'
+      + checks
+    + '</div>'
+    + '<span class="ask-slot" data-ask-kind="lab" data-ask-label="💬 프롬프트 예시 더 요청하기"></span>'
+    + '</div>';
+}
+function renderLab() { $('#tab-lab').innerHTML = labHTML(); }
+
+/* ============================================================
+   내 기록
+   ============================================================ */
+function recordsHTML() {
+  var accTotal = quiz.stats.total, accCorrect = quiz.stats.correct;
+  var accPct = accTotal ? Math.round(accCorrect / accTotal * 100) + '%' : '–';
+  var seen = quiz.cycleSeen.length;
+  var typeCount = {};
+  records.forEach(function (r) { typeCount[r.type] = (typeCount[r.type] || 0) + 1; });
+  var typeChips = Object.keys(TYPES).filter(function (k) { return typeCount[k]; }).map(function (k) {
+    return '<span class="pill key">' + TYPES[k].emoji + ' ' + TYPES[k].name + ' ' + typeCount[k] + '</span>';
+  }).join('');
+  var quizRows = QUIZ_CAT_ORDER.map(function (c) {
+    var cat = QUIZ_CATS[c];
+    var bc = quiz.stats.byCat[c] || { total: 0, correct: 0 };
+    var seenCat = 0;
+    quiz.cycleSeen.forEach(function (id) { var q = getQ(id); if (q && q.cat === c) seenCat++; });
+    var acc = bc.total ? Math.round(bc.correct / bc.total * 100) : 0;
+    return '<div class="rc-row"><div class="rc-top"><span class="rc-name">' + cat.emoji + ' ' + cat.label + '</span><span class="rc-val">이번 바퀴 ' + seenCat + '/10 · ' + (bc.total ? '정답률 ' + acc + '% (' + bc.correct + '/' + bc.total + ')' : '아직 기록 없음') + '</span></div><div class="stat-track"><i class="stat-fill st-conv" style="width:' + acc + '%"></i></div></div>';
+  }).join('');
+  var weakest = null, minP = 2;
+  QUIZ_CAT_ORDER.forEach(function (c) {
+    var bc = quiz.stats.byCat[c];
+    if (bc && bc.total >= 2) { var p = bc.correct / bc.total; if (p < minP) { minP = p; weakest = c; } }
+  });
+  var weakLine = weakest ? '<div class="weak-box"><b>가장 약한 유형 · ' + QUIZ_CATS[weakest].label + '</b><br>' + QUIZ_CATS[weakest].tip + '</div>' : '';
+  var recCards = records.length
+    ? '<div class="panel">' + records.map(function (r) {
+        var t = TYPES[r.type] || TYPES.balanced;
+        var role = getRole(r.roleId);
+        var title = r.customLabel ? r.customLabel : (r.eraName + ' × ' + r.roleName);
+        var sub = r.customLabel ? ('🏷️ ' + r.eraName + ' × ' + r.roleName + ' 모듈') : (role.emoji + ' ' + r.roleName);
+        var vtag = getEra(r.eraId).year > 2026 ? ' · 🎭 예측 아닌 가상 시나리오' : ' · 🎭 가상 체험 시나리오';
+        return '<div class="rec-card"><div class="rec-head"><div><div class="rec-combo">' + esc(title) + '</div><div class="rec-date">' + esc(sub) + vtag + ' · ' + esc(fmtDate(r.ts)) + '</div></div><span class="rec-type">' + t.emoji + ' ' + t.name + '</span></div><div class="rec-stats">' + statsHTML(r.stats) + '</div></div>';
+      }).join('') + '</div>'
+    : '<div class="empty-box"><div class="eb-emoji" aria-hidden="true">🎮</div><p>아직 완료한 체험이 없어요.<br>체험 탭에서 시대와 직업을 골라 하루를 살아 보세요.</p><button type="button" class="btn-key" data-act="goto-sim" style="width:100%">🎮 체험하러 가기</button></div>';
+  return '<div class="panel">'
+    + '<div class="rec-tiles">'
+      + '<div class="rec-tile"><span class="rt-k">완료한 체험</span><span class="rt-v">' + records.length + '개</span></div>'
+      + '<div class="rec-tile"><span class="rt-k">퀴즈 누적 정답률</span><span class="rt-v">' + accPct + '</span></div>'
+      + '<div class="rec-tile"><span class="rt-k">이번 바퀴</span><span class="rt-v">' + seen + '/40</span></div>'
+    + '</div>'
+    + '<div class="card"><div class="sec-head"><h2>📊 체험 리포트</h2><span class="sec-note">' + records.length + '개 저장됨</span></div>'
+      + (typeChips ? '<div class="key-chips" style="margin:0 0 10px">' + typeChips + '</div>' : '')
+      + recCards
+    + '</div>'
+    + '<div class="card"><div class="sec-head"><h2>🕵️ 진짜 vs AI 퀴즈 기록</h2><span class="sec-note">누적 ' + accTotal + '문제 · 정답 ' + accCorrect + '</span></div>'
+      + '<div class="report-cat">' + quizRows + '</div>' + weakLine
+    + '</div>'
+    + '<div class="danger-zone"><h3>⚠️ 전체 초기화</h3><p>진행 중인 체험, 진짜 vs AI 퀴즈 기록·유형별 통계, 체험 리포트, 실험실 설정이 모두 지워지고 오프닝 화면으로 돌아가요. 되돌릴 수 없어요.</p><button type="button" class="btn-danger-soft" id="btnFullReset" data-act="full-reset" style="width:100%">⚠️ 전체 초기화</button></div>'
+    + '</div>';
+}
+function renderRecords() { $('#tab-records').innerHTML = recordsHTML(); }
+
+function fullReset() {
+  removeLS(LS.state); removeLS(LS.quiz); removeLS(LS.records); removeLS(LS.lab);
+  state = defaultState(); quiz = defaultQuiz(); records = []; lab = defaultLab();
+  customMatch = null; customInputVal = '';
+  $('#app').classList.add('hidden');
+  showOpening();
+  try { history.pushState({ ae: 'opening' }, ''); } catch (e) {}
+  showToast('모든 기록을 초기화했어요');
+}
+function askFullReset() {
+  openModal({
+    title: '정말 전체 초기화할까요?',
+    msg: '체험 기록, 진짜 vs AI 퀴즈 기록·유형별 통계, 진행 중인 체험, 체크리스트가 모두 삭제되고 되돌릴 수 없어요.',
+    okText: '전체 초기화', danger: true,
+    onOk: function () { fullReset(); }
+  });
+}
+
+/* ============================================================
+   탭 · 오프닝 · 이벤트
+   ============================================================ */
+function renderAll() {
+  renderSim();
+  renderQuiz();
+  renderLab();
+  renderRecords();
+  refreshAskAnchors();
+}
+function applyTab(tab, fromPop) {
+  if (['sim', 'quiz', 'lab', 'records'].indexOf(tab) < 0) tab = 'sim';
+  state.tab = tab;
+  ['sim', 'quiz', 'lab', 'records'].forEach(function (t) {
+    var el = document.getElementById('tab-' + t);
+    if (el) el.classList.toggle('hidden', t !== tab);
+  });
+  $$('.navtab').forEach(function (b) {
+    var on = b.dataset.tab === tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (state.opened) saveState();
+  if (!fromPop && state.opened) { try { history.pushState({ aeTab: tab }, ''); } catch (e) {} }
+  if (fromPop && state.opened) { try { history.replaceState({ aeTab: tab }, ''); } catch (e) {} }
+  window.scrollTo(0, 0);
+}
+function setTab(tab) {
+  if (state.tab === tab) { window.scrollTo(0, 0); return; }
+  applyTab(tab, false);
+  renderAll();
+}
+function showOpening() {
+  $('#opening-screen').classList.remove('hidden');
+  var btn = $('#btnStart');
+  if (btn) btn.textContent = state.opened ? '▶️ 이어서 체험하기' : '👆 화면을 터치해서 시작하기';
+}
+function hideOpening() { $('#opening-screen').classList.add('hidden'); }
+function enterApp() {
+  if ($('#opening-screen').classList.contains('hidden')) return;
+  var first = !state.opened;
+  state.opened = true;
+  if (!state.tab) state.tab = 'sim';
+  hideOpening();
+  $('#app').classList.remove('hidden');
+  saveState();
+  applyTab(state.tab, true);
+  renderAll();
+  if (first) showToast('시대와 직업을 골라 하루를 체험해 보세요!');
+}
+
+function handleAct(act, el) {
+  switch (act) {
+    case 'pick-era':
+      state.sim.eraId = el.getAttribute('data-era');
+      state.sim.customLabel = ''; customMatch = null;
+      saveState(); renderSim(); refreshAskAnchors();
+      break;
+    case 'pick-role':
+      state.sim.roleId = el.getAttribute('data-role');
+      state.sim.customLabel = ''; customMatch = null;
+      saveState(); renderSim(); refreshAskAnchors();
+      break;
+    case 'custom-match': doCustomMatch(); break;
+    case 'custom-start':
+      if (customMatch) {
+        state.sim.eraId = customMatch.eraId;
+        state.sim.roleId = customMatch.roleId;
+        state.sim.customLabel = customMatch.label;
+        customMatch = null;
+        startSim();
+      }
+      break;
+    case 'sim-start':
+      state.sim.customLabel = ''; customMatch = null;
+      startSim();
+      break;
+    case 'sim-reset': askSimReset(); break;
+    case 'sim-choose': chooseSim(parseInt(el.getAttribute('data-ci'), 10)); break;
+    case 'sim-next': nextScene(); break;
+    case 'sim-again':
+      state.sim = resetSimKeepSelection();
+      saveState(); renderAll(); window.scrollTo(0, 0);
+      break;
+    case 'goto-records': setTab('records'); break;
+    case 'goto-sim': setTab('sim'); break;
+    case 'quiz-start': startQuizRound(parseInt(el.getAttribute('data-n'), 10), false); break;
+    case 'quiz-wrong': startQuizRound(5, true); break;
+    case 'quiz-new-cycle':
+      quiz.cycleSeen = []; quiz.cycleCount = (quiz.cycleCount || 1) + 1;
+      quiz.view = 'start'; quiz.lastSummary = null;
+      saveQuiz(); renderQuiz(); refreshAskAnchors(); window.scrollTo(0, 0);
+      showToast('새 바퀴 준비 완료! 5문제·10문제 중 골라 주세요');
+      break;
+    case 'quiz-reset': askQuizReset(); break;
+    case 'quiz-answer': answerQuiz(parseInt(el.getAttribute('data-orig'), 10)); break;
+    case 'quiz-next': nextQuiz(); break;
+    case 'quiz-to-start':
+      quiz.view = 'start'; saveQuiz(); renderQuiz(); refreshAskAnchors(); window.scrollTo(0, 0);
+      break;
+    case 'lab-prompt':
+      lab.promptIdx = parseInt(el.getAttribute('data-i'), 10) || 0;
+      saveLab(); renderLab(); refreshAskAnchors();
+      break;
+    case 'lab-side':
+      lab.promptSide = el.getAttribute('data-side') === 'vague' ? 'vague' : 'good';
+      saveLab(); renderLab(); refreshAskAnchors();
+      break;
+    case 'lab-copy-prompt': {
+      var p = LAB_PROMPTS[lab.promptIdx] || LAB_PROMPTS[0];
+      var ok = copyPlainText(p.good.q);
+      showToast(ok ? '📋 잘 쓴 질문을 복사했어요' : '질문을 길게 눌러 복사해 주세요');
+      break;
+    }
+    case 'full-reset': askFullReset(); break;
+    case 'toggle-guide': {
+      var gid = el.getAttribute('data-guide');
+      var gmore = gid ? document.getElementById(gid) : null;
+      if (gmore) {
+        var opened = !gmore.classList.toggle('hidden');
+        el.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        el.textContent = opened ? '접기' : '자세히';
+      }
+      break;
+    }
+  }
+}
+
+/* ---------- 이벤트 연결 ---------- */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  if (el.disabled) return;
+  handleAct(el.getAttribute('data-act'), el);
+});
+$$('.navtab').forEach(function (b) {
+  b.addEventListener('click', function () { setTab(b.dataset.tab); });
+});
+$('#btnOpening').addEventListener('click', function () {
+  showOpening();
+  try { history.pushState({ ae: 'opening' }, ''); } catch (e) {}
+});
+$('#opening-screen').addEventListener('click', function () { enterApp(); });
+$('#modalCancel').addEventListener('click', cancelModal);
+$('#modalOk').addEventListener('click', acceptModal);
+$('#modal').addEventListener('click', function (e) { if (e.target === $('#modal')) cancelModal(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    if (modalState.open) cancelModal();
+    else if (!$('#opening-screen').classList.contains('hidden') && state.opened) hideOpening();
+  }
+  if (e.key === 'Enter' && e.target && e.target.id === 'customInput') { e.preventDefault(); doCustomMatch(); }
+});
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (!t) return;
+  if (t.id === 'customInput') { customInputVal = t.value; }
+  if (t.classList && t.classList.contains('calc-range')) {
+    lab.calc[t.getAttribute('data-task')] = Number(t.value) || 0;
+    saveLab();
+    updateCalcUI();
+  }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t && t.classList && t.classList.contains('lab-check')) {
+    var i = parseInt(t.getAttribute('data-i'), 10);
+    lab.checks[i] = !!t.checked;
+    saveLab();
+    renderLab();
+    refreshAskAnchors();
+  }
+});
+window.addEventListener('popstate', function (e) {
+  if (modalState.open) { hideModal(); return; }
+  if (!$('#opening-screen').classList.contains('hidden')) {
+    if (state.opened) hideOpening();
+    return;
+  }
+  var st = e.state;
+  if (st && st.aeTab && state.opened && st.aeTab !== state.tab) {
+    applyTab(st.aeTab, true);
+    renderAll();
+  }
+});
+document.addEventListener('click', function (e) {
+  var a = e.target.closest ? e.target.closest('a.ask-anchor') : null;
+  if (!a) return;
+  var kind = a.dataset.askKind || 'sim-scene';
+  saveAskContext(kind);
+  var href = a.getAttribute('href') || '';
+  var text = href.indexOf('prompt:') === 0 ? href.slice(7) : href;
+  setTimeout(function () {
+    if (e.defaultPrevented) return;
+    if (document.visibilityState !== 'visible') return;
+    var ok = copyPlainText(text);
+    showToast(ok ? '💬 질문 문구를 복사했어요 · 양이 채팅에 붙여넣어 보내 주세요' : '💬 양이 채팅에 "' + text + '"라고 보내 보세요');
+  }, 900);
+});
+
+/* ---------- 시작 ---------- */
+(function boot() {
+  try { history.replaceState({ ae: 'root' }, ''); } catch (e) {}
+  if (state.opened) {
+    hideOpening();
+    $('#app').classList.remove('hidden');
+    applyTab(state.tab, true);
+    renderAll();
+    if (state.resumeFromChat) { state.resumeFromChat = false; saveState(); }
+  } else {
+    showOpening();
+  }
+})();
+</script>
+
+<!-- PWA_HOME_BEGIN -->
+<style id="pwa-home-style">
+#pwa-home-tab{position:fixed !important;left:0 !important;top:50% !important;transform:translateY(-50%) !important;z-index:2147483646 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;width:46px !important;min-width:46px !important;height:54px !important;min-height:54px !important;padding:4px 0 !important;margin:0 !important;box-sizing:border-box !important;background:rgba(15,23,42,.72) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.45) !important;border-left:0 !important;border-radius:0 14px 14px 0 !important;text-decoration:none !important;font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif !important;font-size:12px !important;font-weight:700 !important;line-height:1 !important;text-align:center !important;box-shadow:0 2px 10px rgba(0,0,0,.35) !important;touch-action:manipulation !important;-webkit-tap-highlight-color:transparent !important;opacity:.82 !important;transition:opacity .15s ease,background .15s ease !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;}
+#pwa-home-tab:hover,#pwa-home-tab:focus-visible,#pwa-home-tab:active{opacity:1 !important;background:rgba(15,23,42,.94) !important;}
+#pwa-home-tab:focus-visible{outline:2px solid #ffb020 !important;outline-offset:1px !important;}
+#pwa-home-tab .pwa-home-ico{font-size:20px !important;line-height:1 !important;display:block !important;}
+#pwa-home-tab .pwa-home-lbl{font-size:12px !important;line-height:1 !important;letter-spacing:.2px !important;display:block !important;}
+</style>
+<a id="pwa-home-tab" href="../index.html" aria-label="미니앱 허브 홈으로 돌아가기" title="홈으로 돌아가기" onclick="event.stopPropagation();"><span class="pwa-home-ico" aria-hidden="true">🏠</span><span class="pwa-home-lbl">홈</span></a>
+<!-- PWA_HOME_END -->
+</body>
+</html>
