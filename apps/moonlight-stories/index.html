@@ -1064,6 +1064,30 @@ html.reduce-motion .canon-hint-panel { transition: none; }
 .ecc-sum { margin: 5px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
 .ecc-diff { margin-top: 7px; padding-top: 6px; border-top: 1px dashed rgba(240, 183, 94, .32); font-size: 12.5px; line-height: 1.5; font-weight: 700; color: #f3e2c0; word-break: keep-all; }
 
+/* ---------- 🎧 멈춘 곳 이어 듣기 배지 ---------- */
+.resume-pill {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content;
+  margin: 8px auto 0; padding: 7px 14px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 800; color: #b8eaf6;
+  background: rgba(143, 212, 232, .13); border: 1px solid rgba(143, 212, 232, .46);
+  word-break: keep-all;
+}
+#fsResumePill { margin: 0 auto 7px; }
+.sc-progress .sc-resume { color: #b8eaf6; font-weight: 800; }
+
+/* ---------- 엔딩: 내 선택 성향 한 줄 ---------- */
+.ec-personality {
+  margin-top: 10px; padding: 10px 12px; border-radius: 16px; text-align: left;
+  background: linear-gradient(135deg, rgba(143, 212, 232, .12), rgba(240, 183, 94, .12));
+  border: 1px solid rgba(240, 183, 94, .42);
+}
+.ecp-main { font-size: 14.5px; font-weight: 800; line-height: 1.5; color: #fff1d6; word-break: keep-all; overflow-wrap: anywhere; }
+.ecp-main b { font-weight: 800; color: #ffe0a8; }
+.ecp-basis { margin-top: 5px; font-size: 11.5px; font-weight: 700; line-height: 1.5; color: #cdbfa5; word-break: keep-all; }
+.ec-personality.p-canon { border-color: rgba(240, 183, 94, .58); }
+.ec-personality.p-explorer { border-color: rgba(143, 212, 232, .52); }
+.ec-personality.p-pioneer { border-color: rgba(255, 143, 143, .52); }
+
 /* ---------- 지나온 갈림길 · 여기서 다시 고르기 ---------- */
 .ec-forks { display: flex; flex-direction: column; gap: 5px; }
 .ec-fork { display: flex; flex-direction: column; gap: 5px; padding: 7px 9px; border-radius: 13px; background: rgba(243, 232, 208, .05); border: 1px solid rgba(243, 232, 208, .13); }
@@ -1465,6 +1489,7 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     </div>
 
     <div id="quietPill" class="quiet-pill hidden" role="status">📖 조용한 읽기 중 · 음성 꺼짐</div>
+    <div id="resumePill" class="quiet-pill resume-pill hidden" role="status" aria-live="polite"></div>
 
     <div id="reader-toggles">
       <button id="toggleAuto" type="button" class="toggle-btn" aria-pressed="true"><span class="toggle-dot" aria-hidden="true"></span>음성 자동재생</button>
@@ -1492,6 +1517,7 @@ html.reduce-motion .canon-hint-panel { transition: none; }
   </header>
   <div id="fsRoutes" class="fs-routes" role="group" aria-label="결말 갈래 선택"></div>
   <div id="fsLockNote" class="fs-lock-note"></div>
+  <div id="fsResumePill" class="quiet-pill resume-pill hidden" role="status" aria-live="polite"></div>
   <div id="fs-progress-wrap">
     <div id="fsProgressText">장면 1 / 1 · 00:00 / 00:00</div>
     <div class="fs-bar" role="progressbar" aria-label="풀버전 듣기 진행률"><div id="fsProgressFill"></div></div>
@@ -1728,6 +1754,23 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     if (m <= 0) return r + '초';
     return m + '분' + (r >= 10 ? ' ' + r + '초' : '');
   }
+  /* ---------- 🎧 멈춘 곳 이어 듣기 — 좁히기(narrow)·안전(safe) 가드 ---------- */
+  var RESUME_MIN_SEC = 1;
+  function narrowResumeSec(sec) {
+    var n = Number(sec);
+    if (!isFinite(n) || n <= 0) return 0;
+    n = Math.floor(n);
+    return n > 86400 ? 86400 : n;
+  }
+  function safeResumeSec(sec, dur) {
+    var n = narrowResumeSec(sec);
+    if (n < RESUME_MIN_SEC) return 0;
+    var d = Number(dur);
+    if (isFinite(d) && d > 0 && n >= d - 1) return 0;
+    return n;
+  }
+  function resumePillText(sec) { return '⏱ ' + fmtTime(sec) + '부터 이어 들어요'; }
+  function resumeCardText(sec) { return '⏱ ' + fmtTime(sec) + '부터 이어 듣기'; }
   function copyPlainText(text) {
     // 픽클 화면(Android·iPhone)에는 브라우저 클립보드 API가 없어서, 선택 복사(textarea + execCommand)만 쓴다.
     // 그래도 안 되면 화면의 문구를 길게 눌러 복사하면 된다(문구는 선택 가능한 평문).
@@ -1763,7 +1806,7 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     return !!(state && state.reduceMotion) || prefersReducedMotion();
   }
   function defaultState() {
-    return { opened: false, tab: 'library', progress: {}, unlocked: {}, completedRoutes: {}, rulesAutoSkip: false, rulesSeen: false,
+    return { opened: false, tab: 'library', progress: {}, unlocked: {}, completedRoutes: {}, fullStoryResume: {}, rulesAutoSkip: false, rulesSeen: false,
       autoPlay: true, ambience: false, sfx: true, libraryFilter: 'all', libraryQuery: '',
       reduceMotion: false, quietRead: false,
       draft: { title: '', summary: '', genre: 'horror', voice: 'man', length: 'short', catalogId: '' }, requests: [] };
@@ -1776,6 +1819,7 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     d.progress = (s.progress && typeof s.progress === 'object') ? s.progress : {};
     d.unlocked = (s.unlocked && typeof s.unlocked === 'object') ? s.unlocked : {};
     d.completedRoutes = (s.completedRoutes && typeof s.completedRoutes === 'object') ? s.completedRoutes : {};
+    d.fullStoryResume = (s.fullStoryResume && typeof s.fullStoryResume === 'object') ? s.fullStoryResume : {};
     d.rulesAutoSkip = s.rulesAutoSkip === true;
     d.rulesSeen = s.rulesSeen === true;
     d.autoPlay = s.autoPlay !== false;
@@ -2092,6 +2136,50 @@ html.reduce-motion .canon-hint-panel { transition: none; }
       mine: { type: type, title: ending.title || node.title, summary: ending.summary || '' },
       verdict: verdict, diff: diffLine, diffCount: diff, sameEnding: sameEnding, sameRoute: sameRoute, cls: cls
     };
+  }
+  /* ---------- 엔딩 전용: 내 선택 성향 한 줄 (플레이 중에는 절대 표시하지 않음) ---------- */
+  function buildPersonalityLine(story, rec, ending) {
+    var choices = (rec && rec.choices) ? rec.choices : [];
+    var total = choices.length;
+    var diff = 0;
+    choices.forEach(function (c) { if (!c.isCanon) diff++; });
+    var same = total - diff;
+    var type = (ending && ending.type) || '';
+    var typeEmoji = FS_EMOJI[type] || '🌙';
+    var hasCanon = !!getCanonMeta(story && story.id);
+    var emoji, name, line, key;
+    if (!hasCanon) {
+      key = 'wanderer';
+      emoji = '🌙'; name = '이야기 여행자';
+      line = total ? ('갈림길 ' + total + '곳을 지나 [' + type + '] 결말에 닿았어요') : '이야기의 길을 끝까지 따라갔어요';
+    } else if (!total) {
+      key = 'observer';
+      emoji = '🕯️'; name = '조용한 관찰자';
+      line = '갈림길 없이 이야기의 흐름을 따라갔어요';
+    } else if (diff === 0) {
+      key = 'canon';
+      emoji = '📜'; name = '정석 수호자';
+      line = '원작의 길을 충실히 따라갔어요';
+    } else if (same === 0 || same * 2 < total) {
+      key = 'pioneer';
+      emoji = '🔀'; name = '운명 개척자';
+      line = '“나라면?”의 마음으로 새 길을 열었어요';
+    } else {
+      key = 'explorer';
+      emoji = '⚖️'; name = '호기심 탐험가';
+      line = '원작과 다른 길을 절반쯤 걸어봤어요';
+    }
+    var basis = hasCanon
+      ? ('지난 갈림길 ' + total + '곳 · 원작과 같은 선택 ' + same + '곳 · 다른 선택 ' + diff + '곳 · ' + typeEmoji + ' ' + type + ' 결말')
+      : ('지난 갈림길 ' + total + '곳 · ' + typeEmoji + ' ' + type + ' 결말');
+    return { key: key, emoji: emoji, name: name, line: line, basis: basis, total: total, same: same, diff: diff, endingType: type };
+  }
+  function personalityHTML(p) {
+    if (!p) return '';
+    return '<div class="ec-personality p-' + esc(p.key) + '" id="ending-personality" data-personality="' + esc(p.key) + '">' +
+      '<div class="ecp-main">' + esc(p.emoji) + ' <b>' + esc(p.name) + '</b> — ' + esc(p.line) + '</div>' +
+      '<div class="ecp-basis">' + esc(p.basis) + '</div>' +
+    '</div>';
   }
   function compareHTML(info) {
     if (!info) return '';
@@ -2638,12 +2726,88 @@ html.reduce-motion .canon-hint-panel { transition: none; }
   /* ---------- 리더 · 음성 플레이어 ---------- */
   var audioEl = null;
   var readerOpen = false;
-  var reader = { story: null, nodeId: null, path: [], journey: [], typing: false, unlockedNow: false, fxPlayedFor: null, choiceLock: false, hintOpen: false, replay: null, lastRoute: null };
+  var reader = { story: null, nodeId: null, path: [], journey: [], typing: false, unlockedNow: false, fxPlayedFor: null, choiceLock: false, hintOpen: false, replay: null, lastRoute: null, resumePending: null, resumeApply: null, resumeFallback: 0 };
+  var voiceNodeId = null;
+  var voiceSuppressSave = false;
+  var lastResumeSaveSec = -1;
   var twState = null;
   function currentAudio() { return audioEl || (audioEl = document.getElementById('voiceAudio')); }
   function audioSrcFor(story, nodeId) {
     var n = story.nodes[nodeId];
     return (n && n.audio) ? n.audio : ('audio/' + story.id + '-' + nodeId + '.mp3');
+  }
+  function showResumePill(sec) {
+    var el = $('#resumePill'); if (!el) return;
+    el.textContent = resumePillText(sec); el.classList.remove('hidden');
+  }
+  function hideResumePill() { var el = $('#resumePill'); if (el) { el.classList.add('hidden'); el.textContent = ''; } }
+  function currentReaderProgress() {
+    if (!readerOpen || !reader.story || !reader.nodeId) return null;
+    var node = reader.story.nodes[reader.nodeId];
+    if (!node || node.ending) return null;
+    var prog = state.progress[reader.story.id];
+    if (!prog || prog.nodeId !== reader.nodeId) return null;
+    return prog;
+  }
+  function saveReaderResume(force) {
+    if (!readerOpen || !reader.story || !reader.nodeId || state.quietRead) return;
+    var a = currentAudio();
+    if (!a || !a.getAttribute('src') || a.ended) return;
+    if (voiceNodeId !== reader.nodeId) return;
+    var sec = narrowResumeSec(a.currentTime);
+    var dur = (isFinite(a.duration) && a.duration > 0) ? a.duration : nodeDur(reader.nodeId);
+    if (isFinite(dur) && dur > 0 && sec >= dur - 1) return; // 장면 끝 언저리는 저장하지 않음
+    var prog = currentReaderProgress(); if (!prog) return;
+    var prev = narrowResumeSec(prog.resumeAudioSec);
+    if (!force && prev === sec && lastResumeSaveSec === sec) return;
+    lastResumeSaveSec = sec;
+    prog.resumeAudioSec = sec;
+    if (sec > 0) prog.resumeAt = new Date().toISOString(); else delete prog.resumeAt;
+    saveState();
+  }
+  function maybeSaveReaderResume() {
+    if (!readerOpen || !reader.story || state.quietRead) return;
+    var a = currentAudio();
+    if (!a.getAttribute('src') || a.ended || voiceNodeId !== reader.nodeId) return;
+    var sec = narrowResumeSec(a.currentTime);
+    if (sec <= 0) return;
+    if (lastResumeSaveSec >= 0 && Math.abs(sec - lastResumeSaveSec) < 2) return;
+    saveReaderResume(false);
+  }
+  function clearReaderResumeOnEnd() {
+    hideResumePill();
+    reader.resumeApply = null; reader.resumePending = null; lastResumeSaveSec = -1;
+    if (!readerOpen || !reader.story || !reader.nodeId) return;
+    var prog = state.progress[reader.story.id];
+    if (prog && prog.nodeId === reader.nodeId && narrowResumeSec(prog.resumeAudioSec) > 0) {
+      prog.resumeAudioSec = 0; delete prog.resumeAt; saveState();
+    }
+  }
+  function applyReaderResume() {
+    var ra = reader.resumeApply; if (!ra || ra.applied) return;
+    if (!readerOpen || !reader.story || reader.nodeId !== ra.nodeId || voiceNodeId !== ra.nodeId) return;
+    var a = currentAudio();
+    var dur = (isFinite(a.duration) && a.duration > 0) ? a.duration : nodeDur(ra.nodeId);
+    if (!(isFinite(dur) && dur > 0)) return;
+    ra.applied = true;
+    if (reader.resumeFallback) { clearTimeout(reader.resumeFallback); reader.resumeFallback = 0; }
+    var sec = safeResumeSec(ra.sec, dur);
+    if (sec > 0) {
+      try { a.currentTime = sec; } catch (e) {}
+      showResumePill(sec);
+      showToast(resumePillText(sec));
+      var prog = currentReaderProgress();
+      if (prog) { prog.resumeAudioSec = sec; prog.resumeAt = new Date().toISOString(); lastResumeSaveSec = sec; saveState(); }
+    } else {
+      hideResumePill();
+    }
+    updateTimeUI();
+    var forceReplay = !!(reader.replay && reader.replay.active);
+    if ((state.autoPlay || forceReplay) && !state.quietRead) tryPlayVoice(true);
+  }
+  function clearReaderResumeApply() {
+    reader.resumeApply = null;
+    if (reader.resumeFallback) { clearTimeout(reader.resumeFallback); reader.resumeFallback = 0; }
   }
   function syncPlayBtn() {
     var a = currentAudio(); var paused = a.paused || a.ended;
@@ -2678,12 +2842,34 @@ html.reduce-motion .canon-hint-panel { transition: none; }
   }
   function loadVoice(nodeId) {
     var story = reader.story; var node = story.nodes[nodeId]; var a = currentAudio();
+    var forceReplay = !!(reader.replay && reader.replay.active);
+    voiceNodeId = null; voiceSuppressSave = true; lastResumeSaveSec = -1;
     try { a.pause(); } catch (e) {}
+    voiceSuppressSave = false;
+    clearReaderResumeApply();
+    hideResumePill();
     a.src = audioSrcFor(story, nodeId);
     try { a.currentTime = 0; } catch (e) {}
     try { a.load(); } catch (e) {}
+    voiceNodeId = nodeId;
     resetPlayerUI(node);
-    var forceReplay = !!(reader.replay && reader.replay.active);
+    var pend = reader.resumePending;
+    reader.resumePending = null;
+    if (pend && pend.nodeId === nodeId && !state.quietRead) {
+      var sec0 = safeResumeSec(pend.sec, (node && typeof node.dur === 'number') ? node.dur : 0);
+      if (sec0 > 0) {
+        reader.resumeApply = { nodeId: nodeId, sec: sec0, applied: false };
+        reader.resumeFallback = setTimeout(function () {
+          reader.resumeFallback = 0;
+          if (reader.resumeApply && !reader.resumeApply.applied) {
+            clearReaderResumeApply();
+            if ((state.autoPlay || forceReplay) && !state.quietRead) tryPlayVoice(true);
+          }
+        }, 1800);
+        return; // 메타데이터가 오면 applyReaderResume이 저장 위치로 옮기고 재생한다
+      }
+    }
+    reader.resumeApply = null;
     if ((state.autoPlay || forceReplay) && !state.quietRead) tryPlayVoice(true);
   }
   function stopVoice() {
@@ -2694,12 +2880,15 @@ html.reduce-motion .canon-hint-panel { transition: none; }
   }
   function bindAudio() {
     var a = currentAudio();
-    a.addEventListener('loadedmetadata', updateTimeUI);
-    a.addEventListener('durationchange', updateTimeUI);
-    a.addEventListener('timeupdate', updateTimeUI);
+    a.addEventListener('loadedmetadata', function () { updateTimeUI(); applyReaderResume(); });
+    a.addEventListener('durationchange', function () { updateTimeUI(); applyReaderResume(); });
+    a.addEventListener('timeupdate', function () { updateTimeUI(); maybeSaveReaderResume(); });
     a.addEventListener('play', syncPlayBtn);
-    a.addEventListener('pause', syncPlayBtn);
-    a.addEventListener('ended', function () { syncPlayBtn(); updateTimeUI(); onVoiceEnded(); });
+    a.addEventListener('pause', function () {
+      syncPlayBtn();
+      if (!voiceSuppressSave && !a.ended && voiceNodeId === reader.nodeId) saveReaderResume(false);
+    });
+    a.addEventListener('ended', function () { syncPlayBtn(); updateTimeUI(); clearReaderResumeOnEnd(); onVoiceEnded(); });
     a.addEventListener('error', function () {
       if (!a.getAttribute('src')) return;
       syncPlayBtn();
@@ -2969,12 +3158,15 @@ html.reduce-motion .canon-hint-panel { transition: none; }
         u[node.ending.type] = { title: node.ending.title || node.title, at: new Date().toISOString() };
       }
       delete state.progress[story.id];
-      reader.replay = null; clearReplayTimer();
+      reader.replay = null; clearReplayTimer(); reader.resumePending = null; clearReaderResumeApply();
       reader.lastRoute = recordCompletedRoute(story, nodeId, node.ending);
     } else {
       reader.lastRoute = null;
+      var prevProg = state.progress[story.id];
+      var carrySec = (prevProg && prevProg.nodeId === nodeId) ? narrowResumeSec(prevProg.resumeAudioSec) : 0;
+      reader.resumePending = carrySec > 0 ? { nodeId: nodeId, sec: carrySec } : null;
       var journeySnap = (reader.journey || []).slice();
-      state.progress[story.id] = { nodeId: nodeId, path: reader.path.slice(), journey: journeySnap, pathHistory: journeySnap, updatedAt: new Date().toISOString() };
+      state.progress[story.id] = { nodeId: nodeId, path: reader.path.slice(), journey: journeySnap, pathHistory: journeySnap, resumeAudioSec: 0, updatedAt: new Date().toISOString() };
     }
     saveState();
     renderNode(node, nodeId);
@@ -3030,6 +3222,7 @@ html.reduce-motion .canon-hint-panel { transition: none; }
       var tot = totals(getAllStories());
       var rec = reader.lastRoute;
       var cmp = buildCompareInfo(story, rec, node, e);
+      var person = buildPersonalityLine(story, rec, e);
       var forks = (rec && rec.choices) ? rec.choices : [];
       var forksHtml;
       if (forks.length) {
@@ -3053,6 +3246,7 @@ html.reduce-motion .canon-hint-panel { transition: none; }
         '<p class="ec-summary">' + esc(e.summary || '') + '</p>' +
         (e.reflection ? '<blockquote class="ec-reflection">“' + esc(e.reflection) + '”</blockquote>' : '') +
         compareHTML(cmp) +
+        personalityHTML(person) +
         forksHtml +
         '<div class="ec-tally">' + esc(tallyText()) + '</div>' +
         (reader.unlockedNow ? '<div class="ec-new">🎉 새로운 엔딩을 도감에 기록했어요!</div>' : '<div class="ec-new seen">이미 본 적 있는 엔딩이에요</div>') +
@@ -3169,9 +3363,11 @@ html.reduce-motion .canon-hint-panel { transition: none; }
   }
   function closeReaderVisual() {
     if (!readerOpen) return;
+    try { saveReaderResume(true); } catch (e) {}
     readerOpen = false; reader.typing = false;
     if (twState && twState.raf) cancelAnimationFrame(twState.raf);
     clearReplayTimer(); reader.replay = null; hideReplayBar();
+    clearReaderResumeApply(); hideResumePill(); voiceNodeId = null;
     stopVoice(); Amb.stop();
     document.body.classList.remove('reader-open');
     $('#reader').classList.add('hidden');
@@ -3185,6 +3381,7 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     delete state.progress[story.id]; saveState();
     reader.path = []; reader.journey = []; reader.fxPlayedFor = null; reader.choiceLock = false; reader.lastRoute = null;
     clearReplayTimer(); reader.replay = null; hideReplayBar();
+    reader.resumePending = null; clearReaderResumeApply(); hideResumePill();
     goToNode(story.start, true);
     showToast('처음부터 다시 시작해요');
   }
@@ -3293,8 +3490,71 @@ html.reduce-motion .canon-hint-panel { transition: none; }
   }
 
   /* ---------- 풀버전 이어 듣기 ---------- */
-  var fs = { open: false, story: null, routes: [], route: null, idx: 0, errShown: {}, done: false };
+  var fs = { open: false, story: null, routes: [], route: null, idx: 0, errShown: {}, done: false, pendingResume: null, resumeApply: null, resumeFallback: 0, audioNodeId: null, suppressSave: false };
+  var lastFsResumeSaveSec = -1;
   function fsAudio() { return document.getElementById('fullAudio'); }
+  function showFsResumePill(sec) {
+    var el = $('#fsResumePill'); if (!el) return;
+    el.textContent = resumePillText(sec); el.classList.remove('hidden');
+  }
+  function hideFsResumePill() { var el = $('#fsResumePill'); if (el) { el.classList.add('hidden'); el.textContent = ''; } }
+  function clearFsResumeApply() {
+    fs.resumeApply = null;
+    if (fs.resumeFallback) { clearTimeout(fs.resumeFallback); fs.resumeFallback = 0; }
+  }
+  function clearFsResumeForStory() {
+    if (!fs.story) return;
+    if (state.fullStoryResume && state.fullStoryResume[fs.story.id]) { delete state.fullStoryResume[fs.story.id]; saveState(); }
+  }
+  function saveFsResume(force) {
+    if (!fs.open || !fs.story || !fs.route || state.quietRead || fs.done) return;
+    var a = fsAudio();
+    if (!a || !a.getAttribute('src') || a.ended) return;
+    var nodeId = fs.route.path[fs.idx];
+    if (fs.audioNodeId !== nodeId) return;
+    var sec = narrowResumeSec(a.currentTime);
+    var dur = (isFinite(a.duration) && a.duration > 0) ? a.duration : (((fs.story.nodes[nodeId]) || {}).dur || 0);
+    if (isFinite(dur) && dur > 0 && sec >= dur - 1) return;
+    if (!force && sec === lastFsResumeSaveSec) return;
+    lastFsResumeSaveSec = sec;
+    var id = fs.story.id;
+    if (!state.fullStoryResume || typeof state.fullStoryResume !== 'object') state.fullStoryResume = {};
+    if (sec <= 0) delete state.fullStoryResume[id];
+    else state.fullStoryResume[id] = { routeKey: fs.route.path.join('>'), routeType: fs.route.type || '', idx: fs.idx, nodeId: nodeId, sec: sec, savedAt: new Date().toISOString() };
+    saveState();
+  }
+  function maybeSaveFsResume() {
+    if (!fs.open || !fs.story || !fs.route || state.quietRead || fs.done) return;
+    var a = fsAudio();
+    if (!a.getAttribute('src') || a.ended) return;
+    var sec = narrowResumeSec(a.currentTime);
+    if (sec <= 0) return;
+    if (lastFsResumeSaveSec >= 0 && Math.abs(sec - lastFsResumeSaveSec) < 2) return;
+    saveFsResume(false);
+  }
+  function applyFsResume() {
+    var ra = fs.resumeApply; if (!ra || ra.applied) return;
+    if (!fs.open || !fs.route || fs.idx !== ra.idx) return;
+    var a = fsAudio();
+    var nodeId = fs.route.path[fs.idx];
+    if (fs.audioNodeId !== nodeId) return;
+    var dur = (isFinite(a.duration) && a.duration > 0) ? a.duration : (((fs.story.nodes[nodeId]) || {}).dur || 0);
+    if (!(isFinite(dur) && dur > 0)) return;
+    ra.applied = true;
+    if (fs.resumeFallback) { clearTimeout(fs.resumeFallback); fs.resumeFallback = 0; }
+    var sec = safeResumeSec(ra.sec, dur);
+    if (sec > 0) {
+      try { a.currentTime = sec; } catch (e) {}
+      showFsResumePill(sec);
+      showToast(resumePillText(sec));
+      lastFsResumeSaveSec = sec;
+      if (!state.fullStoryResume || typeof state.fullStoryResume !== 'object') state.fullStoryResume = {};
+      state.fullStoryResume[fs.story.id] = { routeKey: fs.route.path.join('>'), routeType: fs.route.type || '', idx: fs.idx, nodeId: nodeId, sec: sec, savedAt: new Date().toISOString() };
+      saveState();
+    } else hideFsResumePill();
+    updateFsProgress();
+    if (!state.quietRead) fsTryPlay(); else syncFsPlay();
+  }
   function findRouteTo(story, targetId) {
     var start = story.start; if (!story.nodes[start] || !story.nodes[targetId]) return null;
     if (start === targetId) return { path: [start], choices: [] };
@@ -3388,6 +3648,13 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     }
     if (!routes.length) { showToast('이 이야기는 풀버전으로 엮을 장면이 없어요'); return; }
     if (!pick) pick = pickFsRoute(routes, prefType);
+    var savedFs = state.fullStoryResume && state.fullStoryResume[story.id];
+    fs.pendingResume = null;
+    if (savedFs && pick && Array.isArray(pick.path) && savedFs.routeKey === pick.path.join('>') && narrowResumeSec(savedFs.sec) > 0) {
+      fs.pendingResume = { idx: (typeof savedFs.idx === 'number' ? savedFs.idx : 0), sec: narrowResumeSec(savedFs.sec) };
+    } else if (savedFs) {
+      delete state.fullStoryResume[story.id]; saveState();
+    }
     if (readerOpen) closeReaderVisual();
     if (modalState.open) closeModal();
     fs.open = true; fs.story = story; fs.routes = routes; fs.errShown = {};
@@ -3442,10 +3709,16 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     $('#fsSub').textContent = '풀버전 · ' + r.path.length + '장면' + (total ? ' · 약 ' + fmtMin(total) : '') + ' · ' + fsRouteLabel(r);
   }
   function selectFsRoute(route, autoplay) {
+    var pend = fs.pendingResume; fs.pendingResume = null;
     fs.route = route; fs.idx = 0; fs.errShown = {}; fs.done = false;
     renderFsRoutes();
     renderFsChapters();
-    setFsChapter(0, { autoplay: autoplay, scroll: false });
+    if (pend && route && Array.isArray(route.path) && route.path.length && narrowResumeSec(pend.sec) > 0) {
+      var ridx = Math.max(0, Math.min(route.path.length - 1, pend.idx || 0));
+      setFsChapter(ridx, { autoplay: autoplay, scroll: false, resumeSec: pend.sec });
+    } else {
+      setFsChapter(0, { autoplay: autoplay, scroll: false });
+    }
   }
   function setFsChapter(idx, opts) {
     opts = opts || {};
@@ -3460,13 +3733,33 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     });
     $('#fsEndNote').classList.add('hidden');
     var a = fsAudio(); var nodeId = path[idx];
+    fs.audioNodeId = null; fs.suppressSave = true; lastFsResumeSaveSec = -1;
     try { a.pause(); } catch (e) {}
+    fs.suppressSave = false;
+    clearFsResumeApply(); hideFsResumePill();
     a.setAttribute('src', audioSrcFor(story, nodeId));
     try { a.currentTime = 0; } catch (e) {}
     try { a.load(); } catch (e) {}
+    fs.audioNodeId = nodeId;
     var node = story.nodes[nodeId];
     $('#fsCtrlTitle').textContent = (node ? (node.chapter + ' · ' + node.title) : '');
     if (opts.scroll !== false) scrollFsToChapter(idx);
+    var rsec = narrowResumeSec(opts.resumeSec);
+    if (rsec > 0 && safeResumeSec(rsec, (node && typeof node.dur === 'number') ? node.dur : 0) > 0 && !state.quietRead) {
+      fs.resumeApply = { idx: idx, nodeId: nodeId, sec: rsec, applied: false };
+      fs.resumeFallback = setTimeout(function () {
+        fs.resumeFallback = 0;
+        if (fs.resumeApply && !fs.resumeApply.applied) {
+          clearFsResumeApply();
+          if (fs.open && fs.idx === idx && !state.quietRead) fsTryPlay(); else syncFsPlay();
+          updateFsProgress();
+        }
+      }, 1800);
+      updateFsProgress();
+      return; // 메타데이터가 오면 applyFsResume이 저장 위치로 옮기고 재생한다
+    }
+    fs.resumeApply = null;
+    clearFsResumeForStory(); // 새 장면/처음부터 — 이전 장면의 저장 초를 지운다
     updateFsProgress();
     if (opts.autoplay && !state.quietRead) fsTryPlay(); else syncFsPlay();
   }
@@ -3518,17 +3811,21 @@ html.reduce-motion .canon-hint-panel { transition: none; }
   }
   function closeFullStoryVisual() {
     if (!fs.open) return;
+    try { saveFsResume(true); } catch (e) {}
     fs.open = false;
     var a = fsAudio();
+    fs.audioNodeId = null; fs.suppressSave = true;
     try { a.pause(); } catch (e) {}
+    fs.suppressSave = false;
     try { a.removeAttribute('src'); a.load(); } catch (e) {}
+    clearFsResumeApply(); hideFsResumePill();
     Amb.stop();
     document.body.classList.remove('reader-open', 'fullstory-open');
     $('#fullstory').classList.add('hidden');
     $('#app').classList.remove('hidden');
     setGenreBody('none');
     FX.setTheme('none');
-    fs.story = null; fs.route = null; fs.routes = []; fs.idx = 0; fs.done = false;
+    fs.story = null; fs.route = null; fs.routes = []; fs.idx = 0; fs.done = false; fs.pendingResume = null;
   }
   function closeFullStory() {
     if (!fs.open) return;
@@ -3538,18 +3835,24 @@ html.reduce-motion .canon-hint-panel { transition: none; }
   }
   function bindFullStoryAudio() {
     var a = fsAudio(); if (!a) return;
-    a.addEventListener('loadedmetadata', updateFsProgress);
-    a.addEventListener('durationchange', updateFsProgress);
-    a.addEventListener('timeupdate', updateFsProgress);
+    a.addEventListener('loadedmetadata', function () { updateFsProgress(); applyFsResume(); });
+    a.addEventListener('durationchange', function () { updateFsProgress(); applyFsResume(); });
+    a.addEventListener('timeupdate', function () { updateFsProgress(); maybeSaveFsResume(); });
     a.addEventListener('play', syncFsPlay);
-    a.addEventListener('pause', syncFsPlay);
+    a.addEventListener('pause', function () {
+      syncFsPlay();
+      if (!fs.suppressSave && !a.ended && fs.open && fs.route && fs.audioNodeId === fs.route.path[fs.idx]) saveFsResume(false);
+    });
     a.addEventListener('ended', function () {
       syncFsPlay();
       if (!fs.open || !fs.route) return;
+      hideFsResumePill();
       if (fs.idx < fs.route.path.length - 1) {
+        clearFsResumeForStory();
         setFsChapter(fs.idx + 1, { autoplay: true, scroll: true });
       } else {
         fs.done = true;
+        clearFsResumeForStory();
         try { a.pause(); } catch (e) {}
         updateFsProgress();
         $('#fsEndNote').classList.remove('hidden');
@@ -3577,7 +3880,9 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     var readyChip = '<span class="sc-chip sc-ready">🟢 지금 재생 가능</span>';
     var inProg = !!(prog && s.nodes[prog.nodeId] && !s.nodes[prog.nodeId].ending);
     var primary = inProg ? '▶ 이어서 보기' : (u > 0 ? '▶ 다시 읽기' : '▶ 이야기 시작');
-    var progNote = inProg ? ('<div class="sc-progress">📖 <b>' + esc(s.nodes[prog.nodeId].chapter) + ' ' + esc(s.nodes[prog.nodeId].title) + '</b>에서 멈췄어요</div>') : '';
+    var progResumeSec = inProg ? narrowResumeSec(prog.resumeAudioSec) : 0;
+    var progNote = inProg ? ('<div class="sc-progress">📖 <b>' + esc(s.nodes[prog.nodeId].chapter) + ' ' + esc(s.nodes[prog.nodeId].title) + '</b>에서 멈췄어요' +
+      (progResumeSec > 0 ? ' · <span class="sc-resume">' + esc(resumeCardText(progResumeSec)) + '</span>' : '') + '</div>') : '';
     var restartBtn = inProg ? ('<button type="button" class="sc-secondary" data-act="restart-story" data-story="' + esc(s.id) + '">↺ 처음부터</button>') : '';
     var routeNote = '';
     if (getCanonMeta(s.id)) {
@@ -3898,7 +4203,8 @@ html.reduce-motion .canon-hint-panel { transition: none; }
     if (inProg) {
       var pn = s.nodes[prog.nodeId];
       body += '<button type="button" class="tier-resume" data-act="tier-play" data-story="' + esc(s.id) + '">' +
-        '<span>▶ 이전 장면 바로 이어하기<small>' + esc(pn.chapter + ' · ' + pn.title) + '에서 멈췄어요</small></span></button>';
+        '<span>▶ 이전 장면 바로 이어하기<small>' + esc(pn.chapter + ' · ' + pn.title) + '에서 멈췄어요' +
+          (narrowResumeSec(prog.resumeAudioSec) > 0 ? ' · ' + esc(resumeCardText(narrowResumeSec(prog.resumeAudioSec))) : '') + '</small></span></button>';
     }
     body += '<div class="tier-list">';
     LENGTH_ORDER.forEach(function (lid) {
@@ -4349,6 +4655,11 @@ html.reduce-motion .canon-hint-panel { transition: none; }
       return;
     }
     if (st.ms === 'tab' && st.tab && st.tab !== state.tab && state.opened) applyTab(st.tab, true);
+  });
+
+  window.addEventListener('pagehide', function () { try { saveReaderResume(true); saveFsResume(true); } catch (e) {} });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { try { saveReaderResume(true); saveFsResume(true); } catch (e) {} }
   });
 
   /* ---------- 시작 ---------- */
