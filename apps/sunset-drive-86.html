@@ -846,6 +846,177 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
   border-color: #ff8f9e;
   box-shadow: 0 0 20px rgba(255, 90, 110, 0.65);
 }
+
+/* ================= v6: opening era relay badge + pips ================= */
+.era-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 8px; padding: 5px 12px 5px 10px; border-radius: 999px;
+  background: rgba(10, 4, 26, 0.74);
+  border: 1.5px solid var(--ebc, #ffbe3d);
+  box-shadow: 0 0 14px rgba(255, 190, 61, 0.35), 0 2px 0 rgba(0, 0, 0, 0.45);
+  font-family: var(--pixel); font-size: 10px; letter-spacing: 0.5px;
+  color: #fff6e0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  max-width: 100%;
+}
+.era-badge .eb-year { color: var(--ebc, #ffd66b); font-size: 10.5px; }
+.era-badge .eb-dot { color: #ff4f9a; font-size: 9px; }
+.era-badge .eb-name { font-family: var(--sans); font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; }
+.era-badge.swap { animation: badgeSwap 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes badgeSwap { 0% { transform: translateY(4px) scale(0.84); opacity: 0.15; } 100% { transform: none; opacity: 1; } }
+.era-pips { display: flex; justify-content: center; gap: 4px; margin-top: 5px; }
+.era-pips i { width: 14px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); transition: background 0.2s; }
+.era-pips i.on { background: #ffd66b; box-shadow: 0 0 6px rgba(255, 200, 80, 0.85); }
+
+/* ================= v6: HUD live BEST diff chip ================= */
+.hud-row2 { position: relative; }
+.hud-diff {
+  position: absolute; right: 0; top: 100%; margin-top: 3px;
+  padding: 1px 7px 2px; border-radius: 7px;
+  font-family: var(--pixel); font-size: 8px; letter-spacing: 0.4px; white-space: nowrap;
+  color: #ffd27a; background: rgba(10, 4, 26, 0.74); border: 1px solid rgba(255, 190, 61, 0.45);
+  pointer-events: none;
+}
+.hud-diff.ahead { color: #8fffc0; border-color: rgba(125, 255, 176, 0.6); text-shadow: 0 0 6px rgba(100, 255, 160, 0.6); }
+
+/* ================= v6: tutorial overlay ================= */
+#tutorial {
+  position: absolute; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);
+  background: rgba(4, 2, 12, 0.8);
+}
+.tut-card {
+  width: 100%; max-width: 350px; border-radius: 18px; padding: 11px 11px 11px;
+  background: linear-gradient(180deg, #2a1150 0%, #160830 100%);
+  border: 2px solid #ffbe3d;
+  box-shadow: 0 0 28px rgba(255, 150, 60, 0.45), 0 8px 0 rgba(0, 0, 0, 0.55);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.tut-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.tut-era { font-family: var(--pixel); font-size: 9px; color: #ffd66b; letter-spacing: 0.4px; white-space: nowrap; }
+.tut-left { font-size: 11px; font-weight: 800; color: #8ff8ff; white-space: nowrap; }
+.tut-title { text-align: center; font-family: var(--title); font-size: 22px; line-height: 1.1; color: #fff6dc; text-shadow: 0 2px 0 #5a1140, 0 0 14px rgba(255, 120, 170, 0.5); }
+.tut-art { display: flex; gap: 6px; align-items: stretch; }
+.tut-fig {
+  flex: 1 1 0; min-width: 0; border-radius: 12px; background: rgba(8, 4, 22, 0.72);
+  border: 1.5px solid rgba(255, 190, 61, 0.4); padding: 6px 4px 5px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.tut-fig.wide { flex: 1.5 1 0; }
+.tut-fig-cap { font-size: 9.5px; font-weight: 800; color: #ffe2b4; line-height: 1.2; text-align: center; white-space: nowrap; letter-spacing: -0.2px; }
+.tut-stage {
+  position: relative; width: 100%; height: 78px; border-radius: 9px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, rgba(70, 36, 120, 0.85), rgba(16, 8, 36, 0.92) 75%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.tut-pad {
+  position: absolute; inset: 8px 12px; border-radius: 8px;
+  border: 1.5px solid rgba(111, 243, 255, 0.5);
+  background:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(111, 243, 255, 0.28) calc(50% - 0.5px), rgba(111, 243, 255, 0.28) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(180deg, transparent calc(50% - 0.5px), rgba(111, 243, 255, 0.28) calc(50% - 0.5px), rgba(111, 243, 255, 0.28) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+.tut-pad.rein { border-color: rgba(232, 176, 80, 0.65); background:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(255, 222, 160, 0.28) calc(50% - 0.5px), rgba(255, 222, 160, 0.28) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(180deg, transparent calc(50% - 0.5px), rgba(255, 222, 160, 0.28) calc(50% - 0.5px), rgba(255, 222, 160, 0.28) calc(50% + 0.5px), transparent calc(50% + 0.5px)); }
+.tut-pad .ta { position: absolute; font-size: 9px; font-weight: 800; line-height: 1; white-space: nowrap; color: #b8fbff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.tut-pad.rein .ta { color: #ffe6a8; }
+.ta-up { top: 2px; left: 50%; transform: translateX(-50%); }
+.ta-down { bottom: 2px; left: 50%; transform: translateX(-50%); }
+.ta-left { left: 3px; top: 50%; transform: translateY(-50%); }
+.ta-right { right: 3px; top: 50%; transform: translateY(-50%); }
+.tut-finger {
+  position: absolute; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff 0%, #ffd66b 55%, #ff8a2e 100%);
+  border: 2px solid #fff; box-shadow: 0 0 10px rgba(255, 200, 90, 0.95), 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+.tut-fig .f-d4 { left: 50%; top: 50%; margin: -9px 0 0 -9px; animation: tutD4 2.6s ease-in-out infinite; }
+@keyframes tutD4 {
+  0%, 100% { transform: translate(0, 0); }
+  16% { transform: translate(0, -20px); }
+  32% { transform: translate(0, 0); }
+  50% { transform: translate(-26px, 0); }
+  66% { transform: translate(0, 0); }
+  82% { transform: translate(26px, 0); }
+}
+.tut-fig .f-h { left: 50%; top: 50%; margin: -9px 0 0 -9px; animation: tutH 2.2s ease-in-out infinite; }
+@keyframes tutH { 0%, 100% { transform: translateX(-28px); } 50% { transform: translateX(28px); } }
+.tut-stick {
+  position: absolute; left: 50%; top: 8px; bottom: 8px; width: 22px; margin-left: -11px; border-radius: 8px;
+  background: linear-gradient(90deg, #0a0414 0%, #241238 48%, #0a0414 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.24); box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85);
+}
+.tut-stick::before { content: ''; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, 0.18); }
+.tut-knob { position: absolute; left: 50%; top: 50%; width: 26px; height: 16px; margin: -8px 0 0 -13px; border-radius: 6px;
+  background: linear-gradient(180deg, #ffd66b 0%, #ff8a2e 50%, #a02a4a 100%); border: 1.5px solid #ffe6a0; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); }
+.tut-fig .f-v { left: 50%; top: 50%; margin: -9px 0 0 -9px; animation: tutV 1.9s ease-in-out infinite; }
+@keyframes tutV { 0%, 100% { transform: translateY(-17px); opacity: 0.85; } 50% { transform: translateY(15px); opacity: 1; } }
+.tut-pedals { position: absolute; inset: 10px 14px 8px; display: flex; gap: 6px; }
+.tp { flex: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: var(--pixel); font-size: 8px; }
+.tp.brk { background: linear-gradient(180deg, #7a2633, #2a0c12); border: 1.5px solid #ff8f9e; color: #ffc6ce; }
+.tp.gas { background: linear-gradient(180deg, #2f6e52, #102a20); border: 1.5px solid #9dffc0; color: #b8ffd0; }
+.tut-fig .f-press { left: 50%; top: 50%; margin: -6px 0 0 14px; animation: tutPress 1.4s ease-in-out infinite; }
+@keyframes tutPress { 0%, 100% { transform: scale(1); opacity: 0.95; } 45% { transform: scale(0.72); opacity: 0.6; } }
+.tut-act-demo {
+  position: absolute; left: 50%; top: 50%; width: 74%; height: 48px; transform: translate(-50%, -50%);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #1e6e82 0%, #0e3a50 60%, #071e2c 100%);
+  border: 1.5px solid #6ff3ff; box-shadow: 0 3px 0 #04101a, 0 0 12px rgba(42, 212, 232, 0.4);
+  color: #e8feff; font-family: var(--title); font-size: 16px; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.tut-act-demo.rein { background: linear-gradient(180deg, #6a4a1c 0%, #3a2410 60%, #1c1106 100%); border-color: #d08a4a; color: #ffe6a8; }
+.tut-act-demo.rein .f-press { margin: -6px 0 0 0; }
+.tut-steps { margin: 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 2px; }
+.tut-steps li { font-size: 12px; font-weight: 700; line-height: 1.32; color: #f3e6ff; }
+.tut-steps li::marker { color: #ffbe3d; font-family: var(--pixel); font-size: 10px; }
+.tut-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.tut-bar i { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #ff8a2e, #ffe45c); }
+.tut-skip {
+  min-height: 46px; border-radius: 12px; font-size: 15px; font-weight: 800; color: #fff;
+  background: linear-gradient(180deg, #ff5e7e 0%, #ff2d55 55%, #c2124a 100%); border: 1.5px solid #ffd0dc;
+  box-shadow: 0 4px 0 #6a0b2a, 0 0 16px rgba(255, 60, 120, 0.4);
+}
+.tut-skip:active { transform: translateY(2px); box-shadow: none; }
+
+/* ================= v6: per-era steering sensitivity row ================= */
+.sens-row {
+  display: flex; align-items: center; gap: 5px; min-height: 46px; padding: 1px 5px 1px 8px;
+  border-radius: 11px; background: rgba(22, 9, 48, 0.82); border: 1.5px solid rgba(160, 130, 220, 0.38);
+  flex: 0 0 auto;
+}
+.sens-lbl { font-size: 11px; font-weight: 800; color: #d9c9ee; white-space: nowrap; letter-spacing: -0.2px; }
+.sens-range { flex: 1 1 auto; min-width: 0; width: 40px; height: 44px; margin: 0; accent-color: #ffbe3d; }
+.sens-val { font-family: var(--pixel); font-size: 10px; color: #ffe45c; min-width: 34px; text-align: right; white-space: nowrap; }
+.sens-reset {
+  min-height: 40px; min-width: 54px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 800; color: #d9c9ee;
+  background: rgba(60, 30, 110, 0.85); border: 1.5px solid rgba(160, 130, 220, 0.5);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); white-space: nowrap;
+}
+.sens-reset:active { transform: translateY(2px); box-shadow: none; }
+.help-btn {
+  flex: 0 0 auto; min-height: 44px; border-radius: 11px; font-size: 12.5px; font-weight: 800; color: #9ff2e6;
+  background: rgba(14, 44, 52, 0.72); border: 1.5px solid rgba(111, 243, 255, 0.45);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); white-space: nowrap;
+}
+.help-btn:active { transform: translateY(2px); box-shadow: none; }
+.gar-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 0 0 auto; }
+.gar-foot .gar-back, .gar-foot .help-btn { min-height: 44px; }
+@media (max-height: 760px) {
+  .gar-foot .gar-back, .gar-foot .help-btn { min-height: 40px; font-size: 11.5px; }
+  .sens-row { min-height: 42px; }
+  .sens-range { height: 40px; }
+  .sens-reset { min-height: 36px; }
+}
+.pause-help-row { margin-top: 6px; }
+.pause-help-row .help-btn { width: 100%; }
+
+/* ================= v6: result BEST diff line ================= */
+.res-best-diff {
+  text-align: center; font-size: 12px; font-weight: 800; line-height: 1.3;
+  color: #ffe45c; background: rgba(255, 190, 61, 0.12);
+  border: 1.5px solid rgba(255, 190, 61, 0.45); border-radius: 10px; padding: 4px 8px;
+  text-shadow: 0 0 8px rgba(255, 200, 70, 0.5);
+}
 </style>
 </head>
 <body data-era="1986" data-ctl="stick">
@@ -871,6 +1042,7 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <div class="hud-chip"><span class="lbl">SCORE</span><span id="hud-score" class="chip-val">0000000</span></div>
         <div class="hud-chip"><span class="lbl">BEST</span><span id="hud-best" class="chip-val">0000000</span></div>
         <div class="hud-chip"><span class="lbl">STAGE</span><span id="hud-stage" class="chip-val">1/5</span></div>
+        <div id="hud-best-diff" class="hud-diff hidden"></div>
       </div>
       <div id="cluster" data-era="1986">
         <div class="cl-main">
@@ -914,6 +1086,8 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <div class="coin-row"><span class="coin-blink">INSERT COIN</span><span class="coin-dot">●</span><span class="coin-blink">PRESS START</span></div>
         <h1 class="logo"><span class="logo-kr">선셋 드라이브</span><span class="logo-yr">'86</span></h1>
         <div class="logo-sub">1700 → 2070 · 8 ERA ARCADE RACING</div>
+        <div class="era-badge" id="open-era-badge" aria-live="polite"><span class="eb-year" id="open-era-year">1700</span><span class="eb-dot">·</span><span class="eb-name" id="open-era-name">기마시대</span></div>
+        <div class="era-pips" id="open-era-pips" aria-hidden="true"></div>
       </div>
       <div class="open-bottom">
         <div class="track-label">BGM · TRACK SELECT</div>
@@ -964,11 +1138,20 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <button class="opt-btn opt-crt on">CRT <b>ON</b></button>
         <button class="opt-btn opt-sound on">🔊 <b>소리</b></button>
       </div>
+      <div class="sens-row" id="sens-garage">
+        <span class="sens-lbl">조향 민감도</span>
+        <input type="range" class="sens-range" min="0.6" max="1.5" step="0.05" value="1" aria-label="시대별 조향 민감도">
+        <b class="sens-val">1.0×</b>
+        <button type="button" class="sens-reset">기본값</button>
+      </div>
       <button id="btn-era-go" class="start-btn gar-go">
         <span class="start-main">GO!</span>
         <span class="start-sub" id="era-go-sub">1986 레트로 · 5개 코스 60초 도전!</span>
       </button>
-      <button id="btn-era-back" class="gar-back">◀ 타이틀로</button>
+      <div class="gar-foot">
+        <button id="btn-garage-help" class="help-btn">❓ 조작 도움말</button>
+        <button id="btn-era-back" class="gar-back">◀ 타이틀로</button>
+      </div>
     </div>
 
     <!-- ==== Pause ==== -->
@@ -983,9 +1166,9 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <div class="ms"><span>TIME</span><b id="pause-time">60</b></div>
       </div>
       <div class="pause-btns">
-        <button id="btn-resume" class="big-btn primary"><span>▶ 계속 달리기</span><small>RESUME</small></button>
+        <button id="btn-pause-retry" class="big-btn primary"><span>🔄 다시 시작</span><small>RETRY · 같은 시대 1탭 재도전</small></button>
         <div class="row2">
-          <button id="btn-pause-retry" class="big-btn"><span>🔄 다시 달리기</span><small>RETRY</small></button>
+          <button id="btn-resume" class="big-btn"><span>▶ 계속 달리기</span><small>RESUME</small></button>
           <button id="btn-pause-title" class="big-btn"><span>🏠 타이틀</span><small>TITLE</small></button>
         </div>
       </div>
@@ -1000,6 +1183,13 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <button class="opt-btn opt-crt on">CRT <b>ON</b></button>
         <button class="opt-btn opt-sound on">🔊 <b>소리</b></button>
       </div>
+      <div class="sens-row" id="sens-pause">
+        <span class="sens-lbl">조향 민감도</span>
+        <input type="range" class="sens-range" min="0.6" max="1.5" step="0.05" value="1" aria-label="시대별 조향 민감도">
+        <b class="sens-val">1.0×</b>
+        <button type="button" class="sens-reset">기본값</button>
+      </div>
+      <div class="pause-help-row"><button id="btn-pause-help" class="help-btn">❓ 조작 도움말 다시 보기</button></div>
     </div>
 
     <!-- ==== Result ==== -->
@@ -1019,8 +1209,9 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <div class="res-cell"><span>ALL BEST</span><b id="res-best-all">0</b></div>
       </div>
       <div id="res-bonus" class="res-bonus"></div>
+      <div id="res-best-diff" class="res-best-diff hidden"></div>
       <div class="res-btns">
-        <button id="btn-retry" class="big-btn primary"><span>🔄 다시 달리기</span><small>RETRY</small></button>
+        <button id="btn-retry" class="big-btn primary"><span>🔄 다시 시작</span><small>RETRY · 같은 시대 1탭 재도전</small></button>
         <button id="btn-title" class="big-btn"><span>🏠 타이틀</span><small>TITLE</small></button>
       </div>
     </div>
@@ -1064,6 +1255,21 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
       <button class="act-btn" id="btn-action" aria-label="부스트"><i class="act-fill" id="act-fill"></i><span id="action-main">BOOST</span><small id="action-sub">추월 회생</small></button>
     </div>
   </section>
+
+  <!-- ==== v6 Tutorial overlay (first run per control group, 5 s auto / skip) ==== -->
+  <div id="tutorial" class="hidden" role="dialog" aria-modal="true" aria-label="조작 안내">
+    <div class="tut-card">
+      <div class="tut-head">
+        <span class="tut-era" id="tut-era">1700 · 기마시대</span>
+        <span class="tut-left" id="tut-left">5초 뒤 자동 시작</span>
+      </div>
+      <div class="tut-title" id="tut-title">고삐 4방향 조작</div>
+      <div class="tut-art" id="tut-art"></div>
+      <ol class="tut-steps" id="tut-steps"></ol>
+      <div class="tut-bar"><i id="tut-bar-fill"></i></div>
+      <button id="btn-tut-skip" class="tut-skip">건너뛰기 ▶</button>
+    </div>
+  </div>
 </div>
 <script>
 
@@ -1098,6 +1304,7 @@ function css(rgb, a) {
   return 'rgba(' + (rgb[0] | 0) + ',' + (rgb[1] | 0) + ',' + (rgb[2] | 0) + ',' + a + ')';
 }
 function fmtPts(n) { n = Math.max(0, Math.round(n)); return String(n).padStart(7, '0'); }
+function fmtComma(n) { const s = String(Math.abs(Math.round(n))); let o = ''; for (let i = 0; i < s.length; i++) { if (i > 0 && (s.length - i) % 3 === 0) o += ','; o += s[i]; } return (n < 0 ? '-' : '') + o; }
 function fmtBestTime(sec) {
   if (sec === null || sec === undefined) return '--';
   const m = Math.floor(sec / 60), s = sec - m * 60;
@@ -1107,11 +1314,13 @@ function fmtBestTime(sec) {
 // ---------------- persistence (backwards compatible with v1 keys) ----------------
 const STORE_KEY = 'sunset_drive_86_v1';
 const ERA_IDS = ['1700', '1800', '1886', '1930', '1960', '1986', '2026', '2070'];
+const SENS_MIN = 0.6, SENS_MAX = 1.5, SENS_DEF = 1.0;   // v6: per-era steering sensitivity range
+const TUT_GROUPS = ['rein', 'stick', 'auto4'];
 const storeDefaults = {
   highScore: 0, bestTime: null, selectedTrack: 0, crtOn: true, soundOn: true, autoGear: false,
-  selectedEra: '1986', bestByEra: {}
+  selectedEra: '1986', bestByEra: {}, courseBest: {}, steerSens: {}, tutorialSeen: { rein: false, stick: false, auto4: false }
 };
-const store = Object.assign({}, storeDefaults, { bestByEra: {} });
+const store = Object.assign({}, storeDefaults, { bestByEra: {}, courseBest: {}, steerSens: {}, tutorialSeen: { rein: false, stick: false, auto4: false } });
 try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) {
@@ -1136,6 +1345,37 @@ try {
           }
         }
       }
+      // v6: per-course best split time & score (era × stage 1..5)
+      if (o.courseBest && typeof o.courseBest === 'object') {
+        for (let i = 0; i < ERA_IDS.length; i++) {
+          const id = ERA_IDS[i], arr = o.courseBest[id];
+          if (Array.isArray(arr)) {
+            const out = [];
+            for (let k = 0; k < 5; k++) {
+              const c = arr[k];
+              out.push({
+                time: (c && typeof c.time === 'number' && isFinite(c.time) && c.time >= 0) ? c.time : null,
+                score: (c && typeof c.score === 'number' && isFinite(c.score)) ? Math.max(0, Math.floor(c.score)) : 0
+              });
+            }
+            store.courseBest[id] = out;
+          }
+        }
+      }
+      // v6: per-era steering sensitivity (0.6×–1.5×)
+      if (o.steerSens && typeof o.steerSens === 'object') {
+        for (let i = 0; i < ERA_IDS.length; i++) {
+          const id = ERA_IDS[i], v = o.steerSens[id];
+          if (typeof v === 'number' && isFinite(v)) store.steerSens[id] = Math.round(clamp(v, SENS_MIN, SENS_MAX) * 100) / 100;
+        }
+      }
+      // v6: first-run tutorial flags per control group
+      if (o.tutorialSeen && typeof o.tutorialSeen === 'object') {
+        for (let i = 0; i < TUT_GROUPS.length; i++) {
+          const g = TUT_GROUPS[i];
+          if (typeof o.tutorialSeen[g] === 'boolean') store.tutorialSeen[g] = o.tutorialSeen[g];
+        }
+      }
     }
   }
 } catch (e) { /* storage unavailable */ }
@@ -1145,6 +1385,19 @@ function persist() {
 function eraBest(eraId) {
   const b = store.bestByEra[eraId];
   return b ? b : { highScore: 0, bestTime: null };
+}
+function courseBestOf(eraId) {
+  let arr = store.courseBest[eraId];
+  if (!Array.isArray(arr) || arr.length !== 5) {
+    arr = [];
+    for (let i = 0; i < 5; i++) arr.push({ time: null, score: 0 });
+    store.courseBest[eraId] = arr;
+  }
+  return arr;
+}
+function steerSensOf(eraId) {
+  const v = store.steerSens[eraId];
+  return (typeof v === 'number' && isFinite(v)) ? clamp(v, SENS_MIN, SENS_MAX) : SENS_DEF;
 }
 
 // ---------------- road / camera constants ----------------
@@ -1171,6 +1424,16 @@ const START_Z = 0;
 const CURVE_WARN_MIN = 5.0;        // v5: only sharp curves / hairpins raise the chevron warning
 const CURVE_WARN_SPAN = 3.2;       // level 0.35 at 5.0 → 1.0 at 8.2+
 const CURVE_DRIFT_REF = 8.0;       // normalisation scale for drift · sway · camera-lean cues
+// v6: speed-proportional early warning — faster speed = longer look-ahead (earlier detection)
+const CURVE_WARN_LOW = { near: 22, far: 86 };    // segments at low speed
+const CURVE_WARN_HIGH = { near: 36, far: 132 };  // segments at refMax and above
+const CURVE_WARN_COOLDOWN = 2.2;   // seconds between warning beeps (no spam on one curve)
+const CURVE_WARN_BEEP_LEVEL = 0.5; // beep only for sharp enough curves (|curve| ≥ 6.6)
+// v6: opening 8-era relay montage
+const OPENING_HOLD = 3.5;          // seconds each era rides during the title relay
+const OPENING_FADE = 0.35;         // flash/fade-out-in transition duration between eras
+const OPENING_LABELS = { '1700': '기마시대', '1800': '역마차시대', '1886': '태동기', '1930': '클래식', '1960': '머슬·GT', '1986': '레트로', '2026': '슈퍼 EV', '2070': '호버 머신' };
+const TUTORIAL_DUR = 5.0;          // seconds the first-run control guide stays before auto-start
 const HZ_FRAC = 0.40;              // horizon at 40% from top of canvas
 
 // ---------------- stage definitions (8 eras × 5 stages) ----------------
@@ -2062,6 +2325,7 @@ const Audio86 = (function () {
   let bgmTimer = null, bgmStep = 0, bgmNextT = 0, bgmTrack = 0, bgmPlaying = false, bgmWanted = false;
   let curTim = ENGINE_TIMBRE['1986'], curTimKey = '1986';
   let hoofNext = 0, hoofCount = 0, creakToggle = 0;
+  let warnBeepCount = 0;   // v6: sharp-curve warning beeps actually played (0 while muted)
 
   function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
@@ -2310,6 +2574,14 @@ const Audio86 = (function () {
     },
     gameover() { if (!ac) return; const t = ac.currentTime; [67, 64, 61, 58, 55, 50].forEach((m, i) => envNote('sawtooth', midiHz(m), t + i * 0.15, i === 5 ? 0.7 : 0.2, 0.13, 950, 0.01, master)); },
     tick() { if (!ac) return; const t = ac.currentTime; envNote('square', 880, t, 0.06, 0.1, 0, 0.004, master); },
+    curveWarn(level) {
+      // v6: quick 'bbik-bik' double chirp before a sharp curve / hairpin (silent when muted)
+      if (!ac || !enabled) return;
+      warnBeepCount++;
+      const t = ac.currentTime, p = clamp(level || 0.5, 0.3, 1);
+      envNote('square', 1180, t, 0.065, 0.085 + 0.05 * p, 2400, 0.004, master);
+      envNote('square', 1560, t + 0.10, 0.085, 0.10 + 0.06 * p, 2400, 0.004, master);
+    },
     pass() { if (!ac) return; const t = ac.currentTime; envNote('triangle', midiHz(84), t, 0.09, 0.09, 0, 0.004, master); envNote('triangle', midiHz(88), t + 0.06, 0.12, 0.09, 0, 0.004, master); }
   };
 
@@ -2392,7 +2664,8 @@ const Audio86 = (function () {
     isBgmPlaying: function () { return bgmPlaying; },
     bgmTrackIndex: function () { return bgmTrack; },
     engineKey: function () { return curTimKey; },
-    hoofBeats: function () { return hoofCount; }
+    hoofBeats: function () { return hoofCount; },
+    curveWarnBeeps: function () { return warnBeepCount; }
   };
 })();
 
@@ -6221,41 +6494,57 @@ function drawCurveWarning(ctx, W, H, hz, G, t) {
   if (!G.warnDir || G.warnLevel < 0.1) return;
   if (G.state !== 'playing') return;
   const dir = G.warnDir;
+  const lvl = clamp(G.warnLevel, 0.35, 1);
   const blink = 0.4 + 0.6 * Math.abs(Math.sin(t * 9));
-  const size = Math.max(8, W * 0.034);
-  const y = hz + (H - hz) * 0.095;
+  const size = Math.max(11, W * 0.05);              // v6: ~45% bigger than v5 (0.034)
+  const y = hz + (H - hz) * 0.12;
   const cx = W / 2 + dir * W * 0.17;
+  const bright = dir > 0 ? [255, 222, 88] : [255, 104, 128];
+  const glow = dir > 0 ? '#ffb02e' : '#ff5a6e';
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  // dark backing pill for contrast
-  const bw = size * 3.0 + 26, bh = size * 2 + 14;
-  ctx.fillStyle = 'rgba(10,5,26,' + (0.42 + 0.28 * blink).toFixed(3) + ')';
-  rrect(ctx, cx - bw / 2, y - bh / 2, bw, bh, 12); ctx.fill();
-  ctx.strokeStyle = dir > 0 ? 'rgba(255,200,70,0.75)' : 'rgba(255,95,115,0.8)';
-  ctx.lineWidth = 1.6; rrect(ctx, cx - bw / 2, y - bh / 2, bw, bh, 12); ctx.stroke();
+  // dark backing pill for outdoor / bright-screen contrast
+  const bw = size * 3.5 + 34, bh = size * 2 + 20;
+  ctx.fillStyle = 'rgba(6,2,18,' + (0.68 + 0.24 * blink).toFixed(3) + ')';
+  rrect(ctx, cx - bw / 2, y - bh / 2, bw, bh, 14); ctx.fill();
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = dir > 0 ? 'rgba(255,214,80,0.95)' : 'rgba(255,104,126,0.95)';
+  rrect(ctx, cx - bw / 2, y - bh / 2, bw, bh, 14); ctx.stroke();
+  // three big chevrons pointing left / right, dark outline + bright fill (shape stays readable without colour)
   for (let k = 0; k < 3; k++) {
-    const a = (0.45 + 0.55 * blink) * (k === 2 ? 1 : (k === 1 ? 0.78 : 0.52)) * clamp(G.warnLevel + 0.25, 0.4, 1);
-    const ox = cx - dir * (2 - k) * size * 1.02;
-    ctx.strokeStyle = dir > 0 ? 'rgba(255,214,80,' + a.toFixed(3) + ')' : 'rgba(255,96,116,' + a.toFixed(3) + ')';
-    ctx.shadowColor = dir > 0 ? '#ffb02e' : '#ff5a6e'; ctx.shadowBlur = 14;
-    ctx.lineWidth = Math.max(3.5, size * 0.46);
-    ctx.beginPath();
-    ctx.moveTo(ox - dir * size * 0.5, y - size);
-    ctx.lineTo(ox + dir * size * 0.5, y);
-    ctx.lineTo(ox - dir * size * 0.5, y + size);
-    ctx.stroke();
+    const a = clamp((0.55 + 0.45 * blink) * (k === 2 ? 1 : (k === 1 ? 0.86 : 0.68)) * (0.62 + 0.38 * lvl), 0, 1);
+    const ox = cx - dir * (2 - k) * size * 1.04;
+    const path = () => {
+      ctx.beginPath();
+      ctx.moveTo(ox - dir * size * 0.52, y - size);
+      ctx.lineTo(ox + dir * size * 0.52, y);
+      ctx.lineTo(ox - dir * size * 0.52, y + size);
+    };
+    // dark outline underlay
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = Math.max(7.5, size * 0.64);
+    ctx.strokeStyle = 'rgba(8,3,20,' + (0.9 * a).toFixed(3) + ')';
+    path(); ctx.stroke();
+    // bright arrow stroke
+    ctx.strokeStyle = 'rgba(' + bright[0] + ',' + bright[1] + ',' + bright[2] + ',' + a.toFixed(3) + ')';
+    ctx.shadowColor = glow; ctx.shadowBlur = 14 + 10 * lvl;
+    ctx.lineWidth = Math.max(3.8, size * 0.42);
+    path(); ctx.stroke();
   }
   ctx.shadowBlur = 0;
+  // direction label plate: arrow glyph + text on solid high-contrast plate
   const label = dir > 0 ? '▶ 우커브' : '◀ 좌커브';
-  const fs = Math.round(Math.max(10, W * 0.032));
+  const fs = Math.round(Math.max(13, W * 0.047));
   ctx.font = 'bold ' + fs + 'px Jua, "Black Han Sans", sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  const lh = Math.round(Math.max(20, W * 0.056));
-  const tw = ctx.measureText(label).width + 18;
-  ctx.fillStyle = 'rgba(12,6,30,0.78)';
-  rrect(ctx, cx - tw / 2, y + bh / 2 + 4, tw, lh, 9); ctx.fill();
-  ctx.fillStyle = blink > 0.5 ? '#ffe45c' : '#ffb23a';
-  ctx.fillText(label, cx, y + bh / 2 + 4 + (lh - fs * 1.2) / 2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lh = Math.round(Math.max(26, W * 0.064));
+  const tw = Math.max(bw, ctx.measureText(label).width + 24);
+  const ly = y + bh / 2 + 5;
+  ctx.fillStyle = blink > 0.45 ? (dir > 0 ? '#ffd24a' : '#ff4f6a') : (dir > 0 ? '#ffb62e' : '#e5355a');
+  rrect(ctx, cx - tw / 2, ly, tw, lh, 9); ctx.fill();
+  ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(10,4,24,0.85)'; rrect(ctx, cx - tw / 2, ly, tw, lh, 9); ctx.stroke();
+  ctx.fillStyle = dir > 0 ? '#1c1000' : '#ffffff';
+  ctx.fillText(label, cx, ly + lh / 2 + 1);
   ctx.restore();
 }
 
@@ -6285,6 +6574,12 @@ function drawScreenFX(ctx, W, H, G, t) {
     const g = ctx.createRadialGradient(W / 2, H * 0.72, W * 0.18, W / 2, H * 0.72, W * 0.72);
     g.addColorStop(0, 'rgba(120,240,255,0)'); g.addColorStop(1, 'rgba(120,240,255,0.22)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // v6: opening relay flash transition — 0.35 s warm amber-white flash hides the era swap
+  if (G.state === 'title' && G.openFlash > 0) {
+    const f = clamp(G.openFlash, 0, 1);
+    ctx.fillStyle = 'rgba(255,240,205,' + (0.86 * Math.pow(f, 1.35)).toFixed(3) + ')';
+    ctx.fillRect(0, 0, W, H);
   }
 }
 
@@ -6335,16 +6630,31 @@ const G = {
   timeBonus: 0, demoPos: 12000, demoTime: 0,
   fx: [], smokeT: 0, dustT: 0, lastTickSec: 99,
   playerSeg: segments[0] || null, prevState: 'playing',
-  warnDir: 0, warnLevel: 0, drawnMaxN: 0
+  warnDir: 0, warnLevel: 0, drawnMaxN: 0,
+  // v6: opening relay, tutorial, curve-warn beep, best-record compare
+  openT: 0, openIdx: 0, openFlash: 0,
+  tutOn: false, tutManual: false, tutGroup: null, tutEraId: null, tutT: 0, tutDur: TUTORIAL_DUR,
+  warnCd: 0, warnAhead: -1, warnNear: 0, warnFar: 0, warnBeeps: 0,
+  lastSplit: null, scoreDiff: 0, timeDiff: null, newSplit: false
 };
 let timeS = 0;
 let lastTs = 0;
 let previewTime = 1.2;
+let openingEraId = null;   // v6: era currently riding in the opening relay (never touches store.selectedEra)
 
-function activeEra() { return ERA_BY_ID[store.selectedEra] || ERA_BY_ID['1986']; }
+function activeEra() {
+  if (G.state === 'title' && openingEraId && ERA_BY_ID[openingEraId]) return ERA_BY_ID[openingEraId];
+  return ERA_BY_ID[store.selectedEra] || ERA_BY_ID['1986'];
+}
 function currentKmh() { return G.speed * activeEra().phys.display; }
 // v4 control groups: A = drag steer + vertical stick + pedals, B/C = 4-way drag pad + action button
 function controlGroupOf(era) { return (era.id === '1700' || era.id === '1800' || era.id === '2026' || era.id === '2070') ? 'drag4' : 'stick'; }
+// v6 tutorial groups: rein (1700·1800) / stick+pedals (1886·1930·1960·1986) / auto 4-way (2026·2070)
+function tutorialGroupOf(era) {
+  if (era.id === '1700' || era.id === '1800') return 'rein';
+  return controlGroupOf(era) === 'drag4' ? 'auto4' : 'stick';
+}
+function steerSens() { return steerSensOf(activeEra().id); }
 function stickKindOf(era) { return era.phys.action === 'torque' ? 'torque' : 'gear'; }
 function gasAmount() { const b = (G.gasPtr || G.gasKey) ? 1 : 0; return b > G.analogGas ? b : G.analogGas; }
 function brkAmount() { const b = (G.brkPtr || G.brkKey) ? 1 : 0; return b > G.analogBrake ? b : G.analogBrake; }
@@ -6408,6 +6718,20 @@ function updateHud() {
   setText('hud-score', fmtPts(G.score));
   setText('hud-best', fmtPts(Math.max(eraBest(activeEra().id).highScore, G.score)));
   setText('hud-stage', (G.stage + 1) + '/' + STAGE_COUNT);
+  // v6: live BEST difference chip (score gap vs this era's best score)
+  const ebScore = eraBest(activeEra().id).highScore;
+  const diffEl = $('hud-best-diff');
+  if (diffEl) {
+    const show = ebScore > 0 && (G.state === 'playing' || G.state === 'countdown');
+    if (hudCache.bestDiffShow !== show) { hudCache.bestDiffShow = show; diffEl.classList.toggle('hidden', !show); }
+    if (show) {
+      const d = Math.round(G.score) - ebScore;
+      const txt = (d >= 0 ? '▲ BEST +' : '▼ BEST ') + fmtComma(d);
+      if (hudCache.bestDiff !== txt) { hudCache.bestDiff = txt; diffEl.textContent = txt; }
+      const cls = 'hud-diff' + (d >= 0 ? ' ahead' : '');
+      if (hudCache.bestDiffCls !== cls) { hudCache.bestDiffCls = cls; diffEl.className = cls; }
+    }
+  }
 }
 
 function showBanner(main, sub, style, dur) {
@@ -6446,6 +6770,9 @@ function releaseInputs() {
   G.boostPtr = false; G.actionKey = false;
   G.padSteer = null; G.d4Steer = null;
   G.analogGas = 0; G.analogBrake = 0; G.analogGasT = 0; G.analogBrakeT = 0;
+  // v6: also clear every hold button's active pointer set (pedals / action)
+  for (let i = 0; i < holdResetters.length; i++) holdResetters[i]();
+  Object.keys(holdReleasers).forEach((k) => delete holdReleasers[k]);
   cancelDrags();
   refreshPedalVisual();
 }
@@ -6681,6 +7008,7 @@ function updateGarageUI() {
   $('era-stages').innerHTML = '<b>5 STAGES</b>' + era.stages.map((s) => s.name).join(' → ');
   $('era-tip').textContent = era.controlTip || '';
   $('era-go-sub').textContent = era.full + ' · 5개 코스 60초 도전!';
+  syncSensUI();
   renderEraPreview(era);
 }
 
@@ -6703,6 +7031,158 @@ function selectEra(eraId) {
   if (G.state !== 'garage') { /* garage UI still updated for later */ }
 }
 
+// ---------------- v6: per-era steering sensitivity UI ----------------
+function syncSensUI() {
+  const v = steerSensOf(activeEra().id);
+  document.querySelectorAll('.sens-range').forEach((el) => { const s = v.toFixed(2); if (el.value !== s) el.value = s; });
+  document.querySelectorAll('.sens-val').forEach((el) => { const t = v.toFixed(1) + '×'; if (el.textContent !== t) el.textContent = t; });
+}
+function setSteerSensValue(val) {
+  const era = activeEra();
+  const raw = +val;
+  const v = Math.round(clamp(isFinite(raw) ? raw : SENS_DEF, SENS_MIN, SENS_MAX) * 100) / 100;
+  store.steerSens[era.id] = v;
+  persist();
+  syncSensUI();
+}
+
+// ---------------- v6: first-run visual control tutorial (per control group) ----------------
+const TUT_TITLE = { rein: '고삐 4방향 조작', stick: '드래그 조향 · 스틱 · 페달', auto4: '사방 드래그 · 부스트 조작' };
+function tutorialStepsFor(era, group) {
+  const b = era.phys.boost;
+  const act = b ? b.label : 'BOOST';
+  if (group === 'rein') {
+    return [
+      act + ' 패드를 위로 밀면 질주, 아래로 당기면 감속',
+      '좌우로 미끄러뜨리면 고삐 조향 — 커브 안쪽으로 미리 당겨요',
+      act + ' 버튼을 누르고 있으면 스태미나를 태워 더 빨라져요'
+    ];
+  }
+  if (group === 'stick') {
+    const stickLbl = era.phys.action === 'torque' ? '황동 토크 레버' : (era.phys.gearNames.length + '단 기어 스틱');
+    return [
+      '화면 아래 패드를 좌우로 드래그하면 조향',
+      stickLbl + '을 위아래로 밀어 변속 (콕 탭해도 한 단 올라가요)',
+      '오른쪽 BRK·GAS 페달은 누르고 있어야 유지돼요'
+    ];
+  }
+  return [
+    '패드를 위로 밀면 가속, 아래로 당기면 감속' + (era.id === '2026' ? ' · 회생 충전' : ''),
+    '좌우로 미끄러뜨리면 조향 — 커브 안쪽으로 미리 밀어요',
+    act + ' 버튼을 누르고 있으면 부스트 가속!'
+  ];
+}
+function tutorialArtFor(era, group) {
+  const b = era.phys.boost;
+  const act = b ? b.label : 'BOOST';
+  if (group === 'rein') {
+    return '<div class="tut-fig wide"><div class="tut-stage"><div class="tut-pad rein">'
+      + '<span class="ta ta-up">질주 ▲</span><span class="ta ta-down">▼ 감속</span><span class="ta ta-left">◀ 고삐</span><span class="ta ta-right">고삐 ▶</span>'
+      + '<i class="tut-finger f-d4"></i></div></div><div class="tut-fig-cap">고삐 패드 · 네 방향으로 밀기</div></div>'
+      + '<div class="tut-fig"><div class="tut-stage"><div class="tut-act-demo rein"><i class="tut-finger f-press"></i>' + act + '</div></div>'
+      + '<div class="tut-fig-cap">' + act + ' 버튼 = 질주</div></div>';
+  }
+  if (group === 'stick') {
+    const stickCap = era.phys.action === 'torque' ? '토크 레버 ▲▼' : '기어 스틱 ▲▼';
+    return '<div class="tut-fig wide"><div class="tut-stage"><div class="tut-pad"><span class="ta ta-left">◀</span><span class="ta ta-right">▶</span><i class="tut-finger f-h"></i></div></div>'
+      + '<div class="tut-fig-cap">◀ ▶ 좌우 드래그 = 조향</div></div>'
+      + '<div class="tut-fig"><div class="tut-stage"><div class="tut-stick"><i class="tut-knob"></i><i class="tut-finger f-v"></i></div></div>'
+      + '<div class="tut-fig-cap">' + stickCap + '</div></div>'
+      + '<div class="tut-fig"><div class="tut-stage"><div class="tut-pedals"><span class="tp brk">BRK</span><span class="tp gas">GAS</span></div><i class="tut-finger f-press"></i></div>'
+      + '<div class="tut-fig-cap">페달은 누르고 있기</div></div>';
+  }
+  return '<div class="tut-fig wide"><div class="tut-stage"><div class="tut-pad">'
+    + '<span class="ta ta-up">▲ 가속</span><span class="ta ta-down">▼ 감속</span><span class="ta ta-left">◀ 조향</span><span class="ta ta-right">조향 ▶</span>'
+    + '<i class="tut-finger f-d4"></i></div></div><div class="tut-fig-cap">사방 드래그 · 위 가속 · 좌우 조향</div></div>'
+    + '<div class="tut-fig"><div class="tut-stage"><div class="tut-act-demo"><i class="tut-finger f-press"></i>' + act + '</div></div>'
+    + '<div class="tut-fig-cap">' + act + ' 버튼 = 부스트</div></div>';
+}
+function openTutorial(era, manual) {
+  const group = tutorialGroupOf(era);
+  G.tutOn = true; G.tutManual = !!manual; G.tutGroup = group; G.tutEraId = era.id;
+  G.tutT = TUTORIAL_DUR; G.tutDur = TUTORIAL_DUR;
+  releaseInputs();
+  $('tut-era').textContent = era.year + ' · ' + (OPENING_LABELS[era.id] || era.name);
+  $('tut-title').textContent = TUT_TITLE[group] || TUT_TITLE.stick;
+  $('tut-art').innerHTML = tutorialArtFor(era, group);
+  const steps = tutorialStepsFor(era, group);
+  $('tut-steps').innerHTML = '';
+  for (let i = 0; i < steps.length; i++) { const li = document.createElement('li'); li.textContent = steps[i]; $('tut-steps').appendChild(li); }
+  $('btn-tut-skip').textContent = manual ? '닫기' : '건너뛰기 ▶';
+  showEl($('tutorial'));
+  updateTutorialUI();
+}
+function closeTutorial(markSeen) {
+  if (!G.tutOn) return;
+  const group = G.tutGroup;
+  G.tutOn = false; G.tutManual = false; G.tutGroup = null; G.tutEraId = null;
+  hideEl($('tutorial'));
+  if (markSeen && group && store.tutorialSeen[group] !== true) {
+    store.tutorialSeen[group] = true;
+    persist();
+  }
+}
+function updateTutorialUI() {
+  if (!G.tutOn) return;
+  const remain = Math.max(0, G.tutT);
+  const bar = $('tut-bar-fill');
+  if (bar) bar.style.width = (G.tutManual ? 100 : clamp(remain / Math.max(0.01, G.tutDur), 0, 1) * 100).toFixed(1) + '%';
+  const left = $('tut-left');
+  if (left) left.textContent = G.tutManual ? '도움말 · 닫기를 누르면 돌아가요' : ('⏱ ' + Math.ceil(remain) + '초 뒤 자동 시작');
+}
+
+// ---------------- v6: opening 8-era relay helpers ----------------
+function pickOpeningHighlight() {
+  // pick a ~130-segment window (stages 2–5) with the liveliest curves & hills as the relay clip start
+  const WIN = 130;
+  let bestStart = STAGE_SEG + 40, bestScore = -1;
+  for (let s = 1; s < STAGE_COUNT; s++) {
+    const lo = s * STAGE_SEG + 8, hi = (s + 1) * STAGE_SEG - WIN - 12;
+    for (let i = lo; i <= hi; i += 4) {
+      let sc = 0;
+      for (let k = 0; k < WIN; k += 4) {
+        const sg = segments[i + k];
+        if (!sg) continue;
+        sc += Math.abs(sg.curve) + Math.abs(sg.p2.world.y - sg.p1.world.y) * 0.0035;
+      }
+      if (sc > bestScore) { bestScore = sc; bestStart = i; }
+    }
+  }
+  return bestStart;
+}
+function updateOpeningBadge(era) {
+  const btn = $('open-era-badge'), yr = $('open-era-year'), nm = $('open-era-name');
+  if (!btn || !yr || !nm) return;
+  yr.textContent = era.year;
+  nm.textContent = OPENING_LABELS[era.id] || era.name;
+  btn.style.setProperty('--ebc', era.accent);
+  btn.classList.remove('swap'); void btn.offsetWidth; btn.classList.add('swap');
+  document.querySelectorAll('#open-era-pips i').forEach((p, i) => p.classList.toggle('on', i === era.index));
+}
+function initOpeningPips() {
+  const wrap = $('open-era-pips');
+  if (!wrap || wrap.childNodes.length) return;
+  for (let i = 0; i < ERAS.length; i++) wrap.appendChild(document.createElement('i'));
+}
+function applyOpeningEra(idx) {
+  const era = ERAS[((idx % ERAS.length) + ERAS.length) % ERAS.length];
+  openingEraId = era.id;   // relay only — store.selectedEra & saved records are never touched here
+  G.openIdx = era.index;
+  buildTrack(era.id);
+  buildTraffic(era);
+  curEraTraffic = TRAFFIC_SPECS[era.id];
+  const startSeg = pickOpeningHighlight();
+  G.demoPos = startSeg * SEG_LEN;
+  G.demoTime = 0;
+  G.position = G.demoPos; G.playerX = 0; G.steer = 0; G.steerInput = 0;
+  G.speed = Math.min(era.phys.refMax * era.demoFactor, 175);
+  G.gearIdx = 0; G.autoGear = !!store.autoGear && !!era.phys.autoGearOk;
+  G.warnDir = 0; G.warnLevel = 0;
+  applyEraUI(era);
+  updateOpeningBadge(era);
+  return era;
+}
+
 // ---------------- flow ----------------
 function pushHistoryGuard() {
   try { history.pushState({ sd86: 'guard' }, '', location.href); } catch (e) { /* ignore */ }
@@ -6711,28 +7191,26 @@ function pushHistoryGuard() {
 function goTitle() {
   G.state = 'title';
   document.body.classList.remove('in-garage');
-  hideEl($('garage')); hideEl($('pause')); hideEl($('result')); hideEl($('hud')); hideBanner(); hideEl($('countdown'));
+  hideEl($('garage')); hideEl($('pause')); hideEl($('result')); hideEl($('hud')); hideBanner(); hideEl($('countdown')); hideEl($('tutorial'));
   showEl($('opening'));
   $('console').classList.add('inactive');
-  const era = activeEra();
-  buildTrack(era.id);
-  buildTraffic(era);
-  curEraTraffic = TRAFFIC_SPECS[era.id];
-  G.demoPos = 12000; G.demoTime = 0;
-  G.position = G.demoPos; G.playerX = 0; G.steer = 0; G.steerInput = 0;
-  G.speed = Math.min(era.phys.refMax * era.demoFactor, 175);
+  G.tutOn = false; G.tutManual = false; G.tutGroup = null; G.tutEraId = null;
   releaseInputs();
   G.fx.length = 0;
-  G.gearIdx = 0; G.autoGear = !!store.autoGear && !!era.phys.autoGearOk;
-  G.resultDelay = 0; G.warnDir = 0; G.warnLevel = 0;
-  applyEraUI(era);
+  G.resultDelay = 0; G.warnDir = 0; G.warnLevel = 0; G.warnCd = 0; G.warnAhead = -1;
+  // v6: opening relay montage starts at 1700 and cycles 1700 → 2070 (store.selectedEra untouched)
+  G.openT = 0; G.openFlash = 0;
+  applyOpeningEra(0);
   resize();
   if (Audio86.isReady()) Audio86.playBgm(store.selectedTrack);
 }
 
 function goGarage() {
   G.state = 'garage';
-  hideEl($('opening')); hideEl($('pause')); hideEl($('result')); hideEl($('hud')); hideBanner(); hideEl($('countdown'));
+  openingEraId = null;   // leave the relay; garage uses the player's saved era
+  G.openFlash = 0;
+  hideEl($('opening')); hideEl($('pause')); hideEl($('result')); hideEl($('hud')); hideBanner(); hideEl($('countdown')); hideEl($('tutorial'));
+  G.tutOn = false; G.tutManual = false; G.tutGroup = null; G.tutEraId = null;
   document.body.classList.add('in-garage');
   showEl($('garage'));
   $('console').classList.add('inactive');
@@ -6766,7 +7244,8 @@ function startRun() {
   G.spinT = 0; G.shake = 0; G.crashCooldown = 0; G.hitFlash = 0; G.timeBonus = 0; G.screech = 0;
   G.bounceY = 0; G.carShiftX = 0; G.shiftDip = 0; G.rpm = 0;
   G.bgAccum = 0; G.lastTickSec = 99; G.demoTime = 0;
-  G.warnDir = 0; G.warnLevel = 0;
+  G.warnDir = 0; G.warnLevel = 0; G.warnCd = 0; G.warnAhead = -1; G.warnNear = 0; G.warnFar = 0; G.warnBeeps = 0;
+  G.lastSplit = null; G.scoreDiff = 0; G.timeDiff = null; G.newSplit = false;
   G.fx.length = 0; G.newRecord = false; G.resultType = 'over'; G.resultStage = 1; G.resultDelay = 0;
   buildTraffic(era);
   curEraTraffic = TRAFFIC_SPECS[era.id];
@@ -6776,6 +7255,9 @@ function startRun() {
   resize();
   updateHud();
   syncUI();
+  // v6: first run in this control group → 5 s illustrated guide overlay (countdown waits, skippable)
+  if (!store.tutorialSeen[tutorialGroupOf(era)]) openTutorial(era, false);
+  else { hideEl($('tutorial')); G.tutOn = false; G.tutManual = false; G.tutGroup = null; G.tutEraId = null; }
   pushHistoryGuard();
   Audio86.pauseDuck(false);
   Audio86.playBgm(store.selectedTrack);
@@ -6783,6 +7265,7 @@ function startRun() {
 
 function pauseGame() {
   if (G.state !== 'playing' && G.state !== 'countdown') return;
+  if (G.tutOn) closeTutorial(false);
   G.prevState = G.state;
   G.state = 'paused';
   $('pause-era').textContent = activeEra().full + ' · 일시정지 — 잠깐 쉬어가요';
@@ -6794,6 +7277,7 @@ function pauseGame() {
   $('console').classList.add('inactive');
   releaseInputs();
   G.steerInput = 0; G.steer = 0;
+  syncSensUI();
   Audio86.pauseDuck(true);
 }
 
@@ -6830,12 +7314,29 @@ function finishRun(type) {
   // per-era + overall best records
   const prevEra = eraBest(era.id);
   const eb = { highScore: prevEra.highScore, bestTime: prevEra.bestTime };
+  const prevScore = prevEra.highScore, prevTime = prevEra.bestTime;
   G.newRecord = Math.round(G.score) > eb.highScore;
   if (Math.round(G.score) > eb.highScore) eb.highScore = Math.round(G.score);
   if (type === 'finish' && (eb.bestTime === null || G.elapsed < eb.bestTime)) eb.bestTime = G.elapsed;
   store.bestByEra[era.id] = eb;
   if (Math.round(G.score) > store.highScore) store.highScore = Math.round(G.score);
   if (type === 'finish' && (store.bestTime === null || G.elapsed < store.bestTime)) store.bestTime = G.elapsed;
+  // v6: BEST gap (before this run) + stage-5 course record
+  G.scoreDiff = Math.round(G.score) - prevScore;
+  G.timeDiff = (type === 'finish' && prevTime !== null) ? (G.elapsed - prevTime) : null;
+  if (type === 'finish') {
+    const cb = courseBestOf(era.id);
+    const lastPrev = cb[4].time;
+    if (lastPrev === null || G.elapsed < lastPrev) {
+      cb[4].time = G.elapsed;
+      cb[4].score = Math.max(cb[4].score, Math.round(G.score));
+      G.newSplit = true;
+      G.lastSplit = { stage: 5, split: +G.elapsed.toFixed(2), diff: lastPrev === null ? null : +(G.elapsed - lastPrev).toFixed(2), newBest: true };
+    } else {
+      G.newSplit = false;
+      G.lastSplit = { stage: 5, split: +G.elapsed.toFixed(2), diff: +(G.elapsed - lastPrev).toFixed(2), newBest: false };
+    }
+  } else G.newSplit = false;
   persist();
 
   $('res-title').textContent = type === 'finish' ? 'FINISH!' : 'GAME OVER';
@@ -6854,6 +7355,16 @@ function finishRun(type) {
   $('res-bonus').textContent = type === 'finish'
     ? ('TIME BONUS +' + G.timeBonus + ' · ' + era.name + ' 최고 완주 ' + fmtBestTime(eb.bestTime) + ' · 전체 ' + fmtPts(store.highScore))
     : (era.name + ' 최고 ' + fmtPts(eb.highScore) + ' · 최고 완주 ' + fmtBestTime(eb.bestTime) + ' · 전체 ' + fmtPts(store.highScore));
+  // v6: BEST comparison line (-1.2s 빠름 / +0.8s 느림 / 최고 기록 갱신 배지)
+  const bd = $('res-best-diff');
+  if (bd) {
+    const parts = [];
+    if (prevScore > 0) parts.push('점수 ' + (G.scoreDiff >= 0 ? '+' : '') + fmtComma(G.scoreDiff) + (G.newRecord ? ' (신기록!)' : (G.scoreDiff >= 0 ? ' 앞섬' : ' 부족')));
+    if (G.timeDiff !== null) parts.push('완주 ' + (G.timeDiff <= 0 ? '-' : '+') + Math.abs(G.timeDiff).toFixed(1) + 's ' + (G.timeDiff <= 0 ? '빠름' : '느림'));
+    if (!parts.length) parts.push('첫 기록 도전! 이번 기록이 BEST로 저장됐어요');
+    bd.textContent = 'BEST 대비 · ' + parts.join(' · ');
+    showEl(bd);
+  }
   G.resultDelay = 1.15;
   hideEl($('hud'));
   $('console').classList.add('inactive');
@@ -6895,6 +7406,16 @@ function triggerTorque() {
 
 // ---------------- update: title / garage demo ----------------
 function updateDemo(dt) {
+  // v6: 8-era relay montage on the title — 3.5 s per era, 0.35 s flash transition, badge updated in sync
+  if (G.state === 'title') {
+    G.openT += dt;
+    if (G.openFlash > 0) G.openFlash = Math.max(0, G.openFlash - dt / OPENING_FADE);
+    if (G.openT >= OPENING_HOLD) {
+      G.openT -= OPENING_HOLD;
+      G.openFlash = 1;
+      applyOpeningEra(G.openIdx + 1);
+    }
+  }
   const era = activeEra();
   const demoSp = Math.min(era.phys.refMax * era.demoFactor, 175);
   G.demoTime += dt;
@@ -7126,14 +7647,24 @@ function updatePlaying(dt) {
   if (G.position > TRACK_LEN + 1500) G.position = TRACK_LEN + 1500;
   G.bgAccum += pSeg.curve * speedPct * dt * 0.058;
 
-  // curve warning look-ahead (nearest sharp curve / hairpin ahead)
-  let wd = 0, wl = 0;
-  for (let k = 12; k < 82; k++) {
+  // curve warning look-ahead (v6: speed-proportional window — faster = farther/earlier detection)
+  const spWarn = clamp(G.speed / spec.refMax, 0, 1);
+  const wNear = Math.round(CURVE_WARN_LOW.near + (CURVE_WARN_HIGH.near - CURVE_WARN_LOW.near) * spWarn);
+  const wFar = Math.round(CURVE_WARN_LOW.far + (CURVE_WARN_HIGH.far - CURVE_WARN_LOW.far) * spWarn);
+  let wd = 0, wl = 0, wk = -1;
+  for (let k = wNear; k < wFar; k++) {
     const s = segments[(pIdx + k) % TOTAL_SEG];
     const a = Math.abs(s.curve);
-    if (a > CURVE_WARN_MIN) { wd = s.curve > 0 ? 1 : -1; wl = clamp((a - CURVE_WARN_MIN) / CURVE_WARN_SPAN, 0.35, 1); break; }
+    if (a > CURVE_WARN_MIN) { wd = s.curve > 0 ? 1 : -1; wl = clamp((a - CURVE_WARN_MIN) / CURVE_WARN_SPAN, 0.35, 1); wk = k; break; }
   }
-  G.warnDir = wd; G.warnLevel = wl;
+  G.warnDir = wd; G.warnLevel = wl; G.warnAhead = wk; G.warnNear = wNear; G.warnFar = wFar;
+  // v6: short double-chirp warning before sharp curves (muted → silent; 2.2 s cooldown per curve)
+  if (G.warnCd > 0) G.warnCd = Math.max(0, G.warnCd - dt);
+  if (wd !== 0 && wl >= CURVE_WARN_BEEP_LEVEL && G.warnCd <= 0) {
+    G.warnCd = CURVE_WARN_COOLDOWN;
+    G.warnBeeps++;
+    Audio86.fx.curveWarn(wl);
+  }
 
   // rpm
   G.shiftDip = Math.max(0, G.shiftDip - dt);
@@ -7175,9 +7706,27 @@ function updatePlaying(dt) {
   while (G.stage < st) {
     G.stage++;
     if (G.stage < STAGE_COUNT) {
+      // v6: per-course (completed stage) best split time / score + BEST comparison in the banner
+      const cb = courseBestOf(era.id);
+      const ci = G.stage - 1;
+      const prevSplit = cb[ci].time;
+      const split = G.elapsed;
+      let splitNote;
+      if (prevSplit === null || split < prevSplit) {
+        cb[ci].time = split;
+        cb[ci].score = Math.max(cb[ci].score, Math.round(G.score + 1500 * G.stage));
+        G.newSplit = true;
+        G.lastSplit = { stage: G.stage, split: +split.toFixed(2), diff: prevSplit === null ? null : +(split - prevSplit).toFixed(2), newBest: true };
+        splitNote = prevSplit === null ? ' · 코스 최고 기록!' : ' · BEST 대비 ' + (split - prevSplit).toFixed(1) + 's 빠름';
+        persist();
+      } else {
+        G.newSplit = false;
+        G.lastSplit = { stage: G.stage, split: +split.toFixed(2), diff: +(split - prevSplit).toFixed(2), newBest: false };
+        splitNote = ' · BEST 대비 +' + (split - prevSplit).toFixed(1) + 's 느림';
+      }
       G.timeLeft += EXTEND_TIME;
       G.score += 1500 * G.stage;
-      showBanner('CHECKPOINT!', era.stages[G.stage].name + ' · EXTEND TIME! +' + EXTEND_TIME + 's', 'checkpoint', 2.1);
+      showBanner('CHECKPOINT!', era.stages[G.stage].name + ' · EXTEND TIME! +' + EXTEND_TIME + 's' + splitNote, 'checkpoint', 2.1);
       Audio86.fx.checkpoint();
       G.hitFlash = Math.max(G.hitFlash, 0.12);
     }
@@ -7273,12 +7822,21 @@ function update(dt) {
   if (G.analogGas < 0.001) G.analogGas = 0;
   if (G.analogBrake < 0.001) G.analogBrake = 0;
   computeSteerInput();
-  G.steer += (G.steerInput - G.steer) * Math.min(1, dt * 12);
+  // v6: per-era steering sensitivity (0.6×–1.5×) scales the steering input
+  const sens = steerSens();
+  G.steer += (clamp(G.steerInput * sens, -1, 1) - G.steer) * Math.min(1, dt * 12);
+
+  // v6: first-run tutorial auto countdown (manual help view stays until '닫기')
+  if (G.tutOn && !G.tutManual) {
+    G.tutT -= dt;
+    if (G.tutT <= 0) closeTutorial(true);
+    else updateTutorialUI();
+  }
 
   if (G.bannerT > 0) { G.bannerT -= dt; if (G.bannerT <= 0) hideBanner(); }
 
   if (G.state === 'title' || G.state === 'garage') updateDemo(dt);
-  else if (G.state === 'countdown') updateCountdown(dt);
+  else if (G.state === 'countdown') { if (!G.tutOn) updateCountdown(dt); }
   else if (G.state === 'playing') updatePlaying(dt);
   else if (G.state === 'result') {
     if (G.resultDelay > 0) {
@@ -7349,23 +7907,43 @@ function frame(ts) {
 }
 
 // ---------------- input wiring ----------------
+// v6: safe release helpers — a finger leaving the screen, a cancelled pointer, window blur or hiding the page
+// must never leave a pedal / steer / stick / pad input stuck.
+const holdReleasers = {};   // pointerId → release fn for bindHold buttons
+const holdResetters = [];   // all hold buttons' resets (called by releaseInputs)
+function ptrOutOfView(e) {
+  return e.clientX < -2 || e.clientY < -2 || e.clientX > window.innerWidth + 2 || e.clientY > window.innerHeight + 2;
+}
 function bindHold(el, onDown, onUp) {
   const active = new Set();
+  const release = (e) => {
+    if (!active.has(e.pointerId)) return;
+    active.delete(e.pointerId);
+    delete holdReleasers[e.pointerId];
+    onUp(e);
+  };
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     active.add(e.pointerId);
+    holdReleasers[e.pointerId] = () => release({ pointerId: e.pointerId });
     onDown(e);
   });
-  const up = (e) => {
+  // slide off the button / off-screen → release immediately (no stuck pedal)
+  el.addEventListener('pointermove', (e) => {
     if (!active.has(e.pointerId)) return;
-    active.delete(e.pointerId);
-    onUp(e);
-  };
-  el.addEventListener('pointerup', up);
-  el.addEventListener('pointercancel', up);
-  el.addEventListener('lostpointercapture', up);
+    const r = el.getBoundingClientRect();
+    const outEl = e.clientX < r.left - 34 || e.clientX > r.right + 34 || e.clientY < r.top - 34 || e.clientY > r.bottom + 34;
+    if (ptrOutOfView(e) || outEl) {
+      release(e);
+      try { el.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    }
+  });
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('lostpointercapture', release);
   el.addEventListener('contextmenu', (e) => e.preventDefault());
+  holdResetters.push(() => { if (active.size) { active.clear(); onUp({ pointerId: -1 }); } });
 }
 
 bindHold($('ped-gas'),
@@ -7551,6 +8129,7 @@ steerPadEl.addEventListener('pointerdown', (e) => {
 });
 steerPadEl.addEventListener('pointermove', (e) => {
   if (steerDrag.id !== e.pointerId) return;
+  if (ptrOutOfView(e)) { endSteerDrag(e); return; }   // v6: finger left the screen → safe release
   const dx = e.clientX - steerDrag.startX;
   G.padSteer = clamp(dx / Math.max(1, ctlGeom.steer.full), -1, 1);
   updateSteerDragVisual(dx);
@@ -7584,6 +8163,7 @@ screenEl.addEventListener('pointerdown', (e) => {
 });
 screenEl.addEventListener('pointermove', (e) => {
   if (steerDrag.id !== e.pointerId || steerDrag.src !== 'screen') return;
+  if (ptrOutOfView(e)) { endSteerDrag(e); return; }   // v6: finger left the screen → safe release
   const dx = e.clientX - steerDrag.startX;
   G.padSteer = clamp(dx / Math.max(1, ctlGeom.steer.full), -1, 1);
   updateSteerDragVisual(dx);
@@ -7643,6 +8223,7 @@ stickGate.addEventListener('pointerdown', (e) => {
 });
 stickGate.addEventListener('pointermove', (e) => {
   if (stickDrag.id !== e.pointerId) return;
+  if (ptrOutOfView(e)) { endStickDrag(e); return; }   // v6: finger left the screen → safe release
   if (Math.abs(e.clientY - stickDrag.startY) > 7) stickDrag.moved = true;
   const g = ctlGeom.stick;
   if (g.kind === 'torque') { updateTorqueLever(e.clientY); return; }
@@ -7698,6 +8279,7 @@ d4El.addEventListener('pointerdown', (e) => {
 });
 d4El.addEventListener('pointermove', (e) => {
   if (d4Drag.id !== e.pointerId) return;
+  if (ptrOutOfView(e)) { endD4Drag(e); return; }   // v6: finger left the screen → safe release
   const dx = e.clientX - d4Drag.startX, dy = e.clientY - d4Drag.startY;
   const full = Math.max(1, ctlGeom.d4.full);
   G.d4Steer = clamp(dx / full, -1, 1);
@@ -7731,6 +8313,17 @@ function cancelDrags() {
   syncStickKnob(true);
 }
 
+// v6: targeted pointer release — cancels only the pointer that was cancelled / left the page
+function releasePointerId(id) {
+  if (steerDrag.id === id) endSteerDrag({ pointerId: id });
+  if (d4Drag.id === id) endD4Drag({ pointerId: id });
+  if (stickDrag.id === id) endStickDrag({ pointerId: id });
+  if (holdReleasers[id]) { const f = holdReleasers[id]; delete holdReleasers[id]; f(); }
+}
+window.addEventListener('pointercancel', (e) => releasePointerId(e.pointerId), true);
+// window blur (alt-tab, incoming call, system edge swipe) → drop every held input so nothing sticks
+window.addEventListener('blur', () => { releaseInputs(); });
+
 // buttons
 $('btn-start').addEventListener('click', () => goGarage());
 $('btn-era-go').addEventListener('click', () => startRun());
@@ -7741,6 +8334,15 @@ $('btn-resume').addEventListener('click', () => resumeGame());
 $('btn-title').addEventListener('click', () => goTitle());
 $('btn-pause-title').addEventListener('click', () => goTitle());
 $('btn-pause').addEventListener('click', () => pauseGame());
+// v6: tutorial skip / close + help buttons + per-era sensitivity controls
+$('btn-tut-skip').addEventListener('click', () => closeTutorial(true));
+$('btn-garage-help').addEventListener('click', () => openTutorial(activeEra(), true));
+$('btn-pause-help').addEventListener('click', () => openTutorial(activeEra(), true));
+document.querySelectorAll('.sens-range').forEach((el) => {
+  el.addEventListener('input', () => setSteerSensValue(el.value));
+  el.addEventListener('change', () => setSteerSensValue(el.value));
+});
+document.querySelectorAll('.sens-reset').forEach((b) => b.addEventListener('click', () => setSteerSensValue(SENS_DEF)));
 
 function toggleCrt() {
   store.crtOn = !store.crtOn;
@@ -7786,10 +8388,16 @@ document.querySelectorAll('.track-btn').forEach((b) => b.addEventListener('click
 // keyboard
 window.addEventListener('keydown', (e) => {
   const c = e.code;
+  if (e.target && e.target.tagName === 'INPUT') return;   // v6: range slider keys (민감도) are not driving inputs
   const isArrow = (c === 'ArrowLeft' || c === 'ArrowRight' || c === 'ArrowUp' || c === 'ArrowDown');
   if (isArrow || c === 'Space') e.preventDefault();
   if (e.repeat) return;
   Audio86.unlock();
+  // v6: while the control guide is up, Space / Enter / Escape dismisses it (driving keys wait)
+  if (G.tutOn) {
+    if (c === 'Space' || c === 'Enter' || c === 'Escape') closeTutorial(true);
+    return;
+  }
   if (c === 'ArrowLeft' || c === 'KeyA') G.keyLeft = true;
   else if (c === 'ArrowRight' || c === 'KeyD') G.keyRight = true;
   else if (c === 'ArrowUp' || c === 'KeyW') G.gasKey = true;
@@ -7851,7 +8459,10 @@ window.addEventListener('popstate', () => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (G.state === 'playing' || G.state === 'countdown')) pauseGame();
+  if (document.hidden) {
+    releaseInputs();   // v6: never return to a held pedal / stick
+    if (G.state === 'playing' || G.state === 'countdown') pauseGame();
+  }
 });
 
 // ---------------- read-only debug hooks (for verification) ----------------
@@ -7917,7 +8528,7 @@ window.__sd86 = {
   get phys() { const p = activeEra().phys; return { steerRate: p.steerRate, curvePull: p.curvePull, refMax: p.refMax, offMax: p.offMax, driftFactor: p.driftFactor, driftLoss: p.driftLoss, brake: p.brake, coast: p.coast }; },
   get curveWarnConfig() { return { min: CURVE_WARN_MIN, span: CURVE_WARN_SPAN, driftRef: CURVE_DRIFT_REF }; },
   get stageLayouts() { return STAGE_LAYOUTS.map((l, i) => ({ stage: i + 1, en: l.en, enter: l.enter, blocks: l.blocks.length, segSum: l.blocks.reduce((a, b) => a + b[0], 0), maxAbsCurve: l.blocks.reduce((a, b) => Math.max(a, Math.abs(b[1])), 0) })); },
-  get aheadCurves() { const pIdx = Math.floor((G.position + PLAYER_Z) / SEG_LEN) % TOTAL_SEG; const out = []; for (let k = 0; k < 96; k++) out.push(+segments[(pIdx + k) % TOTAL_SEG].curve.toFixed(2)); return out; },
+  get aheadCurves() { const pIdx = Math.floor((G.position + PLAYER_Z) / SEG_LEN) % TOTAL_SEG; const out = []; for (let k = 0; k < 140; k++) out.push(+segments[(pIdx + k) % TOTAL_SEG].curve.toFixed(2)); return out; },
   get trackStats() {
     const era = activeEra();
     const stats = [];
@@ -7991,12 +8602,55 @@ window.__sd86 = {
       drawnMaxN: G.drawnMaxN
     };
   },
+  // ---- v6 debug hooks ----
+  get opening() {
+    const b = $('open-era-badge');
+    return {
+      idx: G.openIdx, era: openingEraId, t: +G.openT.toFixed(2), flash: +G.openFlash.toFixed(2),
+      hold: OPENING_HOLD, fade: OPENING_FADE, selectedEra: store.selectedEra,
+      badge: b ? b.textContent.replace(/\s+/g, ' ').trim() : '',
+      pipsOn: document.querySelectorAll('#open-era-pips i.on').length,
+      order: ERAS.map((e) => e.id), pos: Math.round(G.position), demoPos: Math.round(G.demoPos)
+    };
+  },
+  get tutorial() {
+    return {
+      on: G.tutOn, manual: G.tutManual, group: G.tutGroup, era: G.tutEraId, t: +G.tutT.toFixed(2), dur: G.tutDur,
+      seen: Object.assign({}, store.tutorialSeen),
+      title: $('tut-title').textContent, steps: Array.from(document.querySelectorAll('#tut-steps li')).map((e) => e.textContent),
+      figs: document.querySelectorAll('#tut-art .tut-fig').length, fingers: document.querySelectorAll('#tut-art .tut-finger').length,
+      skipLabel: $('btn-tut-skip').textContent, left: $('tut-left').textContent, barW: $('tut-bar-fill').style.width,
+      vis: !$('tutorial').classList.contains('hidden')
+    };
+  },
+  get warnAhead() { return G.warnAhead; },
+  get warnNear() { return G.warnNear; },
+  get warnFar() { return G.warnFar; },
+  get warnCd() { return +G.warnCd.toFixed(2); },
+  get warnBeeps() { return G.warnBeeps; },
+  get curveWarnLook() {
+    return { near: G.warnNear, far: G.warnFar, low: CURVE_WARN_LOW, high: CURVE_WARN_HIGH, cooldown: CURVE_WARN_COOLDOWN, beepLevel: CURVE_WARN_BEEP_LEVEL, audioBeeps: Audio86.curveWarnBeeps() };
+  },
+  get warnBadge() {
+    const W = view.w, H = view.h, hz = view.hz, size = Math.max(11, W * 0.05);
+    return { size: +size.toFixed(1), v5Size: +(W * 0.034).toFixed(1), bw: +(size * 3.5 + 34).toFixed(1), bh: +(size * 2 + 20).toFixed(1), y: +(hz + (H - hz) * 0.12).toFixed(1), fontPx: Math.round(Math.max(13, W * 0.047)), drawW: W, drawH: H };
+  },
+  get steerSens() { return steerSensOf(activeEra().id); },
+  get steerSensMap() { return Object.assign({}, store.steerSens); },
+  get steerTarget() { return clamp(G.steerInput * steerSens(), -1, 1); },
+  get courseBest() { return JSON.parse(JSON.stringify(store.courseBest)); },
+  get lastSplit() { return G.lastSplit; },
+  get scoreDiff() { return G.scoreDiff; },
+  get timeDiff() { return G.timeDiff; },
+  get newSplit() { return G.newSplit; },
+  get selectedEraId() { return store.selectedEra; },
   get storeRaw() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
 };
 
 // ---------------- boot ----------------
 function boot() {
   buildEraTabs();
+  initOpeningPips();
   initClusterTicks();
   resize();
   window.addEventListener('resize', resize);
