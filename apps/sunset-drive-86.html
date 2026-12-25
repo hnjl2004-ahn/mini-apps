@@ -6490,61 +6490,84 @@ function drawRoad(ctx, W, H, hz, baseIdx, basePct, baseSeg, t) {
   }
 }
 
+// ---------------- v6.1: slim sky-band curve warning badge ----------------
+// Drawn in the open sky band between the top HUD and the sun disc — never over the road or traffic.
+const WARN_BADGE_FONT = 'Jua, "Black Han Sans", sans-serif';
+const WARN_BADGE_PULSE = { min: 0.62, max: 0.95 };                  // gentle breathing range (no harsh flashing)
+const WARN_BADGE_FILL = { min: 0.44 + 0.12 * 0.62, max: 0.44 + 0.12 * 0.95 };  // 0.514–0.554 backing opacity
+let warnMeasureCtx = null;
+
+function warnTextWidth(text, fs) {
+  if (!warnMeasureCtx) {
+    const mc = document.createElement('canvas');
+    warnMeasureCtx = mc.getContext('2d');
+  }
+  warnMeasureCtx.font = 'bold ' + fs + 'px ' + WARN_BADGE_FONT;
+  return warnMeasureCtx.measureText(text).width;
+}
+
+function hudSafeTop() {
+  // bottom edge of the top HUD (time box + tool buttons + score row) in canvas CSS pixels
+  const scr = $('screen'), row = document.querySelector('#hud .hud-row2');
+  if (!scr || !row) return 78;
+  const s = scr.getBoundingClientRect(), r = row.getBoundingClientRect();
+  if (r.height <= 0) return 78;            // HUD hidden → default height
+  return Math.max(0, Math.round(r.bottom - s.top));
+}
+
+function warnBadgeLayout(W, H, hz, dir, lvl) {
+  const l = clamp(lvl || 0.35, 0.35, 1);
+  const fs = Math.round(clamp(W * 0.035, 13, 14));          // 14px @390 · 13px @360
+  const bh = Math.round(clamp(W * 0.077, 28, 32));          // 30px @390 · 28px @360
+  const arrows = dir > 0 ? (l >= 0.8 ? '▶▶' : '▶') : (l >= 0.8 ? '◀◀' : '◀');
+  const label = dir > 0 ? ('우커브 ' + arrows) : (arrows + ' 좌커브');
+  const bw = Math.round(warnTextWidth(label, fs) + 26);     // 13px padding each side
+  const cx = clamp(W / 2 + dir * W * 0.08, bw / 2 + 6, W - bw / 2 - 6);
+  // vertical: stay below the top HUD and above both the sun disc top and the horizon
+  const hud = hudSafeTop();
+  const sunTop = hz - H * 0.145 * 1.30;                     // sun centre hz-0.30r, radius 0.145H
+  const minCy = Math.max(bh / 2 + 2, hud + 6 + bh / 2);
+  const maxCy = Math.min(hz - 10 - bh / 2, sunTop - 4 - bh / 2);
+  let cy = Math.min(hz - 36, maxCy);
+  if (cy < minCy) cy = minCy;                               // tall safe-area HUD wins; pill may graze the sun
+  cy = Math.min(cy, hz - 8 - bh / 2);                       // hard cap: badge bottom stays above the horizon
+  return { cx: +cx.toFixed(1), cy: +cy.toFixed(1), bw: bw, bh: bh, fs: fs, label: label,
+    left: +(cx - bw / 2).toFixed(1), right: +(cx + bw / 2).toFixed(1),
+    top: +(cy - bh / 2).toFixed(1), bottom: +(cy + bh / 2).toFixed(1),
+    hz: hz, hudBottom: hud, sunTop: +sunTop.toFixed(1) };
+}
+
 function drawCurveWarning(ctx, W, H, hz, G, t) {
+  G.warnBadgeDraw = null;
   if (!G.warnDir || G.warnLevel < 0.1) return;
   if (G.state !== 'playing') return;
   const dir = G.warnDir;
   const lvl = clamp(G.warnLevel, 0.35, 1);
-  const blink = 0.4 + 0.6 * Math.abs(Math.sin(t * 9));
-  const size = Math.max(11, W * 0.05);              // v6: ~45% bigger than v5 (0.034)
-  const y = hz + (H - hz) * 0.12;
-  const cx = W / 2 + dir * W * 0.17;
-  const bright = dir > 0 ? [255, 222, 88] : [255, 104, 128];
+  const L = warnBadgeLayout(W, H, hz, dir, lvl);
+  // gentle breathing pulse 0.62–0.95 instead of harsh flashing
+  const pulse = WARN_BADGE_PULSE.min + (WARN_BADGE_PULSE.max - WARN_BADGE_PULSE.min) * (0.5 + 0.5 * Math.sin(t * 6.0));
+  G.warnBadgeDraw = Object.assign({}, L, { lvl: +lvl.toFixed(2), pulse: +pulse.toFixed(3) });
+  const accent = dir > 0 ? '255,214,80' : '255,110,138';
   const glow = dir > 0 ? '#ffb02e' : '#ff5a6e';
+  const txtCol = dir > 0 ? '#ffe27a' : '#ff9db0';
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  // dark backing pill for outdoor / bright-screen contrast
-  const bw = size * 3.5 + 34, bh = size * 2 + 20;
-  ctx.fillStyle = 'rgba(6,2,18,' + (0.68 + 0.24 * blink).toFixed(3) + ')';
-  rrect(ctx, cx - bw / 2, y - bh / 2, bw, bh, 14); ctx.fill();
-  ctx.lineWidth = 2.4;
-  ctx.strokeStyle = dir > 0 ? 'rgba(255,214,80,0.95)' : 'rgba(255,104,126,0.95)';
-  rrect(ctx, cx - bw / 2, y - bh / 2, bw, bh, 14); ctx.stroke();
-  // three big chevrons pointing left / right, dark outline + bright fill (shape stays readable without colour)
-  for (let k = 0; k < 3; k++) {
-    const a = clamp((0.55 + 0.45 * blink) * (k === 2 ? 1 : (k === 1 ? 0.86 : 0.68)) * (0.62 + 0.38 * lvl), 0, 1);
-    const ox = cx - dir * (2 - k) * size * 1.04;
-    const path = () => {
-      ctx.beginPath();
-      ctx.moveTo(ox - dir * size * 0.52, y - size);
-      ctx.lineTo(ox + dir * size * 0.52, y);
-      ctx.lineTo(ox - dir * size * 0.52, y + size);
-    };
-    // dark outline underlay
-    ctx.shadowBlur = 0;
-    ctx.lineWidth = Math.max(7.5, size * 0.64);
-    ctx.strokeStyle = 'rgba(8,3,20,' + (0.9 * a).toFixed(3) + ')';
-    path(); ctx.stroke();
-    // bright arrow stroke
-    ctx.strokeStyle = 'rgba(' + bright[0] + ',' + bright[1] + ',' + bright[2] + ',' + a.toFixed(3) + ')';
-    ctx.shadowColor = glow; ctx.shadowBlur = 14 + 10 * lvl;
-    ctx.lineWidth = Math.max(3.8, size * 0.42);
-    path(); ctx.stroke();
-  }
-  ctx.shadowBlur = 0;
-  // direction label plate: arrow glyph + text on solid high-contrast plate
-  const label = dir > 0 ? '▶ 우커브' : '◀ 좌커브';
-  const fs = Math.round(Math.max(13, W * 0.047));
-  ctx.font = 'bold ' + fs + 'px Jua, "Black Han Sans", sans-serif';
+  // semi-transparent dark pill (0.51–0.55) with a thin accent border
+  ctx.fillStyle = 'rgba(8,4,22,' + (0.44 + 0.12 * pulse).toFixed(3) + ')';
+  rrect(ctx, L.left, L.top, L.bw, L.bh, L.bh / 2); ctx.fill();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(' + accent + ',' + (0.52 + 0.36 * pulse).toFixed(3) + ')';
+  rrect(ctx, L.left, L.top, L.bw, L.bh, L.bh / 2); ctx.stroke();
+  // compact single-line label (arrow + text) with a dark under-stroke so it reads over bright sky/sun glow
+  ctx.font = 'bold ' + L.fs + 'px ' + WARN_BADGE_FONT;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const lh = Math.round(Math.max(26, W * 0.064));
-  const tw = Math.max(bw, ctx.measureText(label).width + 24);
-  const ly = y + bh / 2 + 5;
-  ctx.fillStyle = blink > 0.45 ? (dir > 0 ? '#ffd24a' : '#ff4f6a') : (dir > 0 ? '#ffb62e' : '#e5355a');
-  rrect(ctx, cx - tw / 2, ly, tw, lh, 9); ctx.fill();
-  ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(10,4,24,0.85)'; rrect(ctx, cx - tw / 2, ly, tw, lh, 9); ctx.stroke();
-  ctx.fillStyle = dir > 0 ? '#1c1000' : '#ffffff';
-  ctx.fillText(label, cx, ly + lh / 2 + 1);
+  ctx.globalAlpha = 0.72 + 0.26 * pulse;
+  ctx.shadowColor = glow; ctx.shadowBlur = 4 + 4 * lvl;
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(10,4,24,0.72)';
+  ctx.strokeText(L.label, L.cx, L.cy + 1);
+  ctx.fillStyle = txtCol;
+  ctx.fillText(L.label, L.cx, L.cy + 1);
   ctx.restore();
 }
 
@@ -8632,8 +8655,23 @@ window.__sd86 = {
     return { near: G.warnNear, far: G.warnFar, low: CURVE_WARN_LOW, high: CURVE_WARN_HIGH, cooldown: CURVE_WARN_COOLDOWN, beepLevel: CURVE_WARN_BEEP_LEVEL, audioBeeps: Audio86.curveWarnBeeps() };
   },
   get warnBadge() {
-    const W = view.w, H = view.h, hz = view.hz, size = Math.max(11, W * 0.05);
-    return { size: +size.toFixed(1), v5Size: +(W * 0.034).toFixed(1), bw: +(size * 3.5 + 34).toFixed(1), bh: +(size * 2 + 20).toFixed(1), y: +(hz + (H - hz) * 0.12).toFixed(1), fontPx: Math.round(Math.max(13, W * 0.047)), drawW: W, drawH: H };
+    const W = view.w, H = view.h, hz = view.hz;
+    const dir = G.warnDir || 1;
+    const lvl = clamp(G.warnLevel || 0.35, 0.35, 1);
+    const L = warnBadgeLayout(W, H, hz, dir, lvl);
+    return {
+      mode: 'sky-pill', dir: G.warnDir, level: +lvl.toFixed(2),
+      size: L.fs, fontPx: L.fs, bw: L.bw, bh: L.bh,
+      cx: L.cx, y: L.cy, x: L.left, top: L.top, bottom: L.bottom, left: L.left, right: L.right,
+      hz: hz, hudBottom: L.hudBottom, sunTop: L.sunTop, gapAboveHorizon: +(hz - L.bottom).toFixed(1),
+      aboveHorizon: L.bottom < hz, belowHud: L.top > L.hudBottom,
+      label: L.label,
+      blinkMin: WARN_BADGE_PULSE.min, blinkMax: WARN_BADGE_PULSE.max,
+      fillOpacityMin: +WARN_BADGE_FILL.min.toFixed(3), fillOpacityMax: +WARN_BADGE_FILL.max.toFixed(3),
+      borderWidth: 1.4, shadowBlurMin: 4, shadowBlurMax: 8,
+      drawn: G.warnBadgeDraw ? Object.assign({}, G.warnBadgeDraw) : null,
+      drawW: W, drawH: H
+    };
   },
   get steerSens() { return steerSensOf(activeEra().id); },
   get steerSensMap() { return Object.assign({}, store.steerSens); },
