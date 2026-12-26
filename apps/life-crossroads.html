@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>인생 갈림길 — 시대와 성향으로 걷는 인생 시뮬레이션</title>
+<meta name="description" content="태어난 해와 시대의 변곡점, 그리고 성향으로 걷는 6단계 인생 시뮬레이션. 입력한 정보는 이 기기에만 저장됩니다.">
+<meta name="theme-color" content="#120e1c">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#120e1c; --bg2:#1a1322; --bg3:#1c140f;
+  --gold:#f0b64a; --gold-hi:#ffd98a; --gold-deep:#c9862a;
+  --ink:#f7efe0; --muted:#c9bca6; --dim:#9a8d7a;
+  --line:rgba(240,182,74,.22); --line-strong:rgba(240,182,74,.42);
+  --card:rgba(255,240,215,.055); --card-hi:rgba(255,240,215,.09);
+  --paper:#f5e9cf; --paper-ink:#3a2a18;
+  --ok:#7bd88f; --bad:#ff8f7e;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%; font-size:17px}
+html[data-wide]{font-size:18px}
+body{
+  margin:0; min-height:100vh; min-height:100dvh; color:var(--ink); line-height:1.5;
+  font-family: Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(1000px 560px at 50% -10%, #3a2a4c 0%, rgba(20,14,28,0) 62%),
+    radial-gradient(760px 480px at 92% 108%, #4a2f16 0%, rgba(20,14,28,0) 60%),
+    linear-gradient(180deg, #120e1c 0%, #181224 46%, #1c1511 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+  word-break:keep-all;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit; color:inherit}
+button:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.screen{display:none; min-height:100vh; min-height:100dvh; padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+.screen.active{display:block}
+.wrap{width:100%; max-width:720px; margin:0 auto}
+html[data-wide] .wrap{max-width:960px}
+
+/* ───── 버튼 ───── */
+.btn{
+  appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; min-height:54px; padding:12px 16px; border-radius:16px; border:1px solid var(--line-strong);
+  background:var(--card-hi); color:var(--ink); font-size:18px; font-weight:800; line-height:1.3;
+  cursor:pointer; touch-action:manipulation; text-align:center;
+}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:linear-gradient(180deg,#ffe3a6,#eaa93a); color:#241603; border:0; box-shadow:0 8px 22px rgba(234,169,58,.30)}
+.btn-ghost{background:rgba(255,240,215,.05)}
+.btn-ghost:active{background:rgba(255,240,215,.1)}
+.btn-sm{min-height:44px; font-size:15px; padding:8px 12px; border-radius:12px; width:auto}
+.btn-danger{background:rgba(255,120,100,.12); border-color:rgba(255,140,120,.5); color:#ffc4b8}
+.iconbtn{
+  flex:0 0 auto; min-width:46px; min-height:46px; padding:0 10px; border-radius:14px;
+  border:1px solid var(--line-strong); background:rgba(255,240,215,.05); color:var(--ink);
+  font-size:20px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+}
+.iconbtn-txt{font-size:15px; white-space:nowrap}
+
+/* ───── 상단 바 ───── */
+.topbar{display:flex; align-items:center; gap:8px; margin:2px 0 10px}
+.screen-title{flex:1; min-width:0; font-size:20px; font-weight:900; letter-spacing:-.3px; line-height:1.25}
+
+/* ───── 오프닝 ───── */
+#opening-screen{padding-top:calc(22px + env(safe-area-inset-top))}
+#opening-screen.active{display:flex; flex-direction:column; justify-content:center; align-items:center}
+.open-inner{width:100%; max-width:520px; margin:0 auto; text-align:center; position:relative}
+.compass{width:min(44vw,180px); height:auto; display:block; margin:0 auto 4px; filter:drop-shadow(0 0 18px rgba(240,182,74,.45))}
+.compass .needle{transform-origin:100px 100px; animation:sweep 9s ease-in-out infinite}
+@keyframes sweep{0%,100%{transform:rotate(-16deg)} 50%{transform:rotate(48deg)}}
+@media (prefers-reduced-motion: reduce){.compass .needle{animation:none}}
+.open-kicker{font-size:14px; font-weight:800; color:var(--gold-hi); letter-spacing:2px}
+h1.title{
+  font-size:clamp(36px,10vw,54px); font-weight:900; letter-spacing:-1.5px; line-height:1.15; margin:4px 0 8px;
+  background:linear-gradient(180deg,#fff5dd 10%,#f0b64a 72%,#c9862a); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.tagline{font-size:16.5px; color:var(--muted); line-height:1.55}
+.privacy-note{
+  display:flex; gap:8px; align-items:flex-start; margin-top:16px; padding:12px 13px; border-radius:14px;
+  border:1px solid var(--line-strong); background:rgba(240,182,74,.09); font-size:15px; line-height:1.5; text-align:left;
+}
+.privacy-note span:first-child{flex:0 0 auto}
+.open-btns{display:flex; flex-direction:column; gap:10px; margin-top:16px}
+.open-foot{margin-top:14px; font-size:13.5px; color:var(--dim); line-height:1.5}
+
+/* ───── 카드 · 폼 ───── */
+.card{border:1px solid var(--line); background:var(--card); border-radius:18px; padding:14px; margin-top:12px}
+.card-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.card-title{margin:0; font-size:17px; font-weight:900; color:var(--gold-hi); letter-spacing:-.2px}
+.card-sub{font-size:13.5px; color:var(--muted)}
+.field{margin-top:12px}
+.label{display:block; font-size:15px; font-weight:800; color:var(--gold-hi); margin-bottom:6px}
+.input{
+  width:100%; min-height:52px; padding:10px 13px; border-radius:14px; border:1px solid var(--line-strong);
+  background:rgba(10,8,18,.6); color:var(--ink); font-size:18px; font-family:inherit;
+}
+.input::placeholder{color:#8d8170}
+.hint{margin:6px 0 0; font-size:14px; color:var(--muted); line-height:1.45}
+.err{min-height:22px; margin:8px 0 4px; font-size:15px; font-weight:800; color:#ffb4a8}
+.seg-row{display:flex; gap:8px; flex-wrap:wrap}
+.seg{
+  flex:1 1 0; min-width:58px; min-height:48px; padding:6px; border-radius:12px; border:1px solid var(--line-strong);
+  background:rgba(10,8,18,.5); font-size:16px; font-weight:800; cursor:pointer;
+}
+.seg[aria-pressed="true"]{background:linear-gradient(180deg,#ffe3a6,#eaa93a); color:#241603; border-color:transparent}
+.mbti-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.mbti-btn{
+  min-height:46px; border-radius:12px; border:1px solid var(--line-strong); background:rgba(10,8,18,.5);
+  font-size:16px; font-weight:800; letter-spacing:.5px; cursor:pointer;
+}
+.mbti-btn[aria-pressed="true"]{background:linear-gradient(180deg,#ffe3a6,#eaa93a); color:#241603; border-color:transparent}
+.zodiac-box{margin-top:10px; padding:12px; border-radius:14px; border:1px dashed var(--line-strong); background:rgba(240,182,74,.07); font-size:14.5px}
+.zodiac-main{font-size:16.5px; font-weight:900; color:var(--gold-hi); line-height:1.4}
+.age-prev{margin-top:8px; display:flex; flex-direction:column; gap:4px}
+.ap-title{font-size:13.5px; font-weight:800; color:var(--muted); margin-top:2px}
+.ap-row{display:flex; gap:6px; align-items:baseline; font-size:14px; color:var(--muted); line-height:1.4}
+.ap-row b{flex:0 0 auto; color:var(--gold-hi); font-weight:800}
+#nameMatch{margin-top:8px}
+#btnMbtiQuiz{margin-top:10px}
+#btnSaveProfile{margin-top:6px}
+#btnCancelEdit{margin-top:8px}
+.danger-card{margin-top:14px; display:flex; justify-content:center}
+.saved-list{display:flex; flex-direction:column; gap:8px; margin-top:10px}
+.saved-item{display:flex; gap:6px; align-items:stretch}
+.chip-main{
+  flex:1; min-width:0; text-align:left; padding:10px 12px; border-radius:14px; border:1px solid var(--line-strong);
+  background:rgba(255,240,215,.06); cursor:pointer;
+}
+.chip-name{font-size:18px; font-weight:900; line-height:1.3}
+.chip-meta{font-size:13px; color:var(--muted); line-height:1.45; margin-top:2px}
+.chip-icon{
+  flex:0 0 auto; min-width:46px; border-radius:12px; border:1px solid var(--line-strong);
+  background:rgba(255,240,215,.05); font-size:18px; cursor:pointer;
+}
+
+/* ───── 게임 ───── */
+.game-who{flex:1; min-width:0}
+.who-line{font-size:16px; font-weight:800; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.who-line span{font-weight:600; color:var(--muted); font-size:13.5px}
+.who-sub{font-size:13px; color:var(--muted); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pbar{display:flex; gap:5px; margin:2px 0 10px}
+.pbar i{flex:1; height:6px; border-radius:99px; background:rgba(255,255,255,.12)}
+.pbar i.cur{background:rgba(240,182,74,.55)}
+.pbar i.on{background:linear-gradient(90deg,#ffd98a,#e9a93a)}
+.game-grid{display:flex; flex-direction:column; gap:12px}
+.game-side{order:-1}
+.game-main{order:0}
+html[data-wide] .game-grid{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr); align-items:start}
+html[data-wide] .game-side{order:0; grid-column:2; grid-row:1}
+html[data-wide] .game-main{order:0; grid-column:1; grid-row:1}
+.stats-card{margin-top:0}
+.stat-row{display:grid; grid-template-columns:62px minmax(0,1fr) 32px 38px; align-items:center; gap:7px; margin-top:6px}
+.stat-name{font-size:14px; font-weight:800; white-space:nowrap}
+.stat-track{display:block; height:13px; border-radius:999px; background:rgba(255,255,255,.09); overflow:hidden}
+.stat-fill{display:block; height:100%; border-radius:999px; transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.stat-val{font-size:16px; font-weight:900; text-align:right; font-variant-numeric:tabular-nums}
+.delta{font-size:13px; font-weight:900; text-align:right; white-space:nowrap; opacity:0}
+.delta.up{color:#93efa8}
+.delta.down{color:#ff9c8c}
+.delta.show{animation:deltaPop 1.1s ease both}
+@keyframes deltaPop{0%{opacity:0; transform:translateY(7px) scale(.8)} 22%{opacity:1; transform:translateY(0) scale(1.12)} 70%{opacity:1; transform:translateY(0) scale(1)} 100%{opacity:1; transform:translateY(0) scale(1)}}
+.stage-card{margin-top:0}
+.stage-kicker{font-size:14px; font-weight:900; color:var(--gold-hi); letter-spacing:.2px}
+.stage-meta{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:5px}
+.stage-year{font-size:27px; font-weight:900; letter-spacing:-.6px; line-height:1.15; margin-right:2px}
+.age-badge,.era-badge,.future-badge{font-size:13.5px; font-weight:800; padding:3px 9px; border-radius:999px; white-space:nowrap}
+.age-badge{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16)}
+.era-badge{background:rgba(240,182,74,.16); border:1px solid var(--line-strong); color:var(--gold-hi)}
+.future-badge{background:rgba(160,130,255,.16); border:1px solid rgba(160,130,255,.5); color:#d9cbff}
+.stage-title{font-size:21px; font-weight:900; letter-spacing:-.3px; margin-top:8px; line-height:1.3}
+.stage-story{font-size:16.5px; line-height:1.64; margin-top:8px; color:#efe4d2}
+.era-strip{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; font-size:13px; color:var(--muted)}
+.era-strip-lbl{font-size:12.5px; font-weight:800; color:var(--dim); margin-right:2px}
+.era-chip{padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.11); white-space:nowrap}
+.era-chip.future{border-color:rgba(160,130,255,.45); color:#d9cbff}
+.stage-q{margin:14px 0 8px; font-size:17.5px; font-weight:900; color:var(--gold-hi); line-height:1.45}
+.fork-note{font-size:14px; color:var(--muted); margin:0 0 8px; line-height:1.5; padding:8px 10px; border-radius:12px; border:1px dashed var(--line-strong); background:rgba(240,182,74,.05)}
+.choices{display:flex; flex-direction:column; gap:10px}
+.choice{
+  display:flex; gap:10px; align-items:flex-start; width:100%; min-height:58px; padding:12px 13px; text-align:left;
+  border-radius:16px; border:1px solid var(--line-strong); background:rgba(255,240,215,.06);
+  font-size:16.5px; font-weight:700; line-height:1.45; cursor:pointer;
+}
+.choice:active{background:rgba(255,240,215,.1)}
+.choice .ci{
+  flex:0 0 30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:rgba(240,182,74,.18); color:var(--gold-hi); font-weight:900; font-size:15px; margin-top:1px;
+}
+.choice .ct{flex:1; min-width:0}
+.choice.picked{border-color:#f0b64a; background:linear-gradient(180deg,rgba(240,182,74,.22),rgba(240,182,74,.08)); box-shadow:0 0 0 2px rgba(240,182,74,.35)}
+.choice.picked .ci{background:linear-gradient(180deg,#ffe3a6,#eaa93a); color:#241603}
+.choice.dim{opacity:.42}
+.choice:disabled{cursor:default}
+.result-box{margin-top:12px; padding:12px 13px; border-radius:16px; border:1px solid var(--line-strong); background:rgba(240,182,74,.07)}
+.trait-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; font-weight:900}
+.trait-level{font-size:13.5px; padding:3px 10px; border-radius:999px; font-weight:900; white-space:nowrap}
+.trait-level.full{background:rgba(123,216,143,.18); color:#9df0b0; border:1px solid rgba(123,216,143,.5)}
+.trait-level.half{background:rgba(240,182,74,.18); color:var(--gold-hi); border:1px solid var(--line-strong)}
+.trait-level.none{background:rgba(180,150,255,.18); color:#d6c2ff; border:1px solid rgba(180,150,255,.5)}
+.sig-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.sig{font-size:13px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); white-space:nowrap}
+.sig.hit{border-color:rgba(123,216,143,.6); color:#b9f5c8}
+.sig.miss{opacity:.62}
+.trait-line{font-size:15px; margin-top:8px; line-height:1.5}
+.ripple{font-size:15px; margin-top:8px; line-height:1.55; color:#f2e5cb}
+.ripple b{color:var(--gold-hi)}
+.next-btn{margin-top:12px}
+
+/* ───── 지도(타임라인) ───── */
+.map-who{font-size:14.5px; color:var(--muted); margin:0 2px 4px}
+.map-who b{color:var(--ink); font-size:16px}
+.rchips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.rchip{
+  min-height:42px; padding:6px 12px; border-radius:999px; border:1px solid var(--line-strong);
+  background:rgba(10,8,18,.45); font-size:14px; font-weight:800; cursor:pointer;
+}
+.rchip[aria-pressed="true"]{background:linear-gradient(180deg,#ffe3a6,#eaa93a); color:#241603; border-color:transparent}
+.map-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.map-grid{display:flex; flex-direction:column; gap:12px; margin-top:12px}
+html[data-wide] .map-grid{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:start}
+.paper{
+  background:linear-gradient(180deg,#f7ecd4,#eeddb9); color:var(--paper-ink);
+  border-radius:18px; padding:14px 14px 16px; border:1px solid #d9c193;
+  box-shadow:inset 0 0 46px rgba(160,120,60,.14), 0 10px 26px rgba(0,0,0,.3);
+}
+.tl-item{position:relative; margin-left:10px; padding:0 0 16px 24px; border-left:2px dashed #c7a974}
+.tl-item:last-child{border-left-color:transparent; padding-bottom:2px}
+.tl-dot{
+  position:absolute; left:-11px; top:1px; width:20px; height:20px; border-radius:50%;
+  background:#eeddb9; border:2px solid #b58a45; display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:900; color:#7a5623;
+}
+.tl-item.done .tl-dot{background:#e9a93a; border-color:#a86f1a; color:#2a1a05}
+.tl-item.future .tl-dot{border-style:dotted}
+.tl-head{font-size:15px; font-weight:900; color:#4a3316; line-height:1.35}
+.tl-year{display:inline-block; font-size:13px; font-weight:700; color:#75562b; margin-left:3px}
+.tl-choice{font-size:14.5px; margin-top:4px; font-weight:800; color:#2f210e; line-height:1.45}
+.tl-pending{font-size:13.5px; color:#8a6d43; margin-top:4px}
+.tl-opts{display:flex; flex-direction:column; gap:4px; margin-top:6px}
+.tl-opt{display:flex; gap:6px; align-items:flex-start; font-size:13px; line-height:1.4; color:#5b4423}
+.tl-opt .st{flex:0 0 auto; font-weight:900; white-space:nowrap}
+.tl-opt.chosen{font-weight:800; color:#2f210e}
+.tl-opt.explored{color:#1d6b4a}
+.tl-opt.locked{opacity:.62}
+.tl-jump{
+  margin-top:8px; min-height:40px; padding:7px 12px; border-radius:10px; border:1px solid #a86f1a;
+  background:#f6d99a; color:#3b2606; font-size:13.5px; font-weight:900; cursor:pointer;
+}
+.tl-jump:active{background:#efca7a}
+.compare-card{margin-top:0}
+.cmp-selects{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:10px}
+.select{
+  width:100%; min-height:46px; padding:8px 8px; border-radius:12px; border:1px solid var(--line-strong);
+  background:#1c1524; color:var(--ink); font-size:13.5px; font-family:inherit; font-weight:700;
+}
+.cmp-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:10px}
+.cmp-card{border:1px solid var(--line); border-radius:14px; padding:10px; min-width:0; background:rgba(255,240,215,.05)}
+.cmp-label{font-size:12.5px; font-weight:800; color:var(--muted); line-height:1.35}
+.cmp-title{font-size:15.5px; font-weight:900; margin-top:2px; line-height:1.3; color:var(--gold-hi)}
+.cmp-stat{display:flex; justify-content:space-between; gap:6px; font-size:13.5px; margin-top:4px}
+.cmp-stat span{color:var(--muted)}
+.cmp-deltas-title{font-size:13.5px; font-weight:900; color:var(--gold-hi); margin-top:12px}
+.cmp-delta{display:grid; grid-template-columns:58px minmax(0,1fr) 40px; gap:6px; align-items:center; margin-top:6px; font-size:13.5px}
+.cmp-delta .dtrack{display:block; height:9px; border-radius:99px; background:rgba(255,255,255,.09); overflow:hidden}
+.cmp-delta .dtrack i{display:block; height:100%; border-radius:99px}
+.cmp-delta .dtrack i.up{background:linear-gradient(90deg,#7bd88f,#3f9a5c)}
+.cmp-delta .dtrack i.down{background:linear-gradient(90deg,#ff8f7e,#b84a3a)}
+.cmp-delta b{text-align:right; font-variant-numeric:tabular-nums}
+.cmp-delta b.up{color:#93efa8}
+.cmp-delta b.down{color:#ff9c8c}
+.cmp-verdict{font-size:14px; margin-top:8px; color:#efe4d2; line-height:1.5}
+
+/* ───── 엔딩 ───── */
+.ending-card{
+  position:relative; overflow:hidden; margin-top:4px; padding:18px 16px; border-radius:22px;
+  border:1px solid rgba(240,182,74,.45);
+  background:linear-gradient(160deg,#2a1d12 0%,#1b1320 55%,#141021 100%);
+  box-shadow:0 18px 40px rgba(0,0,0,.45);
+}
+.ending-card::before{content:''; position:absolute; left:-20%; right:-20%; top:-46%; height:70%; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(240,182,74,.28), rgba(240,182,74,0) 72%)}
+.ending-card > *{position:relative}
+.end-kicker{font-size:13px; font-weight:800; color:var(--gold-hi); letter-spacing:.2px; line-height:1.4}
+.end-title{
+  font-size:clamp(27px,7.6vw,34px); font-weight:900; letter-spacing:-.8px; line-height:1.2; margin-top:6px;
+  background:linear-gradient(180deg,#fff5dd 15%,#f0b64a 85%); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.end-sub{font-size:15px; color:#e9dcc4; margin-top:4px; line-height:1.5}
+.end-h{font-size:13.5px; font-weight:900; color:var(--gold-hi); letter-spacing:.2px; margin:14px 0 4px}
+.kw-row{display:flex; flex-wrap:wrap; gap:6px}
+.kw{font-size:13.5px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(240,182,74,.14); border:1px solid var(--line-strong); color:var(--gold-hi); white-space:nowrap}
+.rate-row{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.rate-big{font-size:28px; font-weight:900; font-variant-numeric:tabular-nums}
+.rate-sub{font-size:13.5px; color:var(--muted)}
+.rate-track{height:11px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:6px}
+.rate-fill{height:100%; border-radius:99px; background:linear-gradient(90deg,#7bd88f,#ffd98a)}
+.journey{list-style:none; padding:0; margin:4px 0 0; display:flex; flex-direction:column; gap:7px}
+.journey li{font-size:14px; line-height:1.5; color:#e6dac4}
+.journey b{color:var(--gold-hi); font-weight:800}
+.end-cmp{font-size:14.5px; line-height:1.6; color:#efe4d2}
+.disclaimer{margin-top:14px; padding-top:10px; border-top:1px dashed rgba(240,182,74,.3); font-size:13px; line-height:1.55; color:#c7b9a2}
+.end-actions{display:flex; flex-direction:column; gap:9px; margin-top:12px}
+.ending-card .stat-row{grid-template-columns:62px minmax(0,1fr) 32px}
+.ending-card .delta{display:none}
+
+/* ───── 모달 · 토스트 ───── */
+.modal{position:fixed; inset:0; z-index:2000; display:none; align-items:flex-end; justify-content:center; background:rgba(6,4,12,.74); padding:0}
+.modal.open{display:flex}
+.modal-card{
+  width:100%; max-width:560px; max-height:88vh; overflow-y:auto; padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  border:1px solid var(--line-strong); border-radius:22px 22px 0 0;
+  background:linear-gradient(180deg,#261b2e,#1a1322);
+}
+@media (min-width:600px){.modal{align-items:center; padding:16px}.modal-card{border-radius:22px}}
+.modal h3{margin:0 0 6px; font-size:20px; font-weight:900; letter-spacing:-.2px}
+.rule-item{font-size:15px; line-height:1.6; margin-top:10px; color:#efe4d2}
+.rule-item b{color:var(--gold-hi)}
+#btnRulesClose{margin-top:14px}
+.mbti-prog{font-size:13.5px; font-weight:800; color:var(--gold-hi)}
+.mbti-q-text{font-size:18px; font-weight:800; line-height:1.45; margin:8px 0 12px}
+.mbti-opts{display:flex; flex-direction:column; gap:10px}
+.mbti-opt{font-size:16px; font-weight:700; text-align:left; justify-content:flex-start; min-height:58px}
+.mbti-opt:active{background:rgba(240,182,74,.16)}
+#btnMbtiClose{margin-top:12px}
+.mbti-result-type{font-size:40px; font-weight:900; color:var(--gold-hi); letter-spacing:1px; line-height:1.1}
+.mbti-result-name{font-size:17px; font-weight:800; margin-top:2px}
+.mbti-result-desc{font-size:15px; color:var(--muted); margin-top:4px; line-height:1.5}
+#btnMbtiApply{margin-top:12px}
+#btnMbtiRetry{margin-top:8px}
+.confirm-btns{display:flex; gap:8px; margin-top:14px}
+.confirm-btns .btn{flex:1}
+#confirmText{white-space:pre-line}
+.toast{
+  position:fixed; left:50%; bottom:26px; z-index:3000; transform:translate(-50%,16px); opacity:0; pointer-events:none;
+  max-width:90vw; padding:10px 16px; border-radius:999px; border:1px solid var(--line-strong);
+  background:#2b2030; color:var(--ink); font-size:15px; font-weight:700; text-align:center;
+  transition:opacity .22s ease, transform .22s ease;
+}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+
+/* ───── 와이드 ───── */
+html[data-wide] .open-btns{max-width:420px; margin-left:auto; margin-right:auto}
+html[data-wide] #screen-profiles .wrap{max-width:860px}
+html[data-wide] .form-cols{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:18px}
+</style>
+</head>
+<body data-screen="opening-screen">
+
+<!-- ═══════════════════════ 오프닝 ═══════════════════════ -->
+<section id="opening-screen" class="screen active" aria-label="인생 갈림길 시작 화면">
+  <div class="open-inner">
+    <svg class="compass" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="cg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff1c9" stop-opacity=".95"/>
+          <stop offset="55%" stop-color="#f0b64a" stop-opacity=".30"/>
+          <stop offset="100%" stop-color="#f0b64a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="ng" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffe9b0"/><stop offset="100%" stop-color="#d18f24"/>
+        </linearGradient>
+      </defs>
+      <circle cx="100" cy="100" r="96" fill="url(#cg)"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#f0b64a" stroke-opacity=".55" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#f0b64a" stroke-opacity=".28" stroke-width="1"/>
+      <g stroke="#f0b64a" stroke-opacity=".55" stroke-width="1.4">
+        <line x1="100" y1="12" x2="100" y2="26"/><line x1="100" y1="174" x2="100" y2="188"/>
+        <line x1="12" y1="100" x2="26" y2="100"/><line x1="174" y1="100" x2="188" y2="100"/>
+      </g>
+      <g stroke="#f0b64a" stroke-opacity=".25" stroke-width="1">
+        <line x1="38" y1="38" x2="48" y2="48"/><line x1="162" y1="38" x2="152" y2="48"/>
+        <line x1="38" y1="162" x2="48" y2="152"/><line x1="162" y1="162" x2="152" y2="152"/>
+      </g>
+      <g fill="#f0b64a" font-size="13" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif">
+        <text x="100" y="11">N</text><text x="100" y="197">S</text><text x="9" y="105">W</text><text x="191" y="105">E</text>
+      </g>
+      <g class="needle">
+        <polygon points="100,34 110,100 100,90 90,100" fill="url(#ng)"/>
+        <polygon points="100,166 108,100 100,110 92,100" fill="#7c5a2a"/>
+      </g>
+      <circle cx="100" cy="100" r="7" fill="#ffe9b0" stroke="#a86f1a" stroke-width="2"/>
+      <g fill="#ffe9b0">
+        <circle cx="30" cy="28" r="1.4"/><circle cx="168" cy="34" r="1.1"/><circle cx="22" cy="150" r="1"/><circle cx="182" cy="140" r="1.3"/><circle cx="60" cy="10" r="1"/><circle cx="150" cy="190" r="1"/>
+      </g>
+    </svg>
+    <p class="open-kicker">시대 × 성향 인생 시뮬레이션</p>
+    <h1 class="title">인생 갈림길</h1>
+    <p class="tagline">태어난 해에 실제로 있었던 시대의 변곡점을 따라,<br>여섯 번의 갈림길에서 당신의 길을 골라 보세요.</p>
+    <div class="privacy-note" id="privacyNote"><span aria-hidden="true">🔒</span><span>입력한 정보와 게임 기록은 서버로 전송되지 않으며, 이 기기의 브라우저에만 저장됩니다.</span></div>
+    <div class="open-btns">
+      <button id="btnContinue" class="btn btn-gold" type="button" hidden>▶ 이어하기 · <span id="continueLabel"></span></button>
+      <button id="btnStart" class="btn btn-gold" type="button">🧭 새 길 시작하기</button>
+      <button id="btnRules" class="btn btn-ghost" type="button">📖 게임 방법</button>
+    </div>
+    <p class="open-foot">재미로 보는 가상 시뮬레이션이에요 · 실제 운명이나 미래를 예측하지 않아요</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 플레이어 선택 · 등록 ═══════════════════════ -->
+<section id="screen-profiles" class="screen" aria-label="플레이어 선택과 등록">
+  <div class="wrap">
+    <div class="topbar">
+      <button id="btnProfBack" class="iconbtn" type="button" aria-label="처음 화면으로">←</button>
+      <h2 class="screen-title">플레이어 선택 · 등록</h2>
+    </div>
+    <div class="card" id="savedCard">
+      <div class="card-head"><h3 class="card-title">📜 저장된 플레이어</h3><span class="card-sub" id="savedCount"></span></div>
+      <div id="savedList" class="saved-list"></div>
+      <p id="savedEmpty" class="hint">아직 저장된 플레이어가 없어요. 아래에서 첫 번째 플레이어를 만들어 보세요.</p>
+    </div>
+    <div class="card" id="formCard">
+      <div class="card-head"><h3 class="card-title" id="formTitle">🧭 새 플레이어 등록</h3></div>
+      <div class="form-cols">
+        <div class="form-col">
+          <div class="field">
+            <label class="label" for="inpName">이름 (저장 이름)</label>
+            <input class="input" id="inpName" type="text" maxlength="12" placeholder="예: 김민수" autocomplete="off" enterkeyhint="done">
+            <button id="nameMatch" class="btn btn-gold btn-sm" type="button" hidden></button>
+          </div>
+          <div class="field">
+            <label class="label" for="inpBirth">생년월일 (1940~2020년 출생)</label>
+            <input class="input" id="inpBirth" type="date" min="1940-01-01" max="2020-12-31">
+            <div class="zodiac-box" id="zodiacBox" hidden>
+              <div class="zodiac-main" id="zodiacMain"></div>
+              <div class="age-prev" id="agePreview"></div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label" id="bloodLabel">혈액형</span>
+            <div class="seg-row" id="bloodRow" role="group" aria-labelledby="bloodLabel">
+              <button type="button" class="seg" data-blood="A" aria-pressed="false">A</button>
+              <button type="button" class="seg" data-blood="B" aria-pressed="false">B</button>
+              <button type="button" class="seg" data-blood="O" aria-pressed="false">O</button>
+              <button type="button" class="seg" data-blood="AB" aria-pressed="false">AB</button>
+              <button type="button" class="seg" data-blood="none" aria-pressed="true">선택 안 함</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-col">
+          <div class="field">
+            <span class="label">MBTI (직접 고르거나 간편 진단으로 채워요)</span>
+            <div class="mbti-grid" id="mbtiGrid" role="group" aria-label="MBTI 16유형"></div>
+            <p class="hint" id="mbtiSel">아직 선택하지 않았어요 (재미로 보는 성향 반응에 쓰여요).</p>
+            <button id="btnMbtiQuiz" class="btn btn-ghost btn-sm" type="button">🧠 12문항 간편 MBTI 진단</button>
+          </div>
+        </div>
+      </div>
+      <p class="err" id="profErr" role="alert"></p>
+      <button id="btnSaveProfile" class="btn btn-gold" type="button">저장하고 이 길을 걷기 →</button>
+      <button id="btnCancelEdit" class="btn btn-ghost btn-sm" type="button" hidden>수정 취소</button>
+    </div>
+    <div class="danger-card">
+      <button id="btnResetAll" class="btn btn-danger btn-sm" type="button">🧹 이 기기 데이터 전체 초기화</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 게임 ═══════════════════════ -->
+<section id="screen-game" class="screen" aria-label="인생 갈림길 플레이">
+  <div class="wrap game-wrap">
+    <div class="topbar">
+      <button id="btnGameHome" class="iconbtn" type="button" aria-label="플레이어 선택으로">←</button>
+      <div class="game-who" id="gameWho"></div>
+      <button id="btnGameRules" class="iconbtn" type="button" aria-label="게임 방법">📖</button>
+      <button id="btnGameMap" class="iconbtn iconbtn-txt" type="button">📜 지도</button>
+    </div>
+    <div class="pbar" id="pbar" aria-hidden="true"></div>
+    <div class="game-grid">
+      <div class="game-main">
+        <div class="card stage-card" id="stageCard"></div>
+      </div>
+      <aside class="game-side">
+        <div class="card stats-card">
+          <div class="card-head"><h3 class="card-title">📊 지금의 나</h3><span class="card-sub" id="statNote">기준 50 · 0~100</span></div>
+          <div id="statBars"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 인생 분기 타임라인 지도 ═══════════════════════ -->
+<section id="screen-map" class="screen" aria-label="인생 분기 타임라인 지도">
+  <div class="wrap">
+    <div class="topbar">
+      <button id="btnMapBack" class="iconbtn" type="button" aria-label="돌아가기">←</button>
+      <h2 class="screen-title">📜 인생 분기 타임라인</h2>
+    </div>
+    <div class="map-who" id="mapWho"></div>
+    <div class="card">
+      <div class="card-head"><h3 class="card-title">🛤️ 경로</h3><span class="card-sub">경로를 눌러 타임라인을 살펴보세요</span></div>
+      <div class="rchips" id="routeChips"></div>
+      <div class="map-actions" id="mapActions"></div>
+    </div>
+    <div class="map-grid">
+      <div class="paper" id="timeline" aria-label="단계별 타임라인"></div>
+      <div class="card compare-card">
+        <div class="card-head"><h3 class="card-title">⚖️ 경로 비교</h3></div>
+        <div class="cmp-selects">
+          <select id="cmpA" class="select" aria-label="비교할 경로 1"></select>
+          <select id="cmpB" class="select" aria-label="비교할 경로 2"></select>
+        </div>
+        <div id="compareBox"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 엔딩 ═══════════════════════ -->
+<section id="screen-ending" class="screen" aria-label="인생 결산 카드">
+  <div class="wrap">
+    <div class="topbar">
+      <button id="btnEndHome" class="iconbtn" type="button" aria-label="플레이어 선택으로">←</button>
+      <h2 class="screen-title">🏁 인생 결산</h2>
+    </div>
+    <div class="ending-card" id="endingCard"></div>
+    <div class="end-actions">
+      <button id="btnJump" class="btn btn-gold" type="button">🔀 여기서 다시 고르기</button>
+      <button id="btnCopy" class="btn btn-ghost" type="button">📋 요약 복사</button>
+      <button id="btnNewRoute" class="btn btn-ghost" type="button">🌱 처음부터 새 경로 걷기</button>
+      <button id="btnEndMap" class="btn btn-ghost" type="button">📜 타임라인 · 경로 비교</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 모달 ═══════════════════════ -->
+<div id="rules-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+  <div class="modal-card">
+    <h3 id="rules-title">📖 게임 방법</h3>
+    <div class="rule-item"><b>① 태어난 해 × 시대 변곡점</b><br>생년월일을 넣으면 6단계(유년기 → 학창시절 → 20대 → 30대 → 40~50대 → 60세 이후·미래)마다 그 나이에 실제로 있었던(미래는 가상의) 사건을 자동으로 만나요. 예: 1972년생은 16세에 88 서울올림픽, 25세에 IMF 외환위기 — 1993년생은 9세에 2002 월드컵, 27세에 코로나19를 만나요.</div>
+    <div class="rule-item"><b>② 4가지 지표</b><br>선택마다 <b>안정 · 도전 · 관계 · 자산</b>(0~100)이 오르내려요. 정답은 없어요. 어떤 삶을 걷고 싶은지가 기준이에요.</div>
+    <div class="rule-item"><b>③ 성향 반응은 재미로 보는 시뮬레이션</b><br>MBTI · 혈액형 · 별자리는 재미로 보는 성향 시뮬레이션이에요. 운세·점술이 아니며 실제 성격이나 미래를 예측하지 않아요. 선택이 평소 성향과 맞으면 ‘성향 일치!’, 반쯤 맞으면 ‘반반의 선택’, 빗나가면 ‘의외의 선택!’으로 알려 줘요.</div>
+    <div class="rule-item"><b>④ 분기와 다시 고르기</b><br>타임라인 지도에서 지난 단계로 돌아가 다른 선택을 고를 수 있어요. 이전 경로는 그대로 저장되어 ‘경로 A vs 경로 B’로 나란히 비교할 수 있어요.</div>
+    <div class="rule-item"><b>⑤ 이 기기에만 저장</b><br>이름·생년월일·성향·게임 기록은 서버로 전송되지 않고 이 브라우저(localStorage)에만 저장돼요. 플레이어별 수정·삭제, 이 기기 데이터 전체 초기화도 언제든 할 수 있어요.</div>
+    <div class="rule-item"><b>⑥ 미래 시나리오는 가상</b><br>2026년 이후의 사건은 재미를 위한 가상 시나리오이며 실제 미래를 예측한 것이 아니에요. 전체 게임은 재미용 가상 시뮬레이션입니다.</div>
+    <button class="btn btn-gold" id="btnRulesClose" type="button">확인했어요</button>
+  </div>
+</div>
+
+<div id="mbti-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="mbti-title">
+  <div class="modal-card">
+    <h3 id="mbti-title">🧠 12문항 간편 MBTI 진단</h3>
+    <div id="mbtiQuizWrap">
+      <div class="mbti-prog" id="mbtiProgress"></div>
+      <p class="mbti-q-text" id="mbtiQ"></p>
+      <div class="mbti-opts">
+        <button class="btn btn-ghost mbti-opt" id="mbtiOptA" type="button"></button>
+        <button class="btn btn-ghost mbti-opt" id="mbtiOptB" type="button"></button>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnMbtiClose" type="button">닫기</button>
+    </div>
+    <div id="mbtiResult" hidden>
+      <div class="mbti-result-type" id="mbtiResultType"></div>
+      <div class="mbti-result-name" id="mbtiResultName"></div>
+      <p class="mbti-result-desc" id="mbtiResultDesc"></p>
+      <div id="mbtiResultAxes" class="sig-row"></div>
+      <button class="btn btn-gold" id="btnMbtiApply" type="button">이 유형으로 프로필 채우기</button>
+      <button class="btn btn-ghost btn-sm" id="btnMbtiRetry" type="button">다시 진단</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirm-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-card">
+    <h3 id="confirm-title">확인</h3>
+    <p id="confirmText" class="rule-item"></p>
+    <div class="confirm-btns">
+      <button id="btnConfirmCancel" class="btn btn-ghost" type="button">취소</button>
+      <button id="btnConfirmOk" class="btn btn-gold" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script id="scenario-data" type="application/json">[{"id":"h1945","yr":1945,"era":"해방","title":"해방의 거리","a0":4,"a1":130,"prio":70,"kw":["해방","태극기"],"story":"일제의 굴레가 풀린 1945년, 거리마다 태극기가 물결친다. 열 살 무렵의 당신은 골목 어귀에서 어른들의 울음 섞인 함성을 바라본다. 집 안에는 할아버지가 아껴 둔 낡은 태극기 한 장이 있다.","q":"이 날, 당신의 손에 태극기를 들었다면 무엇을 할까?","choices":[{"t":"골목대장이 되어 친구들과 태극기를 들고 거리로 나선다","d":[0,8,6,0],"mb":"EN","bl":["O","B"],"zo":["fire","air"],"ripple":"{yr}년 여름, 골목 아이들이 당신을 앞세워 만세 행렬을 만들었다."},{"t":"집으로 뛰어가 할머니께 태극기를 대문에 내걸어 달라고 조른다","d":[4,0,4,2],"mb":"SJ","bl":["A","AB"],"zo":["earth"],"ripple":"그날 밤, 대문 앞 태극기가 골목에서 가장 먼저 바람에 펄럭였다."},{"t":"신문을 들고 글을 아는 어른께 해방이 무슨 뜻인지 묻는다","d":[2,4,2,4],"mb":"NT","bl":["AB"],"zo":["air","water"],"ripple":"어른의 설명을 끄덕이며 들은 그날이, 당신이 세상을 읽기 시작한 첫 수업이 되었다."}]},{"id":"h1950","yr":1950,"era":"한국전쟁","title":"피난길의 보따리","a0":3,"a1":130,"prio":90,"kw":["피난","보따리"],"story":"1950년 여름, 북에서 밀려온 포성이 들린다. 가족은 짧은 밤새 짐을 싼다. 아이인 당신의 몫은 작은 보따리 하나. 무엇을 챙기느냐가 평생 기억에 남는다.","q":"피난길, 작은 보따리에 무엇을 챙길까?","choices":[{"t":"학교에서 받은 교과서와 공책을 챙긴다","d":[2,4,4,-2],"mb":"NT","bl":["A","AB"],"zo":["earth","air"],"ripple":"임시 천막 교실에서 그 공책을 펼친 아이가 훗날 마을 첫 선생님이 되었다."},{"t":"가족 사진과 어머니의 바늘·실을 챙긴다","d":[4,0,6,2],"mb":"SF","bl":["A","O"],"zo":["water","earth"],"ripple":"피난지에서 바늘 한 자루로 밥을 벌어 온 덕에, 식구들이 함께 버틸 수 있었다."},{"t":"가장 무거운 쌀자루를 어깨에 멘다","d":[6,6,2,-4],"mb":"ST","bl":["O","B"],"zo":["fire","earth"],"ripple":"어깨가 멍들었지만 그 쌀자루는 피난 첫 겨울의 가족을 살렸다."}]},{"id":"h1955","yr":1955,"era":"전후 복구","title":"폐허에 세운 교실","a0":4,"a1":130,"prio":62,"kw":["전후 복구","교실"],"story":"전쟁이 지나간 1955년, 동네 국민학교는 지붕 한쪽이 날아갔다. 어른들은 벽돌을 나르고, 아이들도 작은 손으로 도와주겠다고 나선다.","q":"이번 주말, 당신은 어떻게 돕나요?","choices":[{"t":"벽돌을 나르며 학교가 완성되는 걸 지켜본다","d":[4,4,4,0],"mb":"ST","bl":["A","O"],"zo":["earth"],"ripple":"새 교실 문이 열린 날, 교실 맨 앞자리가 당신 차지가 되었다."},{"t":"친구들을 모아 노래와 장기자랑을 연습해 모금 공연을 연다","d":[2,6,8,2],"mb":"EN","bl":["B","O"],"zo":["fire","air"],"ripple":"공연에서 모인 돈으로 칠판 한 장을 샀다."},{"t":"집에서 아끼는 수첩과 연필을 가져와 친구들에게 나눠 준다","d":[2,0,6,2],"mb":"SF","bl":["A","AB"],"zo":["water"],"ripple":"연필 반 자루를 나눠 받은 단짝은 평생의 친구가 되었다."}]},{"id":"h1962","yr":1962,"era":"경제개발","title":"첫 경제개발 5개년","a0":6,"a1":130,"prio":62,"kw":["경제개발","공장"],"story":"1962년, 정부가 경제개발 5개년 계획을 발표했다. 동네 벽엔 ‘수출로 살자’는 현수막이 붙고, 낯선 공장 굴뚝이 하나둘 올라간다. 새벽마다 공장 기계 소리가 들려온다.","q":"당신의 첫 직장 선택은?","choices":[{"t":"동네 공장에 들어가 기계를 배운다","d":[6,4,2,6],"mb":"ST","bl":["A","O"],"zo":["earth"],"ripple":"기술을 익힌 당신은 몇 해 뒤 그 공장의 반장이 되었다."},{"t":"장사를 배우겠다며 시장 상인의 짐을 들어 준다","d":[2,6,6,4],"mb":"ES","bl":["O","B"],"zo":["fire","air"],"ripple":"시장 골목이 곧 당신의 장부가 되었고, 단골이 생겼다."},{"t":"낮에는 일하고 밤에는 야간 학교에 다니며 책을 놓지 않는다","d":[4,2,2,4],"mb":"NT","bl":["AB","A"],"zo":["air"],"ripple":"야간 학교 졸업장은 당신에게 처음으로 ‘사무실 자리’를 열어 주었다."}]},{"id":"h1965","yr":1965,"era":"파독·수출","title":"독일로 떠난 이웃집 언니","a0":5,"a1":130,"prio":55,"kw":["파독","수출"],"story":"1965년, 수출이 처음 1억 달러를 넘었다. 이웃집 언니가 독일로 간호사로 떠나는 날, 동네 사람들이 마을 어귀까지 배웅했다. 기차역 승강장마다 손수건이 물결친다.","q":"그 길을 지켜보던 당신, 마음속에 든 생각은?","choices":[{"t":"나도 크면 먼 나라에 가서 돈을 벌겠다고 다짐한다","d":[4,8,0,4],"mb":"EP","bl":["O","B"],"zo":["fire","air"],"ripple":"그 다짐은 훗날 당신이 낯선 도시에서 당당히 서는 밑천이 되었다."},{"t":"언니에게 편지를 써 달라고 부탁해 소식을 기다린다","d":[2,2,6,2],"mb":"SF","bl":["A","AB"],"zo":["water"],"ripple":"몇 달 뒤 독일에서 온 편지를 받아 들고, 당신은 지구가 넓다는 걸 알았다."},{"t":"마을 도서관에서 세계 지도를 펼쳐 놓고 손가락으로 길을 따라가 본다","d":[4,4,2,4],"mb":"NT","bl":["AB"],"zo":["air","earth"],"ripple":"그 지도는 훗날 당신이 처음 비행기를 타던 날 떠올린 그림이 되었다."}]},{"id":"h1970","yr":1970,"era":"경부고속도로","title":"경부고속도로 개통","a0":6,"a1":130,"prio":76,"kw":["고속도로","고도성장"],"story":"1970년 7월, 서울과 부산을 잇는 경부고속도로가 활짝 열렸다. 버스 창밖으로 논과 공장이 번쩍번쩍 지나간다. 어른들이 ‘이 길이 나라를 바꾼다’며 감탄한다.","q":"고속도로가 뚫린 날, 당신은?","choices":[{"t":"첫 운행 버스에 올라 부산까지 꼬박 앉아 간다","d":[4,8,2,2],"mb":"EP","bl":["O","B"],"zo":["fire","air"],"ripple":"부산 항구에서 본 컨테이너 선적 풍경이 당신의 세계를 넓혔다."},{"t":"고속도로 옆 휴게소에서 음료수를 팔며 손님을 맞는다","d":[4,2,6,6],"mb":"ES","bl":["A","O"],"zo":["earth"],"ripple":"휴게소 장사로 모은 돈이 당신의 첫 가게 보증금이 되었다."},{"t":"고속도로 지도를 방에 붙여 놓고 도시 이름을 외운다","d":[4,2,0,4],"mb":"NT","bl":["AB"],"zo":["air","water"],"ripple":"지도 속 도시 이름들은 훗날 당신이 일하러 다닌 길목이 되었다."}]},{"id":"h1974","yr":1974,"era":"석유파동","title":"석유 한 방울의 위기","a0":8,"a1":130,"prio":72,"kw":["석유파동","절약"],"story":"1974년, 먼 나라 전쟁으로 원유 값이 네 배로 뛰었다. 거리마다 차량 홀짝제 안내판이 붙고, 전등을 끄라는 방송이 흐른다. 집 안에도 절약이 화두다.","q":"석유파동 앞에서 당신의 대응은?","choices":[{"t":"자전거를 고쳐 타고 출퇴근하며 기름값을 아낀다","d":[6,2,2,6],"mb":"ST","bl":["A","AB"],"zo":["earth"],"ripple":"한 해 동안 모은 기름값으로 당신은 작은 적금을 만들었다."},{"t":"이 위기를 기회로 보고 연탄·난로 사업을 조사한다","d":[0,10,2,4],"mb":"NT","bl":["O","B"],"zo":["fire","air"],"ripple":"겨울이 오자 당신이 미리 구해 둔 연탄이 동네에서 제일 먼저 나갔다."},{"t":"동네 사람들과 연료를 함께 나눠 쓰는 모임을 만든다","d":[4,2,8,2],"mb":"SF","bl":["A","O"],"zo":["water"],"ripple":"함께 나눈 덕에 그 겨울 동네 어느 집도 등유를 끊기지 않았다."}]},{"id":"h1977","yr":1977,"era":"컬러TV","title":"우리 집 첫 컬러TV","a0":5,"a1":130,"prio":64,"kw":["컬러TV","방송"],"story":"1977년, 컬러TV 방송이 처음 시작됐다. 골목에서 제일 부자 집에 컬러TV가 들어왔다는 소문이 돌고, 아이들이 마당에 모여 창문 너머를 들여다본다.","q":"당신은 그 컬러 화면을 어떻게 볼 것인가?","choices":[{"t":"친구들을 줄 세워 차례로 보게 하고 질서를 정한다","d":[4,2,6,2],"mb":"EJ","bl":["A","O"],"zo":["earth","fire"],"ripple":"줄 서기 규칙 덕에 그 집 마당은 동네 아이들의 극장이 되었다."},{"t":"텔레비전을 고치는 삼촌을 따라다니며 회로를 묻는다","d":[2,6,2,4],"mb":"NT","bl":["AB","A"],"zo":["air"],"ripple":"나중에 고장 난 TV를 척척 고쳐 주던 그 솜씨가 당신의 첫 기술이 되었다."},{"t":"본 내용을 공책에 그림으로 옮겨 친구들에게 보여 준다","d":[2,4,4,2],"mb":"SP","bl":["B","AB"],"zo":["air","water"],"ripple":"당신의 그림 공책은 친구들 사이에서 인기 만화책이 되었다."}]},{"id":"h1981","yr":1981,"era":"프로야구","title":"프로야구 원년","a0":6,"a1":130,"prio":56,"kw":["프로야구","응원"],"story":"1981년 봄, 프로야구가 처음 공을 던졌다. 라디오 해설이 골목마다 흘러나오고, 아이들은 너구리·호랑이·독수리 모자를 나눠 쓴다.","q":"당신의 응원 방식은?","choices":[{"t":"동네 아이들과 팀을 정해 매일 방과 후 야구를 한다","d":[2,6,8,0],"mb":"EP","bl":["O","B"],"zo":["fire","air"],"ripple":"그 맨 땅 야구장에서 당신은 훗날 동호회 회장이 될 만큼의 친구를 얻었다."},{"t":"라디오 옆에 앉아 경기 기록을 공책에 적는다","d":[4,2,2,4],"mb":"ST","bl":["A","AB"],"zo":["earth","water"],"ripple":"꼼꼼한 기록은 당신이 숫자를 읽는 감각을 키워 주었다."},{"t":"우리 동네 가게에서 아르바이트를 해 응원 모자를 직접 산다","d":[2,4,4,4],"mb":"ES","bl":["A","O"],"zo":["earth","fire"],"ripple":"첫 월급으로 산 모자는 오래도록 장롱 속 보물로 남았다."}]},{"id":"h1986","yr":1986,"era":"86 아시안게임","title":"86 아시안게임의 열기","a0":8,"a1":130,"prio":60,"kw":["아시안게임","기대"],"story":"1986년 가을, 서울에서 아시안게임이 열렸다. 골목마다 태극기가 걸리고, 새벽까지 메달 소식에 환호가 터진다. 아르바이트 자리도, 응원 모임도 여기저기 생긴다.","q":"당신은 이 열기에 어떻게 뛰어드나요?","choices":[{"t":"경기장 자원봉사로 나가 관중을 안내한다","d":[2,6,8,2],"mb":"EF","bl":["A","O"],"zo":["fire","air"],"ripple":"외국 선수단과 인사를 나눈 그날, 자신감이 한 뼘 컸다."},{"t":"대회 기간 동안 시장에서 음료·도시락 장사를 돕는다","d":[2,4,4,6],"mb":"ST","bl":["B","O"],"zo":["earth"],"ripple":"대회가 끝난 뒤 모은 돈으로 당신은 새 자전거를 샀다."},{"t":"중계 방송을 보며 응원가를 지어 동네에 퍼뜨린다","d":[0,6,6,0],"mb":"EN","bl":["O","AB"],"zo":["air","fire"],"ripple":"당신이 지은 응원가는 동네 운동회마다 울려 퍼졌다."}]},{"id":"h1988","yr":1988,"era":"서울올림픽","title":"88 서울올림픽","a0":6,"a1":130,"prio":82,"kw":["서울올림픽","한강"],"story":"1988년 9월, 서울올림픽이 성화를 밝혔다. 160개국 선수들이 금빛 물결을 이루고, 거리엔 세계 각국의 언어가 뒤섞인다. ‘손에 손잡고’ 노래가 어디서든 흘러나온다.","q":"올림픽의 가을, 당신의 선택은?","choices":[{"t":"경기장에 가서 외국 손님에게 길을 안내하고 서울을 소개한다","d":[2,6,8,2],"mb":"EF","bl":["A","O"],"zo":["air","fire"],"ripple":"낯선 나라 손님이 남긴 감사 편지가 평생의 자랑거리가 되었다."},{"t":"올림픽 특수로 열린 거리 장사에 뛰어들어 한몫 챙긴다","d":[2,6,2,8],"mb":"ES","bl":["B","O"],"zo":["earth","fire"],"ripple":"그 가을 번 돈으로 당신은 첫 통장에 큰 숫자를 찍었다."},{"t":"TV 앞에 자리를 잡고 마라톤을 끝까지 지켜보며 감동을 기록한다","d":[4,2,2,2],"mb":"SF","bl":["A","AB"],"zo":["water","earth"],"ripple":"결승선을 통과한 선수를 보며 ‘끝까지 가는 것’의 의미를 배웠다."}]},{"id":"h1989","yr":1989,"era":"해외여행 자유화","title":"첫 여권","a0":8,"a1":130,"prio":58,"kw":["해외여행","여권"],"story":"1989년, 해외여행 규제가 크게 풀렸다. ‘이제 마음만 먹으면 비행기를 탄다’는 말이 신문 1면을 장식한다. 여행사 창문엔 동남아·일본 패키지 포스터가 붙었다.","q":"당신의 첫 해외여행 계획은?","choices":[{"t":"알바로 모은 돈을 털어 배낭 하나 메고 가 본다","d":[0,10,4,-4],"mb":"EP","bl":["O","B"],"zo":["fire","air"],"ripple":"낯선 공항에서 길을 잃고 스스로 해결한 경험이 당신을 단단하게 만들었다."},{"t":"가족과 함께 패키지여행을 가서 모두를 챙긴다","d":[4,2,8,0],"mb":"SF","bl":["A","O"],"zo":["water","earth"],"ripple":"가족사진첩에 들어간 첫 해외 사진은 오래도록 거실 벽에 걸렸다."},{"t":"당장은 가지 않고 여행 경비를 모아 적금부터 든다","d":[6,0,0,6],"mb":"ST","bl":["A","AB"],"zo":["earth"],"ripple":"그 적금은 몇 해 뒤 당신의 첫 보금자리 보증금이 되었다."}]},{"id":"h1992","yr":1992,"era":"한중 수교·서태지","title":"서태지와 한중 수교","a0":8,"a1":130,"prio":55,"kw":["X세대","수교"],"story":"1992년, 한중 수교가 열리고 거리엔 서태지와 아이들의 노래가 울린다. ‘난 알아요’를 흥얼거리는 친구들 사이로 낯선 문화가 물밀듯 들어온다.","q":"새로운 물결 앞에서 당신은?","choices":[{"t":"신문 가판대에서 중국 관련 기사를 오려 스크랩한다","d":[4,4,2,2],"mb":"NT","bl":["AB","A"],"zo":["air"],"ripple":"언젠가 중국어로 일하게 될 당신의 경력이 그 스크랩에서 시작됐다."},{"t":"친구들과 댄스 동아리를 만들어 학교 축제에 나간다","d":[0,6,8,0],"mb":"EP","bl":["O","B"],"zo":["fire"],"ripple":"무대 조명이 켜진 그 순간, 관중석 함성이 당신 이름을 불렀다."},{"t":"새 노래를 카세트테이프에 녹음해 동네에 빌려준다","d":[2,4,6,2],"mb":"ES","bl":["A","O"],"zo":["air","water"],"ripple":"그 테이프 한 장은 동네 친구들 사이의 공용 재산이 되었다."}]},{"id":"h1994","yr":1994,"era":"PC통신","title":"모뎀의 삐이익 소리","a0":8,"a1":130,"prio":64,"kw":["PC통신","모뎀"],"story":"1994년, PC통신이 대중화되기 시작했다. 밤 열한 시, 모뎀이 ‘삐이익—’ 소리를 내며 세상과 연결됐다. 이제 낯선 사람과 동호회 게시판에서 글로 만난다.","q":"첫 PC통신 화면 앞에서 당신이 먼저 찾는 것은?","choices":[{"t":"동호회 게시판에 가입해 첫 글을 올린다","d":[0,6,8,2],"mb":"EN","bl":["O","B"],"zo":["air","fire"],"ripple":"온라인에서 맺은 인연 하나가 오프라인에서 평생 친구로 번졌다."},{"t":"밤새 통신 설명서를 읽고 컴퓨터 조립을 배운다","d":[2,8,2,4],"mb":"NT","bl":["A","AB"],"zo":["earth","air"],"ripple":"컴퓨터를 척척 조립해 주는 동네 ‘공돌이’로 소문이 났다."},{"t":"동네 문방구에서 통신 가입 대행 아르바이트를 시작한다","d":[2,4,4,6],"mb":"ES","bl":["B","A"],"zo":["earth"],"ripple":"통신 가입 대행으로 번 돈이 당신의 첫 저축이 되었다."}]},{"id":"h1997","yr":1997,"era":"IMF 외환위기","title":"1997, IMF의 겨울","a0":8,"a1":130,"prio":96,"kw":["IMF","금모으기"],"story":"1997년 겨울, 외환위기가 터졌다. 나라가 IMF 구제금융을 받고, 대기업에도 구조조정 칼바람이 분다. 거리 곳곳에 금 모으기 줄이 늘어선다. 집 안에도 ‘허리띠를 졸라매자’는 말이 흐른다.","q":"IMF의 겨울, 당신의 선택은?","choices":[{"t":"마음에 들던 금반지를 금 모으기 줄에 넣는다","d":[4,2,6,-2],"mb":"SF","bl":["A","O"],"zo":["water","earth"],"ripple":"금반지를 놓고 돌아오는 길, 이상하게 마음이 홀가분했다."},{"t":"다니던 직장·학교를 유지하되 틈틈이 기술 자격증을 딴다","d":[8,4,2,4],"mb":"SJ","bl":["A","AB"],"zo":["earth"],"ripple":"위기를 버틴 그 자격증 한 장이 다음 해 이직의 열쇠가 되었다."},{"t":"과감히 위기를 기회로 보고 작은 사업을 시작해 본다","d":[-4,12,2,4],"mb":"EN","bl":["B","O"],"zo":["fire","air"],"ripple":"작은 가게의 첫 손님이 들어오던 날, 당신은 이 위기가 끝나지 않았다는 걸 알았다."}]},{"id":"h1999","yr":1999,"era":"벤처·인터넷","title":"닷컴의 봄","a0":15,"a1":130,"prio":66,"kw":["벤처","닷컴"],"story":"1999년, IMF를 지나자 인터넷 창업 열풍이 불었다. ‘닷컴이면 뭐든 오른다’는 말이 돈다. 벤처 카페마다 사업계획서를 든 젊은이들로 붐빈다.","q":"벤처의 봄, 당신의 선택은?","choices":[{"t":"벤처기업에 지분을 받는 조건으로 합류한다","d":[-2,10,4,4],"mb":"EN","bl":["O","B"],"zo":["air","fire"],"ripple":"장부는 늘 빨간색이었지만, 일주일에 여섯 날을 뛰며 배운 것이 컸다."},{"t":"적금은 그대로 두고 여유 자금만 인터넷 주식에 넣어 본다","d":[-4,4,0,2],"mb":"SP","bl":["B"],"zo":["fire"],"ripple":"2000년 봄, 화면 속 숫자가 반토막 나며 당신은 첫 투자 공부를 했다."},{"t":"온라인에 글을 쓰며 인터넷 사용법을 동네 사람들에게 가르쳐 준다","d":[4,4,6,2],"mb":"SF","bl":["A","O"],"zo":["water","earth"],"ripple":"‘선생님 덕에 컴퓨터를 샀다’는 동네 아주머니가 당신의 첫 단골이 되었다."}]},{"id":"h2002","yr":2002,"era":"2002 월드컵","title":"2002, 붉은 물결","a0":5,"a1":130,"prio":92,"kw":["월드컵","붉은악마"],"story":"2002년 6월, 한일 월드컵이 열렸다. 거리마다 붉은 티셔츠 물결이 넘치고, ‘대~한민국’ 함성이 광화문을 흔든다. 4강 신화의 순간, 온 나라가 하나가 된다.","q":"그 여름, 당신의 선택은?","choices":[{"t":"거리 응원에 직접 나가 붉은 티셔츠를 입고 목이 터져라 응원한다","d":[0,8,10,0],"mb":"EF","bl":["O","B"],"zo":["fire","air"],"ripple":"승부차기가 끝난 밤, 당신은 모르는 사람들과 얼싸안고 울었다."},{"t":"가게에 TV를 크게 틀어 놓고 손님과 함께 응원하며 장사한다","d":[2,4,6,6],"mb":"ES","bl":["A","O"],"zo":["earth","fire"],"ripple":"그날 가게 매출은 평소의 세 배, 단골은 세 배 더 늘었다."},{"t":"경기 일지를 적으며 4강까지의 전 과정을 정리해 공유한다","d":[4,4,4,2],"mb":"NT","bl":["AB","A"],"zo":["air","water"],"ripple":"온 나라가 들썩일 때 차분히 기록한 그 일지가 오래 남았다."}]},{"id":"h2004","yr":2004,"era":"초고속 인터넷","title":"초고속 대한민국","a0":10,"a1":130,"prio":55,"kw":["초고속인터넷","PC방"],"story":"2004년, 한국은 초고속 인터넷 보급률 세계 1위에 올랐다. 밤마다 PC방이 젊은이들로 가득하고, 온라인 쇼핑과 블로그가 일상으로 파고든다.","q":"온라인 세상이 넓어진 2004년, 당신은?","choices":[{"t":"PC방에서 게임 대회에 나가 팀을 결성한다","d":[-2,8,8,2],"mb":"EP","bl":["O","B"],"zo":["fire"],"ripple":"대회에서 만난 팀원과 당신은 20년 뒤에도 연락하는 사이가 되었다."},{"t":"블로그를 열어 일상을 기록하고 물건을 팔아 본다","d":[2,6,4,6],"mb":"EN","bl":["A","AB"],"zo":["air","earth"],"ripple":"블로그에 올린 손뜨개 인형이 첫 번째 ‘택배 주문’을 불러왔다."},{"t":"인터넷 강좌를 결제해 새로운 공부를 시작한다","d":[4,4,2,4],"mb":"NT","bl":["A","AB"],"zo":["earth","water"],"ripple":"밤마다 들은 인터넷 강좌가 당신의 이력서에 한 줄을 더했다."}]},{"id":"h2008","yr":2008,"era":"금융위기","title":"2008, 세계가 흔들리다","a0":15,"a1":130,"prio":88,"kw":["금융위기","버티기"],"story":"2008년 가을, 미국 리먼브러더스가 무너지며 세계 금융시장이 흔들렸다. 환율이 하루가 다르게 뛰고, 곳곳에서 채용과 승진이 얼어붙는다.","q":"금융위기 한복판, 당신의 선택은?","choices":[{"t":"지금은 버티는 게 최선 — 소비를 줄이고 현금을 모은다","d":[8,0,2,6],"mb":"SJ","bl":["A","AB"],"zo":["earth"],"ripple":"위기가 지나갔을 때 당신 통장엔 남들에겐 없는 목돈이 모여 있었다."},{"t":"떨어진 시장에서 배운다며 소액 투자 공부를 시작한다","d":[-4,8,2,2],"mb":"NT","bl":["B","AB"],"zo":["air","fire"],"ripple":"처음 산 주식은 반토막이었지만, 그 공부는 평생 살림이 되었다."},{"t":"힘든 이웃을 위해 동네의 작은 나눔 모임에 참여한다","d":[2,2,8,0],"mb":"SF","bl":["A","O"],"zo":["water"],"ripple":"어려운 시기에 맺은 동네 인연들이 훗날 든든한 버팀목이 되었다."}]},{"id":"h2010","yr":2010,"era":"스마트폰","title":"2010, 손안의 세상","a0":4,"a1":130,"prio":86,"kw":["스마트폰","앱"],"story":"2010년, 스마트폰이 순식간에 손안으로 들어왔다. 지하철에서 카카오톡 소리가 울리고, 손가락 하나로 택시부터 은행까지 부른다. ‘앱 하나로 세상이 바뀐다’는 말이 실감 난다.","q":"스마트폰이 들어온 그해, 당신은?","choices":[{"t":"새 앱을 닥치는 대로 깔아 보고 사용법을 동네에 알려 준다","d":[0,8,6,2],"mb":"EP","bl":["O","B"],"zo":["air","fire"],"ripple":"동네 어르신 스마트폰 과외 덕에 당신 이름이 골목에 퍼졌다."},{"t":"스마트폰으로 옮겨 온 장사·소식을 놓치지 않고 발 빠르게 뛰어든다","d":[4,6,2,8],"mb":"ES","bl":["A","O"],"zo":["earth"],"ripple":"앱 주문을 처음 받은 그날, 당신 가게의 영업시간이 달라졌다."},{"t":"눈이 편하라고 스마트폰은 연락에만 쓰고 나머지는 그대로 살아간다","d":[6,0,2,2],"mb":"ST","bl":["A","AB"],"zo":["water","earth"],"ripple":"느긋하게 간 덕에 얼굴을 보고 하는 대화가 줄지 않았다."}]},{"id":"h2016","yr":2016,"era":"1인 미디어","title":"유튜브 크리에이터의 시대","a0":12,"a1":130,"prio":58,"kw":["크리에이터","구독자"],"story":"2016년, 누구나 카메라 앞에 서는 1인 미디어 시대가 열렸다. 평범한 일상을 찍은 영상 하나가 조회수 수십만을 기록한다. 회사 밖의 가능성이 눈앞에 보인다.","q":"1인 미디어의 물결 앞에서 당신은?","choices":[{"t":"취미를 영상으로 만들어 유튜브에 올리기 시작한다","d":[-2,10,4,2],"mb":"EN","bl":["O","B"],"zo":["air","fire"],"ripple":"처음엔 조회수 3회였던 채널에, 몇 달 뒤 첫 협찬 메일이 도착했다."},{"t":"지금 하는 일에 집중하고, 남의 영상으로 쉬는 법을 배운다","d":[6,0,2,2],"mb":"SJ","bl":["A","AB"],"zo":["earth"],"ripple":"덕분에 본업의 내공이 한층 깊어졌고, 동료들이 당신을 찾았다."},{"t":"동네 사람들의 이야기를 인터뷰해 기록 영상으로 남긴다","d":[0,6,8,2],"mb":"SF","bl":["A","O"],"zo":["water"],"ripple":"동네 어른들의 기억이 담긴 그 영상은 마을 행사마다 상영됐다."}]},{"id":"h2018","yr":2018,"era":"평창 올림픽","title":"평창의 겨울","a0":8,"a1":130,"prio":55,"kw":["평창","쇼트트랙"],"story":"2018년 겨울, 평창 동계올림픽이 열렸다. 쇼트트랙 결승의 짜릿한 역주와 함께 온 나라가 얼음 위의 함성으로 하나가 된다. 직장·학교에서도 응원 이야기로 하루가 지나간다.","q":"평창의 겨울, 당신은?","choices":[{"t":"강원도로 직접 가서 경기장의 함성을 온몸으로 느낀다","d":[0,8,6,-2],"mb":"EP","bl":["O","B"],"zo":["fire","air"],"ripple":"얼어붙은 강원도 바람 속에서, 당신은 여행의 재미를 다시 배웠다."},{"t":"동네 빙상장에서 스케이트를 배우며 겨울을 난다","d":[4,4,4,0],"mb":"SF","bl":["A","O"],"zo":["water","earth"],"ripple":"겨울마다 빙상장을 찾는 습관이 생겼고, 건강검진 수치도 좋아졌다."},{"t":"응원 대신 한가한 대회 기간을 새 기술 공부에 쓴다","d":[4,6,0,4],"mb":"NT","bl":["AB","A"],"zo":["earth"],"ripple":"남들 응원할 때 쌓은 공부가 당신에게 새 프로젝트를 데려왔다."}]},{"id":"h2019","yr":2019,"era":"5G 시대","title":"첫 5G 전파","a0":12,"a1":130,"prio":50,"kw":["5G","초연결"],"story":"2019년, 세계 최초로 5G가 상용화됐다. 영상이 끊김 없이 흐르고 자율주행차 시험이 도로에 나온다. ‘연결이 끊기지 않는 세상’이 시작됐다.","q":"새로운 연결의 시대, 당신의 선택은?","choices":[{"t":"5G 요금제를 과감히 바꾸고 온라인 부업을 시작한다","d":[-2,8,2,6],"mb":"ES","bl":["O","B"],"zo":["air","fire"],"ripple":"어디서든 일할 수 있게 되자, 당신의 하루가 한 시간 더 길어졌다."},{"t":"새 기술보다 사람 사이의 연결을 지키는 데 힘쓴다","d":[4,0,8,0],"mb":"SF","bl":["A","O"],"zo":["water"],"ripple":"몇 해 뒤 시련이 왔을 때, 먼저 전화해 준 사람들이 바로 그 인연이었다."},{"t":"5G 기반 원격 강의를 들으며 미리 미래 직업을 공부한다","d":[4,4,2,4],"mb":"NT","bl":["AB","A"],"zo":["earth","air"],"ripple":"미리 공부해 둔 그 분야가 훗날 당신의 밥줄이 되었다."}]},{"id":"h2020","yr":2020,"era":"코로나19","title":"2020, 멈춰 선 세상","a0":3,"a1":130,"prio":96,"kw":["코로나19","마스크"],"story":"2020년 초, 코로나19 팬데믹이 세상을 멈췄다. 거리엔 마스크와 거리두기 표지가 깔리고, 학교와 회사가 화상 화면 안으로 들어간다. 집에 머무는 시간이 길어지며 삶의 우선순위를 다시 묻는 날들이 이어진다.","q":"멈춰 선 세상에서 당신의 선택은?","choices":[{"t":"집에 갇힌 시간을 공부·자격증·새 기술로 채운다","d":[4,8,0,4],"mb":"NT","bl":["A","AB"],"zo":["earth"],"ripple":"재택 시간에 딴 자격증이 코로나 이후의 첫 이직을 불러왔다."},{"t":"화상 통화로 멀어진 가족·친구를 한 명씩 더 챙긴다","d":[4,0,8,0],"mb":"SF","bl":["A","O"],"zo":["water"],"ripple":"매주 일요일 정해진 통화가 어느새 가족의 새로운 전통이 되었다."},{"t":"가게의 판로를 온라인으로 옮겨 새 장사를 시작한다","d":[-2,8,2,8],"mb":"ES","bl":["B","O"],"zo":["fire","earth"],"ripple":"온라인으로 옮긴 가게는 문 닫은 자리에 새 창구를 냈다."}]},{"id":"h2023","yr":2026,"yrLabel":"2023–2026","era":"생성형 AI","title":"2023, AI의 등장","a0":5,"a1":130,"prio":88,"kw":["생성형 AI","프롬프트"],"story":"2023년, 생성형 AI가 순식간에 일터와 교실로 들어왔다. 보고서 초안, 그림, 코딩까지 대화 한 줄로 만들어지는 걸 보며 ‘이제 사람은 뭘 하지?’라는 질문이 터진다. 거부하든, 두려워하든, 써 보든 선택은 사람 몫이다.","q":"AI가 일상으로 들어온 2020년대 중반, 당신의 선택은?","choices":[{"t":"일과 생활에 AI를 적극 붙여 넣어 일하는 방식을 바꾼다","d":[2,10,2,6],"mb":"NT","bl":["O","AB"],"zo":["air","fire"],"ripple":"AI를 도구 삼킨 당신은 남보다 두 배 빠르게 일을 끝내고 새 일을 찾았다."},{"t":"AI가 못 하는 사람의 얼굴과 신뢰로 승부한다","d":[6,2,8,2],"mb":"SF","bl":["A","O"],"zo":["water","earth"],"ripple":"기계가 대신하지 못하는 ‘믿음’이라는 이름표가 당신에게 붙었다."},{"t":"AI 도구는 조금씩 배우되, 삶의 속도는 그대로 지킨다","d":[8,2,4,2],"mb":"SJ","bl":["A","AB"],"zo":["earth"],"ripple":"서두르지 않은 덕에 시행착오를 남들보다 적게 겪었다."}]},{"id":"f2030","yr":2030,"era":"AI 동료 시대","title":"AI 동료와 함께 일하는 날","a0":8,"a1":130,"prio":95,"future":true,"kw":["AI 동료","로봇"],"story":"2030년, 집에도 회사에도 로봇과 AI 에이전트가 함께 산다. 사람은 ‘일하는 방법’이 아니라 ‘무엇을 만들지’를 고민하는 시대다. 반복 업무는 사라졌지만 새로운 직업이 밤낮으로 태어난다.","q":"AI 동료가 당연한 세상, 당신은?","choices":[{"t":"AI 팀을 꾸려 직접 새 사업을 일군다","d":[-2,12,4,6],"mb":"EN","bl":["O","B"],"zo":["fire","air"],"ripple":"{yr}년, 당신의 작은 팀이 지역에서 가장 빠르게 성장하는 회사가 되었다."},{"t":"AI가 못 하는 손기술·돌봄·현장의 자리를 더 깊이 판다","d":[8,2,6,4],"mb":"SF","bl":["A","O"],"zo":["earth","water"],"ripple":"사람의 손이 필요한 일은 그 세상에서도 값을 더 높여 주었다."},{"t":"도시에서 조용히 정원을 가꾸며 느린 삶을 실험한다","d":[8,0,6,2],"mb":"SJ","bl":["A","AB"],"zo":["water","earth"],"ripple":"동네 사람들이 하나둘 당신의 정원으로 모여들었다."}]},{"id":"f2035","yr":2035,"era":"자율주행·우주관광","title":"자율주행 도시와 우주 관광","a0":10,"a1":130,"prio":85,"future":true,"kw":["자율주행","우주관광"],"story":"2035년, 손잡이 없는 자율주행차가 거리를 흐르고 일반인도 궤도 여행을 예약할 수 있다. ‘어디든 갈 수 있다’는 말이 현실이 되자, 사람들은 ‘어디에 머물지’를 묻기 시작한다.","q":"세상이 미끄러진 듯 넓어진 2035년, 당신은?","choices":[{"t":"모은 돈을 털어 궤도 관광 티켓을 산다","d":[-6,12,4,-4],"mb":"EP","bl":["O","B"],"zo":["air","fire"],"ripple":"구름 위에서 지구를 본 그 몇 분은 평생의 자랑이자 위로가 되었다."},{"t":"자율주행 택시 운영 사업에 동업으로 참여한다","d":[2,8,4,8],"mb":"ES","bl":["A","O"],"zo":["earth","fire"],"ripple":"첫 배차가 도착하던 날, 당신은 새로운 수입줄을 만들었다."},{"t":"걸어서 갈 수 있는 동네의 작은 가게와 사람을 지킨다","d":[6,2,8,2],"mb":"SF","bl":["A","AB"],"zo":["water"],"ripple":"빠른 세상일수록 사람들은 당신의 느린 가게를 찾았다."}]},{"id":"f2041","yr":2041,"era":"기후 전환","title":"기후 전환의 도시","a0":10,"a1":130,"prio":78,"future":true,"kw":["기후전환","에너지"],"story":"2040년대 초, 기후 전환이 도시의 모습을 바꿨다. 지붕은 모두 태양광으로 덮이고 공기 열로 집을 덥힌다. ‘탄소’라는 말은 ‘가격표’가 되어 모든 선택에 따라붙는다.","q":"기후가 삶의 기준이 된 2041년, 당신은?","choices":[{"t":"집과 가게의 에너지 자립 설비를 직접 바꾼다","d":[6,6,2,6],"mb":"ST","bl":["A","AB"],"zo":["earth"],"ripple":"전기료가 0이 된 달, 당신의 집은 동네 견학 코스가 되었다."},{"t":"기후 기술 스타트업에 합류해 큰 판을 바꿔 본다","d":[0,10,4,4],"mb":"NT","bl":["O","AB"],"zo":["air"],"ripple":"당신이 맡은 설비가 3년 뒤 도시 절반의 지붕에 올라갔다."},{"t":"동네의 기후 적응 공동체를 이끌며 이웃과 힘을 모은다","d":[4,2,8,2],"mb":"SF","bl":["A","O"],"zo":["water"],"ripple":"폭염이 길어진 여름, 당신의 공동체가 동네 어르신들의 쉼터가 되었다."}]},{"id":"f2050","yr":2050,"era":"장수 100세","title":"100세 시대의 보람","a0":10,"a1":130,"prio":90,"future":true,"kw":["장수","바이오"],"story":"2050년, 평균 수명이 100세를 넘어섰다. 은퇴는 ‘인생의 끝’이 아니라 ‘제2의 시작’이 되었고, 70세에도 새 직업을 배우는 사람들이 흔하다.","q":"100세 시대의 한복판, 당신의 선택은?","choices":[{"t":"지금까지의 경력을 살려 새 직업에 도전한다","d":[2,10,4,4],"mb":"EN","bl":["O","B"],"zo":["fire","air"],"ripple":"환갑을 넘어 시작한 일이 당신의 인생을 한 번 더 열어젖혔다."},{"t":"바이오·건강 관리로 늘어난 노년을 설계한다","d":[6,2,0,8],"mb":"ST","bl":["A","AB"],"zo":["earth"],"ripple":"건강검진 수치가 또래 중 최고로 나온 날, 당신은 계획대로라고 웃었다."},{"t":"오래된 친구·가족과 정기 모임을 만들며 시간을 나눈다","d":[4,0,8,2],"mb":"SF","bl":["A","O"],"zo":["water","earth"],"ripple":"다섯 명으로 시작한 모임이 어느새 동네에서 제일 오래된 모임이 되었다."}]},{"id":"f2056","yr":2056,"era":"달·화성 기지","title":"달·화성의 구내식당","a0":10,"a1":130,"prio":85,"future":true,"kw":["우주기지","이주"],"story":"2056년, 달과 화성의 유인 기지가 상용화됐다. 6개월짜리 우주 이주권이 팔리고, 기지에서 일하는 사람들의 이야기가 뉴스에 오른다. 누구나 ‘첫 우주민’이 될 수 있다.","q":"우주 시대가 열린 2056년, 당신은?","choices":[{"t":"먼저 우주 기지에 지원해 일터를 옮긴다","d":[-6,12,2,6],"mb":"EN","bl":["O","B"],"zo":["air","fire"],"ripple":"지구가 하늘 위에 점처럼 보이던 날, 당신은 편지를 한 통 띄웠다."},{"t":"기지에 보낼 물류·식량 사업으로 든든한 뒷줄을 맡는다","d":[4,6,4,8],"mb":"ES","bl":["A","O"],"zo":["earth"],"ripple":"기지로 향하는 매주 첫 화물칸에 당신의 이름표가 붙었다."},{"t":"지구에 남아 아이들에게 우주를 가르치는 일을 한다","d":[4,2,8,2],"mb":"SF","bl":["A","AB"],"zo":["water"],"ripple":"당신의 우주 교실에서 꿈을 키운 아이가 훗날 기지의 선장이 되었다."}]},{"id":"f2063","yr":2063,"era":"뇌-컴퓨터 인터페이스","title":"생각만으로 말하는 시대","a0":10,"a1":130,"prio":95,"future":true,"kw":["BCI","연결"],"story":"2063년, 생각만으로 기기와 대화하는 뇌-컴퓨터 인터페이스가 보편화됐다. 말하지 않아도 마음이 전해지고, 멀리 있는 사람과 몸짓 없이 공감한다. ‘마음이 읽히는 세상’은 편리함과 동시에 숙제를 남긴다.","q":"생각이 곧 언어가 된 2063년, 당신은?","choices":[{"t":"새 연결 기술을 받아들이고 먼 곳의 사람과 더 자주 만난다","d":[0,8,8,2],"mb":"EN","bl":["O","B"],"zo":["air","fire"],"ripple":"대륙을 넘어 마음을 나누는 통화가 당신의 저녁을 따뜻하게 물들였다."},{"t":"기술은 거들 뿐 — 직접 만나 마음을 지키는 데 집중한다","d":[6,2,8,2],"mb":"SF","bl":["A","AB"],"zo":["water","earth"],"ripple":"마음을 여는 데는 여전히 손을 잡는 편이 낫다는 걸, 당신은 먼저 알았다."},{"t":"기술 윤리·프라이버시 전문가로 새 이름을 얻는다","d":[4,8,2,4],"mb":"NT","bl":["AB","A"],"zo":["earth","air"],"ripple":"당신이 만든 ‘마음 지킴 표준’이 도시의 규범이 되었다."}]},{"id":"f2070","yr":2070,"era":"자동화 도시","title":"인구 절벽 이후의 도시","a0":10,"a1":130,"prio":80,"future":true,"kw":["자동화","돌봄"],"story":"2070년, 인구가 크게 줄고 대부분의 노동을 로봇이 맡는다. 텅 빈 학교는 커뮤니티 센터가 됐고 ‘무엇을 하며 살 것인가’가 가장 큰 질문이 됐다.","q":"자동화 도시의 2070년, 당신은?","choices":[{"t":"로봇이 못 하는 돌봄·예술·교육의 자리를 만들며 산다","d":[4,6,8,4],"mb":"SF","bl":["A","O"],"zo":["water","fire"],"ripple":"당신의 작은 예술 교실이 동네에서 가장 붐비는 곳이 되었다."},{"t":"남는 땅과 기술로 마을 단위 자급 경제를 꾸린다","d":[6,8,4,6],"mb":"ST","bl":["O","AB"],"zo":["earth","air"],"ripple":"첫 수확을 나누던 날, 마을 사람들이 당신을 이름으로 불렀다."},{"t":"평생 못 해 본 공부와 여행으로 자신만의 시간을 채운다","d":[4,6,2,4],"mb":"EP","bl":["B","AB"],"zo":["air","water"],"ripple":"배움에 나이가 없다는 걸 보여 준 당신을 동네 사람들이 따라하기 시작했다."}]},{"id":"f2079","yr":2079,"era":"에너지 자립 시대","title":"하늘로 오르는 엘리베이터","a0":10,"a1":130,"prio":90,"future":true,"kw":["궤도엘리베이터","에너지"],"story":"2079년, 궤도 엘리베이터와 우주 태양광 발전이 상용화됐다. 지구의 에너지 문제는 크게 풀렸고, 사람들은 ‘더 어떻게 살 것인가’를 묻는다.","q":"에너지가 넘치는 2079년, 당신은?","choices":[{"t":"궤도 엘리베이터를 타고 궤도 도시로 가 본다","d":[-2,10,4,2],"mb":"EP","bl":["O","B"],"zo":["air","fire"],"ripple":"하늘 끝에서 내려다본 밤하늘은 별이 아니라 도시의 불빛이었다."},{"t":"남은 에너지로 지역의 의료·교육을 더 넓힌다","d":[6,2,8,4],"mb":"SF","bl":["A","O"],"zo":["water","earth"],"ripple":"당신이 세운 마을 학교의 이름에 당신의 이름이 붙었다."},{"t":"에너지 기술을 관리·운영하는 엔지니어로 일한다","d":[6,6,2,6],"mb":"ST","bl":["A","AB"],"zo":["earth"],"ripple":"도시의 불을 꺼지지 않게 한 사람들의 명단에 당신의 이름이 있었다."}]},{"id":"f2090","yr":2090,"era":"다세대 우주 생활권","title":"여러 별에 사는 가족","a0":10,"a1":130,"prio":80,"future":true,"kw":["우주생활권","가족"],"story":"2090년, 지구·달·화성에 걸친 다세대 생활권이 자리 잡았다. 손자들은 화성에서, 당신은 지구에서 산다. ‘얼굴을 보고 안부를 묻는 일’이 그 어느 때보다 소중해졌다.","q":"여러 별에 흩어진 가족의 2090년, 당신은?","choices":[{"t":"손주들이 있는 화성으로 직접 가서 오래 머문다","d":[0,8,10,-2],"mb":"EF","bl":["O","B"],"zo":["fire","water"],"ripple":"화성의 붉은 들판을 함께 걸은 날, 가족 앨범에 새 장이 붙었다."},{"t":"지구에 남아 가족 모두가 모일 수 있는 ‘집’을 지킨다","d":[6,0,8,4],"mb":"SJ","bl":["A","AB"],"zo":["earth"],"ripple":"명절마다 여러 별에서 모여드는 식구들로 당신의 집은 붐볐다."},{"t":"별과 별을 잇는 소식지·영상 편지를 만든다","d":[2,6,6,2],"mb":"EN","bl":["O","AB"],"zo":["air"],"ripple":"당신이 만든 가족 소식지는 어느새 다섯 가족의 정기 간행물이 되었다."}]}]</script>
+<script id="stage-data" type="application/json">[{"id":0,"name":"유년기","ages":"0~12세","a0":0,"a1":12,"focal":8,"desc":"첫 기억이 시작되는 시절, 시대의 첫 장면이 당신의 눈에 들어온다."},{"id":1,"name":"학창시절","ages":"13~19세","a0":13,"a1":19,"focal":16,"desc":"가방 메고 달리던 교실 밖으로 세상의 변곡점이 들려온다."},{"id":2,"name":"20대 사회초년","ages":"20~29세","a0":20,"a1":29,"focal":24,"desc":"첫 월급, 첫 도전 — 시대의 파도가 진로의 갈림길을 흔든다."},{"id":3,"name":"30대 도약","ages":"30~39세","a0":30,"a1":39,"focal":34,"desc":"가장 바쁜 어깨 위로 세상이 한 번 더 방향을 바꾼다."},{"id":4,"name":"40~50대 전환","ages":"40~59세","a0":40,"a1":59,"focal":50,"desc":"내려놓을 것과 새로 잡을 것 사이, 인생의 두 번째 변곡점."},{"id":5,"name":"이후 · 미래 시나리오","ages":"60세+ · 미래","a0":60,"a1":75,"focal":63,"desc":"60세 이후, 그리고 아직 오지 않은 미래의 갈림길."}]</script>
+<script>
+(function(){
+'use strict';
+var LS_P = 'life_crossroads_profiles_v1', LS_U = 'life_crossroads_ui_v1';
+var SCEN = JSON.parse(document.getElementById('scenario-data').textContent);
+var STAGES = JSON.parse(document.getElementById('stage-data').textContent);
+var SK = ['st','ch','co','we'];
+var SM = {
+  st:{n:'안정', i:'🏠', c:'#7fd1c5,#3fa89a'},
+  ch:{n:'도전', i:'🔥', c:'#ffb37a,#f07a2a'},
+  co:{n:'관계', i:'🤝', c:'#ffa6c4,#d95f8c'},
+  we:{n:'자산', i:'💰', c:'#ffe08a,#d9a12a'}
+};
+var BASE = 50, LETTERS = 'ABC';
+var ZB = [[1,20,'물병자리','♒','air'],[2,19,'물고기자리','♓','water'],[3,21,'양자리','♈','fire'],[4,20,'황소자리','♉','earth'],[5,21,'쌍둥이자리','♊','air'],[6,22,'게자리','♋','water'],[7,23,'사자자리','♌','fire'],[8,23,'처녀자리','♍','earth'],[9,24,'천칭자리','♎','air'],[10,23,'전갈자리','♏','water'],[11,22,'사수자리','♐','fire'],[12,22,'염소자리','♑','earth']];
+var ELN = {fire:'불의 기운', earth:'흙의 기운', air:'바람의 기운', water:'물의 기운'};
+var LEVEL_TXT = {full:'성향 일치!', half:'반반의 선택', none:'의외의 선택!'};
+var LEVEL_LINE = {full:'평소의 성향과 잘 맞는 선택이에요. 무리 없이 자연스럽게 흘러갔어요.', half:'성향의 절반은 맞고 절반은 어긋났어요. 그래서 더 새로운 길이 됐어요.', none:'평소의 성향과는 정반대! 의외의 한 수가 인생의 방향을 틀었어요.'};
+
+var MBTI_INFO = {
+  ISTJ:['청렴결백한 논리주의자','약속과 원칙을 지키는 신뢰의 사람'],
+  ISTP:['만능 재주꾼','손에 잡히는 문제를 척척 해결하는 사람'],
+  ISFJ:['용감한 수호자','조용히 곁을 지키는 다정한 사람'],
+  ISFP:['호기심 많은 예술가','자기만의 감성으로 세상을 물들이는 사람'],
+  INFJ:['선의의 옹호자','사람과 세상의 깊은 뜻을 읽는 사람'],
+  INFP:['열정적인 중재자','마음속 이상을 놓지 않는 사람'],
+  INTJ:['용의주도한 전략가','큰 그림을 그리고 치밀하게 실행하는 사람'],
+  INTP:['논리적인 사색가','궁금하면 끝까지 파고드는 사람'],
+  ESTP:['모험을 즐기는 사업가','지금 이 순간의 기회를 잡는 사람'],
+  ESTJ:['엄격한 관리자','일이 척척 굴러가게 만드는 사람'],
+  ESFP:['자유로운 영혼의 연예인','어디서든 분위기를 밝히는 사람'],
+  ESFJ:['사교적인 외교관','사람을 챙기고 어울리게 하는 사람'],
+  ENFJ:['정의로운 사회운동가','사람의 가능성을 끌어올리는 사람'],
+  ENFP:['재기발랄한 활동가','새로운 가능성에 반짝이는 사람'],
+  ENTP:['토론을 즐기는 변론가','질문과 아이디어로 판을 흔드는 사람'],
+  ENTJ:['대담한 통솔자','목표를 세우면 반드시 해내는 사람']
+};
+var MBTI_ORDER = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
+var QUIZ = [
+  {q:'주말 모임이 끝난 뒤 나는?', a:'사람들 사이에서 에너지가 충전된다', al:'E', b:'혼자만의 시간이 필요하다', bl:'I'},
+  {q:'처음 가는 장소에서 나는?', a:'먼저 낯선 사람에게 말을 건다', al:'E', b:'분위기를 살피며 기다린다', bl:'I'},
+  {q:'좋은 소식이 생기면?', a:'바로 친구들에게 알리고 싶다', al:'E', b:'마음속으로 정리한 뒤 말한다', bl:'I'},
+  {q:'새 제품을 살 때 나는?', a:'설명서와 실사용 후기를 꼼꼼히 본다', al:'S', b:'이게 어떤 판을 바꿀지 상상해 본다', bl:'N'},
+  {q:'여행 계획을 세울 때?', a:'검증된 코스와 시간표를 짠다', al:'S', b:'큰 그림만 잡고 가서 즉흥으로 정한다', bl:'N'},
+  {q:'대화할 때 나는?', a:'지금 눈앞의 사실과 경험을 나눈다', al:'S', b:'떠오른 아이디어와 가능성을 이야기한다', bl:'N'},
+  {q:'친구가 힘든 일을 털어놓을 때?', a:'먼저 해결책이 무엇인지 정리해 준다', al:'T', b:'먼저 마음이 어떤지 충분히 들어 준다', bl:'F'},
+  {q:'결정을 내릴 때 기준은?', a:'논리적으로 더 맞는 쪽', al:'T', b:'사람들이 더 상하지 않는 쪽', bl:'F'},
+  {q:'팀에서 의견이 갈리면?', a:'장단점을 따져 최선의 안을 고른다', al:'T', b:'모두가 납득할 수 있는 합의점을 찾는다', bl:'F'},
+  {q:'마감이 있는 일은?', a:'미리 끝내 두어야 마음이 편하다', al:'J', b:'마감 직전에 몰아서 집중하는 편', bl:'P'},
+  {q:'여행에서 하루 일정은?', a:'정해진 계획대로 움직인다', al:'J', b:'그날 기분에 따라 바꾼다', bl:'P'},
+  {q:'책상·서랍 상태는?', a:'정해진 자리에 정리되어 있어야 한다', al:'J', b:'어질러져 있어도 찾을 수 있다', bl:'P'}
+];
+var ARCH_SOLO = {
+  st:{title:'고요한 등대형', sub:'바람이 불어도 등불을 끄지 않은 사람', kw:['꾸준함','신뢰']},
+  ch:{title:'시대의 개척자형', sub:'파도 앞에서 키를 먼저 꺾은 사람', kw:['결단','돌파']},
+  co:{title:'사람을 잇는 다리형', sub:'곁의 사람으로 시절을 건넌 사람', kw:['인연','연대']},
+  we:{title:'살림의 지혜형', sub:'작은 틈을 알아채 큰 결실을 만든 사람', kw:['근면','절약']}
+};
+var ARCH_PAIR = {
+  'st+ch':{title:'균형의 항해사형', sub:'‘꾸준함’과 ‘결단’을 함께 쥔 사람', kw:['꾸준함','결단']},
+  'st+co':{title:'마을의 어른형', sub:'‘믿음’과 ‘온기’로 곁을 지킨 사람', kw:['믿음','온기']},
+  'st+we':{title:'알뜰한 수호자형', sub:'‘근검’과 ‘절약’으로 살림을 지킨 사람', kw:['근검','절약']},
+  'ch+co':{title:'불꽃의 연대형', sub:'‘열정’과 ‘동료’로 판을 뒤집은 사람', kw:['열정','동료']},
+  'ch+we':{title:'도전하는 사업가형', sub:'‘기회포착’과 ‘추진’으로 길을 연 사람', kw:['기회포착','추진']},
+  'co+we':{title:'넉넉한 연결형', sub:'‘나눔’과 ‘풍요’를 함께 누린 사람', kw:['나눔','풍요']}
+};
+
+var db = {profiles:{}}, ui = {activeName:null};
+var cursor = 0, mapViewRunId = null, cmpA = null, cmpB = null, editingName = null;
+var formBlood = 'none', formMbti = '';
+var lastDelta = null, confirmCb = null;
+var quiz = {i:0, ans:[]};
+var toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/* ───────── 저장 ───────── */
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_P);
+    if (raw){ var o = JSON.parse(raw); if (o && typeof o === 'object' && o.profiles && typeof o.profiles === 'object') db = o; }
+    var raw2 = localStorage.getItem(LS_U);
+    if (raw2){ var u = JSON.parse(raw2); if (u && typeof u === 'object') ui = {activeName: u.activeName || null}; }
+  }catch(e){}
+  Object.keys(db.profiles).forEach(function(n){
+    var p = db.profiles[n];
+    if (!Array.isArray(p.runs)) p.runs = [];
+    if (p.blood == null) p.blood = 'none';
+    if (p.mbti == null) p.mbti = '';
+    if (!p.name) p.name = n;
+  });
+  if (ui.activeName && !db.profiles[ui.activeName]) ui.activeName = null;
+}
+function save(){
+  try{
+    localStorage.setItem(LS_P, JSON.stringify(db));
+    localStorage.setItem(LS_U, JSON.stringify(ui));
+    return true;
+  }catch(e){ toast('이 브라우저에서는 저장이 막혀 있어요'); return false; }
+}
+
+/* ───────── 날짜 · 별자리 ───────── */
+function zodiacMD(m, d){
+  var z = ZB[11];
+  for (var i=0;i<ZB.length;i++){ var b = ZB[i]; if (m > b[0] || (m === b[0] && d >= b[1])) z = b; }
+  return {name:z[2], sign:z[3], el:z[4]};
+}
+function zOf(p){ if (!p || !p.birth) return null; var a = p.birth.split('-'); return zodiacMD(+a[1], +a[2]); }
+function byOf(p){ return parseInt(p.birth.slice(0,4), 10); }
+function fullAge(birth){
+  var a = birth.split('-'); var t = new Date(); var age = t.getFullYear() - (+a[0]);
+  var md = (t.getMonth()+1)*100 + t.getDate();
+  if (md < (+a[1])*100 + (+a[2])) age--;
+  return age;
+}
+
+/* ───────── 시대 매칭 ───────── */
+function matchStage(birthY, st){
+  var best = null;
+  for (var i=0;i<SCEN.length;i++){
+    var s = SCEN[i]; var age = s.yr - birthY;
+    if (age < st.a0 || age > st.a1) continue;
+    if (age < s.a0 || age > s.a1) continue;
+    var score = s.prio - 10 * Math.abs(age - st.focal);
+    if (!best || score > best.score){ best = {score:score, s:s, age:age}; }
+  }
+  return best;
+}
+function scenFor(p, i){ return matchStage(byOf(p), STAGES[i]); }
+function stripEvents(birthY, st){
+  var out = [];
+  for (var i=0;i<SCEN.length;i++){ var s = SCEN[i]; var age = s.yr - birthY; if (age >= st.a0 && age <= st.a1) out.push({s:s, age:age}); }
+  out.sort(function(a,b){ return (a.s.yr - b.s.yr) || (a.age - b.age); });
+  return out;
+}
+
+/* ───────── 지표 · 성향 ───────── */
+function statsOf(p, run){
+  var st = {st:BASE, ch:BASE, co:BASE, we:BASE};
+  for (var i=0;i<6;i++){
+    var ci = run.choices[i]; if (ci == null) continue;
+    var ch = scenFor(p, i).s.choices[ci];
+    for (var j=0;j<4;j++){ var k = SK[j]; st[k] = Math.max(0, Math.min(100, st[k] + ch.d[j])); }
+  }
+  return st;
+}
+function alignOf(p, ch){
+  var z = zOf(p); var sig = [];
+  if (p.mbti) sig.push({k:'MBTI', v:p.mbti, hit: ch.mb.split('').some(function(x){ return p.mbti.indexOf(x) >= 0; })});
+  if (p.blood && p.blood !== 'none') sig.push({k:'혈액형', v:p.blood+'형', hit: (ch.bl || []).indexOf(p.blood) >= 0});
+  if (z) sig.push({k:'별자리', v:z.name, hit: (ch.zo || []).indexOf(z.el) >= 0});
+  var n = sig.length, h = 0;
+  sig.forEach(function(x){ if (x.hit) h++; });
+  var level = h === 0 ? 'none' : (h*2 >= n ? 'full' : 'half');
+  return {sig:sig, n:n, h:h, level:level};
+}
+function alignStatsOf(p, run){
+  var score = 0, answered = 0, full = 0, half = 0, none = 0;
+  for (var i=0;i<6;i++){
+    var ci = run.choices[i]; if (ci == null) continue;
+    var a = alignOf(p, scenFor(p, i).s.choices[ci]);
+    answered++; if (a.level === 'full'){ full++; score += 1; } else if (a.level === 'half'){ half++; score += 0.5; } else none++;
+  }
+  return {rate: answered ? Math.round(score / answered * 100) : 0, answered:answered, full:full, half:half, none:none};
+}
+function archOf(st){
+  var arr = SK.map(function(k){ return {k:k, v:st[k]}; }).sort(function(a,b){ return b.v - a.v; });
+  var max = arr[0].v, min = arr[3].v, gap = arr[0].v - arr[1].v;
+  if (max - min <= 8) return {title:'팔색조 균형형', sub:'어느 지표도 굽히지 않고 반듯하게 걸은 사람', kw:['균형','지혜']};
+  if (gap >= 15) return ARCH_SOLO[arr[0].k];
+  var pair = [arr[0].k, arr[1].k].sort(function(a,b){ return SK.indexOf(a) - SK.indexOf(b); }).join('+');
+  return ARCH_PAIR[pair] || ARCH_SOLO[arr[0].k];
+}
+function keywordsOf(p, run, arch){
+  var best = null;
+  for (var i=0;i<6;i++){ var ci = run.choices[i]; if (ci == null) continue; var m = scenFor(p, i); if (!best || m.s.prio > best.s.prio) best = m; }
+  var out = arch.kw.slice();
+  if (best) best.s.kw.forEach(function(k){ if (out.indexOf(k) < 0) out.push(k); });
+  return out.slice(0, 4);
+}
+
+/* ───────── 경로(런) ───────── */
+function letterOf(i){ var s = '', n = i + 1; while (n > 0){ n--; s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26); } return s; }
+function newRun(p){
+  var idx = p.runs.length;
+  var r = {id:'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), label:'경로 ' + letterOf(idx), choices:[null,null,null,null,null,null], savepoint:0, done:false, createdAt:Date.now(), updatedAt:Date.now(), fork:null};
+  p.runs.push(r); p.activeRunId = r.id; p.updatedAt = Date.now();
+  return r;
+}
+function findRun(p, id){ if (!p) return null; for (var i=0;i<p.runs.length;i++) if (p.runs[i].id === id) return p.runs[i]; return null; }
+function activeRunOf(p){ if (!p) return null; var r = findRun(p, p.activeRunId); return r || p.runs[p.runs.length-1] || null; }
+function ensureRun(p){ var r = activeRunOf(p); if (!r) r = newRun(p); return r; }
+function activeProfile(){ return ui.activeName ? (db.profiles[ui.activeName] || null) : null; }
+
+/* ───────── 화면 전환 ───────── */
+var SCREENS = ['opening-screen','screen-profiles','screen-game','screen-map','screen-ending'];
+function show(id){
+  SCREENS.forEach(function(s){ $(s).classList.toggle('active', s === id); });
+  document.body.setAttribute('data-screen', id);
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function applyWide(){
+  if (window.innerWidth >= 900) document.documentElement.setAttribute('data-wide','');
+  else document.documentElement.removeAttribute('data-wide');
+}
+
+/* ───────── 오프닝 ───────── */
+function renderOpening(){
+  var p = activeProfile();
+  if (!p){
+    var names = Object.keys(db.profiles);
+    if (names.length){
+      names.sort(function(a,b){ return (db.profiles[b].updatedAt || 0) - (db.profiles[a].updatedAt || 0); });
+      p = db.profiles[names[0]]; ui.activeName = p.name;
+    }
+  }
+  var bc = $('btnContinue'), bs = $('btnStart');
+  if (p){
+    var r = ensureRun(p);
+    $('continueLabel').textContent = p.name + ' · ' + (r.savepoint >= 6 ? '결과 보기 (' + r.label + ')' : (r.savepoint + 1) + '단계 ' + STAGES[r.savepoint].name);
+    bc.hidden = false;
+    bs.classList.remove('btn-gold'); bs.classList.add('btn-ghost');
+    bs.textContent = '🧭 다른 플레이어 · 새 길';
+  } else {
+    bc.hidden = true;
+    bs.classList.add('btn-gold'); bs.classList.remove('btn-ghost');
+    bs.textContent = '🧭 새 길 시작하기';
+  }
+  show('opening-screen');
+}
+function resumeActive(){
+  var p = activeProfile();
+  if (!p){ openProfiles(); return; }
+  var r = ensureRun(p);
+  cursor = r.savepoint >= 6 ? 6 : r.savepoint;
+  if (cursor >= 6) renderEnding(); else renderGame();
+}
+
+/* ───────── 프로필 화면 ───────── */
+function renderFormBits(){
+  Array.prototype.forEach.call($('bloodRow').children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-blood') === formBlood ? 'true' : 'false'); });
+  renderMbtiGrid();
+}
+function renderMbtiGrid(){
+  var types = MBTI_ORDER;
+  $('mbtiGrid').innerHTML = types.map(function(t){
+    return '<button type="button" class="mbti-btn" data-mbti="' + t + '" aria-pressed="' + (formMbti === t) + '">' + t + '</button>';
+  }).join('');
+  $('mbtiSel').textContent = formMbti ? ('선택한 유형: ' + formMbti + ' · ' + MBTI_INFO[formMbti][0]) : '아직 선택하지 않았어요 (재미로 보는 성향 반응에 쓰여요).';
+}
+function onBirthInput(){
+  var v = $('inpBirth').value, box = $('zodiacBox');
+  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)){ box.hidden = true; return; }
+  var y = parseInt(v.slice(0,4), 10);
+  if (y < 1940 || y > 2020){ box.hidden = true; return; }
+  var a = v.split('-'); var z = zodiacMD(+a[1], +a[2]);
+  $('zodiacMain').textContent = z.sign + ' ' + z.name + ' · ' + ELN[z.el] + ' · 2026년 현재 만 ' + fullAge(v) + '세';
+  var rows = '';
+  for (var i=0;i<6;i++){
+    var m = matchStage(y, STAGES[i]);
+    rows += '<div class="ap-row"><b>' + (i+1) + ' ' + esc(STAGES[i].name) + '</b><span>' + esc(m.s.yrLabel || (m.s.yr + '년')) + ' · ' + m.age + '세 · ' + esc(m.s.era) + '</span></div>';
+  }
+  $('agePreview').innerHTML = '<div class="ap-title">나이 여정 미리보기 (생년월일로 자동 계산)</div>' + rows;
+  box.hidden = false;
+}
+function renderSavedList(){
+  var names = Object.keys(db.profiles);
+  $('savedCount').textContent = names.length ? names.length + '명' : '';
+  $('savedEmpty').hidden = names.length > 0;
+  names.sort(function(a,b){ return (db.profiles[b].updatedAt || 0) - (db.profiles[a].updatedAt || 0); });
+  $('savedList').innerHTML = names.map(function(n){
+    var p = db.profiles[n]; var z = zOf(p); var r = activeRunOf(p);
+    var status = !r ? '' : (r.savepoint >= 6 ? ' · ✓ 완주 ' + r.label : ' · ' + r.savepoint + '/6 ' + STAGES[Math.min(r.savepoint,5)].name);
+    return '<div class="saved-item">' +
+      '<button type="button" class="chip-main" data-load="' + esc(n) + '"><div class="chip-name">' + esc(n) + '</div><div class="chip-meta">' + byOf(p) + '년생' + (z ? ' · ' + z.sign + ' ' + z.name : '') + (p.blood && p.blood !== 'none' ? ' · ' + p.blood + '형' : '') + (p.mbti ? ' · ' + p.mbti : '') + ' · 경로 ' + p.runs.length + '개' + status + '</div></button>' +
+      '<button type="button" class="chip-icon" data-edit="' + esc(n) + '" aria-label="' + esc(n) + ' 수정">✏️</button>' +
+      '<button type="button" class="chip-icon" data-del="' + esc(n) + '" aria-label="' + esc(n) + ' 삭제">🗑️</button>' +
+    '</div>';
+  }).join('');
+}
+function updateNameMatch(){
+  var v = $('inpName').value.trim();
+  var btn = $('nameMatch');
+  if (!editingName && v && db.profiles[v]){ btn.textContent = '⚡ ‘' + v + '’ 저장된 플레이어 불러오기'; btn.hidden = false; btn.setAttribute('data-match', v); }
+  else { btn.hidden = true; btn.removeAttribute('data-match'); }
+}
+function resetForm(){
+  editingName = null; $('inpName').value = ''; $('inpBirth').value = ''; formBlood = 'none'; formMbti = '';
+  $('zodiacBox').hidden = true; $('profErr').textContent = '';
+  $('formTitle').textContent = '🧭 새 플레이어 등록';
+  $('btnSaveProfile').textContent = '저장하고 이 길을 걷기 →';
+  $('btnCancelEdit').hidden = true;
+  renderFormBits(); updateNameMatch();
+}
+function openProfiles(){
+  show('screen-profiles');
+  resetForm(); renderSavedList();
+}
+function startEdit(name){
+  var p = db.profiles[name]; if (!p) return;
+  editingName = name;
+  $('inpName').value = p.name; $('inpBirth').value = p.birth; formBlood = p.blood || 'none'; formMbti = p.mbti || '';
+  $('formTitle').textContent = '✏️ 플레이어 수정 — ' + p.name;
+  $('btnSaveProfile').textContent = '수정 저장';
+  $('btnCancelEdit').hidden = false;
+  $('profErr').textContent = '';
+  renderFormBits(); onBirthInput(); updateNameMatch();
+  try{ $('formCard').scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){}
+}
+function loadProfile(name){
+  var p = db.profiles[name]; if (!p) return;
+  ui.activeName = name; save();
+  var r = ensureRun(p);
+  cursor = r.savepoint >= 6 ? 6 : r.savepoint;
+  if (cursor >= 6) renderEnding(); else renderGame();
+}
+function saveProfile(){
+  var name = $('inpName').value.trim(); var birth = $('inpBirth').value;
+  var err = '';
+  if (!name) err = '이름을 입력해 주세요.';
+  else if (name.length > 12) err = '이름은 12자까지 저장할 수 있어요.';
+  if (!err){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birth)) err = '생년월일을 선택해 주세요.';
+    else {
+      var y = parseInt(birth.slice(0,4), 10), a = birth.split('-').map(Number);
+      var ok = y >= 1940 && y <= 2020 && a[1] >= 1 && a[1] <= 12 && a[2] >= 1 && a[2] <= 31;
+      if (!ok) err = '1940년~2020년 사이의 생년월일만 넣을 수 있어요.';
+      else {
+        var chk = new Date(y, a[1]-1, a[2]);
+        if (chk.getFullYear() !== y || chk.getMonth() !== a[1]-1 || chk.getDate() !== a[2]) err = '달력에 없는 날짜예요.';
+      }
+    }
+  }
+  if (!err && !editingName && db.profiles[name]) err = '같은 이름이 이미 저장되어 있어요. 목록에서 ✏️를 눌러 수정하거나 다른 이름을 써 주세요.';
+  if (!err && editingName && editingName !== name && db.profiles[name]) err = '그 이름은 이미 다른 플레이어가 쓰고 있어요.';
+  if (err){ $('profErr').textContent = '⚠ ' + err; return; }
+  var wasEdit = !!editingName, p;
+  if (wasEdit){
+    p = db.profiles[editingName];
+    if (editingName !== name){ delete db.profiles[editingName]; if (ui.activeName === editingName) ui.activeName = name; }
+    p.name = name;
+  } else {
+    p = {name:name, birth:birth, blood:formBlood, mbti:formMbti, createdAt:Date.now(), runs:[], activeRunId:null};
+  }
+  p.birth = birth; p.blood = formBlood; p.mbti = formMbti; p.updatedAt = Date.now();
+  if (!Array.isArray(p.runs)) p.runs = [];
+  db.profiles[name] = p; ui.activeName = name;
+  if (!wasEdit) newRun(p);
+  editingName = null; save();
+  var r = ensureRun(p);
+  cursor = r.savepoint >= 6 ? 6 : r.savepoint;
+  if (cursor >= 6) renderEnding(); else renderGame();
+  toast(wasEdit ? (name + ' 프로필을 수정했어요') : (name + ' — 새 길을 시작해요'));
+}
+function deleteProfile(name){
+  delete db.profiles[name];
+  if (ui.activeName === name) ui.activeName = null;
+  save(); renderSavedList(); updateNameMatch();
+  if (editingName === name) resetForm();
+  toast('‘' + name + '’ 프로필을 삭제했어요');
+}
+function resetAll(){
+  db = {profiles:{}}; ui = {activeName:null};
+  try{ localStorage.removeItem(LS_P); localStorage.removeItem(LS_U); }catch(e){}
+  resetForm(); renderSavedList();
+  toast('이 기기의 데이터를 모두 지웠어요');
+}
+
+/* ───────── 게임 화면 ───────── */
+function statBarsHTML(st, di){
+  var h = '';
+  SK.forEach(function(k, j){
+    var m = SM[k]; var d = di ? di[j] : 0;
+    h += '<div class="stat-row">';
+    h += '<span class="stat-name">' + m.i + ' ' + m.n + '</span>';
+    h += '<span class="stat-track"><span class="stat-fill" style="width:' + st[k] + '%;background:linear-gradient(90deg,' + m.c + ')"></span></span>';
+    h += '<span class="stat-val">' + st[k] + '</span>';
+    h += '<span class="delta ' + (d > 0 ? 'up' : (d < 0 ? 'down' : '')) + (di && d !== 0 ? ' show' : '') + '">' + (d > 0 ? '+' + d : (d < 0 ? String(d) : '')) + '</span>';
+    h += '</div>';
+  });
+  return h;
+}
+function renderGame(){
+  var p = activeProfile();
+  if (!p){ openProfiles(); return; }
+  var run = ensureRun(p);
+  if (cursor >= 6) { renderEnding(); return; }
+  show('screen-game');
+  var stg = STAGES[cursor];
+  var m = matchStage(byOf(p), stg);
+  var s = m.s, age = m.age;
+  var chosen = run.choices[cursor];
+  var answered = chosen != null;
+  var z = zOf(p);
+
+  $('gameWho').innerHTML = '<div class="who-line"><b>' + esc(p.name) + '</b>' + (p.mbti ? ' <span>' + p.mbti + '</span>' : '') + '</div>' +
+    '<div class="who-sub">' + esc(run.label) + (run.fork ? ' ↳분기' : '') + ' · ' + (cursor + 1) + '/6' + (answered ? ' 완료' : '') + '</div>';
+
+  var pb = '';
+  for (var i=0;i<6;i++){
+    var cls = i < run.savepoint ? 'on' : (i === cursor ? 'cur' : '');
+    pb += '<i class="' + cls + '"></i>';
+  }
+  $('pbar').innerHTML = pb;
+
+  var yrTxt = s.yrLabel || (s.yr + '년');
+  var strip = stripEvents(byOf(p), stg).slice(0, 6).map(function(e){
+    return '<span class="era-chip' + (e.s.future ? ' future' : '') + '">' + esc(e.s.yrLabel || (e.s.yr + '년')) + ' · ' + e.age + '세 · ' + esc(e.s.era) + (e.s.future ? ' (가상)' : '') + '</span>';
+  }).join('');
+
+  var html = '';
+  html += '<div class="stage-kicker">' + (cursor + 1) + '단계 · ' + esc(stg.name) + ' (' + esc(stg.ages) + ')</div>';
+  html += '<div class="stage-meta"><span class="stage-year">' + esc(yrTxt) + '</span><span class="age-badge">당시 ' + age + '세</span><span class="era-badge">' + esc(s.era) + '</span>' + (s.future ? '<span class="future-badge">가상 미래 시나리오</span>' : '') + '</div>';
+  html += '<h2 class="stage-title">' + esc(s.title) + '</h2>';
+  html += '<p class="stage-story">' + esc(s.story) + '</p>';
+  if (strip) html += '<div class="era-strip"><span class="era-strip-lbl">그 시기 장면</span>' + strip + '</div>';
+  html += '<p class="stage-q">' + esc(s.q) + '</p>';
+
+  if (run.fork && run.fork.choices && run.fork.choices[cursor] != null && !answered){
+    var pci = run.fork.choices[cursor];
+    html += '<p class="fork-note">↩ ' + esc(run.fork.label) + '에서는 이 단계에 ‘' + LETTERS[pci] + ' — ' + esc(scenFor(p, cursor).s.choices[pci].t) + '’을(를) 골랐어요. 이번엔 다른 길을 골라 보세요.</p>';
+  }
+
+  var chs = '';
+  s.choices.forEach(function(c, idx){
+    var cls = 'choice' + (answered && idx === chosen ? ' picked' : '') + (answered && idx !== chosen ? ' dim' : '');
+    chs += '<button type="button" class="' + cls + '" data-choice="' + idx + '"' + (answered ? ' disabled' : '') + '><span class="ci">' + LETTERS[idx] + '</span><span class="ct">' + esc(c.t) + '</span></button>';
+  });
+  html += '<div class="choices" id="choices">' + chs + '</div>';
+
+  if (answered){
+    var ch = s.choices[chosen];
+    var al = alignOf(p, ch);
+    html += '<div class="result-box" id="traitFeedback">';
+    html += '<div class="trait-head"><span>🧬 재미로 보는 성향 반응</span><span class="trait-level ' + al.level + '">' + LEVEL_TXT[al.level] + '</span></div>';
+    html += '<div class="sig-row">' + al.sig.map(function(x){ return '<span class="sig ' + (x.hit ? 'hit' : 'miss') + '">' + esc(x.k) + ' ' + esc(x.v) + ' ' + (x.hit ? '✓' : '✗') + '</span>'; }).join('') + '</div>';
+    html += '<p class="trait-line">' + esc(LEVEL_LINE[al.level]) + '</p>';
+    html += '<p class="ripple">🌊 <b>시대의 파문</b> — ' + esc(ch.ripple.replace('{yr}', s.yr).replace('{age}', age)) + '</p>';
+    html += '</div>';
+    html += '<button type="button" class="btn btn-gold next-btn" id="btnNext">' + (cursor === 5 ? '🏁 인생 결산 보기 →' : '다음 단계 →') + '</button>';
+  }
+  $('stageCard').innerHTML = html;
+
+  var di = (answered && lastDelta) ? lastDelta : null;
+  $('statBars').innerHTML = statBarsHTML(statsOf(p, run), di);
+  $('statNote').textContent = answered ? ((cursor + 1) + '단계 반영 · 0~100') : '기준 50 · 0~100';
+}
+function pickChoice(idx){
+  var p = activeProfile(); if (!p) return;
+  var run = activeRunOf(p);
+  if (!run || run.choices[cursor] != null) return;
+  var prev = statsOf(p, run);
+  run.choices[cursor] = idx;
+  run.savepoint = Math.max(run.savepoint, cursor + 1);
+  run.done = run.savepoint >= 6;
+  run.updatedAt = Date.now(); p.updatedAt = Date.now();
+  var now = statsOf(p, run);
+  lastDelta = SK.map(function(k){ return now[k] - prev[k]; });
+  save();
+  renderGame();
+  lastDelta = null;
+  var rb = document.querySelector('.result-box');
+  if (rb){ try{ rb.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }
+}
+
+/* ───────── 타임라인 지도 ───────── */
+function openMap(viewId){
+  var p = activeProfile();
+  if (!p){ openProfiles(); return; }
+  var r = activeRunOf(p);
+  mapViewRunId = viewId || (r ? r.id : null);
+  show('screen-map');
+  renderMap();
+}
+function renderMap(){
+  var p = activeProfile(); if (!p) return;
+  var z = zOf(p);
+  $('mapWho').innerHTML = '<b>' + esc(p.name) + '</b> · ' + byOf(p) + '년생' + (z ? ' · ' + z.sign + ' ' + z.name : '') + (p.blood && p.blood !== 'none' ? ' · ' + p.blood + '형' : '') + (p.mbti ? ' · ' + p.mbti : '') + ' · 경로 ' + p.runs.length + '개';
+  if (!mapViewRunId || !findRun(p, mapViewRunId)){ var ar = activeRunOf(p); mapViewRunId = ar ? ar.id : null; }
+  var vr = findRun(p, mapViewRunId);
+  if (!vr){ var nr = ensureRun(p); vr = nr; mapViewRunId = nr.id; }
+
+  $('routeChips').innerHTML = p.runs.map(function(r){
+    var done = r.savepoint >= 6;
+    return '<button type="button" class="rchip" data-run="' + r.id + '" aria-pressed="' + (r.id === mapViewRunId) + '">' + esc(r.label) + ' · ' + (done ? '✓ 완주' : Math.min(r.savepoint, 6) + '/6 진행') + (r.fork ? ' · ↳분기' : '') + '</button>';
+  }).join('');
+
+  var acts = '';
+  if (vr.savepoint >= 6) acts += '<button type="button" class="btn btn-gold btn-sm" data-act="viewEnding">🏁 ' + esc(vr.label) + ' 결산 카드</button>';
+  else acts += '<button type="button" class="btn btn-gold btn-sm" data-act="continueView">▶ ' + esc(vr.label) + ' 이어하기</button>';
+  acts += '<button type="button" class="btn btn-ghost btn-sm" data-act="newRoute">🌱 처음부터 새 경로</button>';
+  $('mapActions').innerHTML = acts;
+
+  var html = '';
+  for (var i=0;i<6;i++){
+    var stg = STAGES[i]; var m = matchStage(byOf(p), stg); var s = m.s, age = m.age;
+    var ci = vr.choices[i]; var answered = ci != null;
+    var cls = (answered ? 'done' : 'pending') + (s.future ? ' future' : '');
+    html += '<div class="tl-item ' + cls + '"><span class="tl-dot">' + (i + 1) + '</span>';
+    html += '<div class="tl-head">' + esc(stg.name) + ' <span class="tl-year">' + (answered ? esc(s.yrLabel || (s.yr + '년')) + ' · ' + age + '세 · ' + esc(s.era) : esc(stg.ages)) + '</span></div>';
+    if (answered) html += '<div class="tl-choice">✅ 선택 ' + LETTERS[ci] + ' — ' + esc(s.choices[ci].t) + '</div>';
+    else html += '<div class="tl-pending">아직 걷지 않은 길</div>';
+    html += '<div class="tl-opts">';
+    s.choices.forEach(function(c, j){
+      var state, ocls;
+      if (j === ci){ state = '✅ 이 경로'; ocls = 'chosen'; }
+      else {
+        var explored = false;
+        for (var r=0;r<p.runs.length;r++){ if (p.runs[r].choices[i] === j){ explored = true; break; } }
+        if (explored){ state = '🔁 다른 경로'; ocls = 'explored'; } else { state = '○ 미탐험'; ocls = 'locked'; }
+      }
+      html += '<div class="tl-opt ' + ocls + '"><span class="st">' + state + '</span><span>' + LETTERS[j] + '. ' + esc(c.t) + '</span></div>';
+    });
+    html += '</div>';
+    if (answered) html += '<button type="button" class="tl-jump" data-jump="' + i + '">🔀 ' + (i + 1) + '단계에서 다시 고르기</button>';
+    html += '</div>';
+  }
+  $('timeline').innerHTML = html;
+
+  populateCompare(p, vr);
+  renderCompare(p);
+}
+function populateCompare(p, vr){
+  var optHTML = p.runs.map(function(r){
+    var done = r.savepoint >= 6; var arch = archOf(statsOf(p, r));
+    return '<option value="' + r.id + '">' + esc(r.label + ' · ' + (done ? '완주 · ' + arch.title : Math.min(r.savepoint, 6) + '/6 진행')) + '</option>';
+  }).join('');
+  $('cmpA').innerHTML = optHTML; $('cmpB').innerHTML = optHTML;
+  // 보는 경로(vr)를 기준으로 비교 기본값: B = 보는 경로, A = 그 이전 경로
+  cmpB = vr.id;
+  var idx = p.runs.indexOf(vr);
+  if (idx > 0) cmpA = p.runs[idx - 1].id;
+  else if (p.runs.length > 1) cmpA = p.runs[1].id;
+  else cmpA = cmpB;
+  $('cmpA').value = cmpA; $('cmpB').value = cmpB;
+}
+function renderCompare(p){
+  var ra = findRun(p, cmpA), rb = findRun(p, cmpB);
+  if (!ra || !rb) return;
+  var sa = statsOf(p, ra), sb = statsOf(p, rb);
+  var aa = archOf(sa), ab = archOf(sb);
+  var la = alignStatsOf(p, ra), lb = alignStatsOf(p, rb);
+  function card(r, st, arch, al, tag){
+    return '<div class="cmp-card"><div class="cmp-label">' + tag + ' · ' + esc(r.label) + (r.savepoint >= 6 ? ' · 완주' : ' · ' + r.savepoint + '/6 진행') + '</div>' +
+      '<div class="cmp-title">' + esc(arch.title) + '</div>' +
+      SK.map(function(k){ return '<div class="cmp-stat"><span>' + SM[k].i + ' ' + SM[k].n + '</span><b>' + st[k] + '</b></div>'; }).join('') +
+      '<div class="cmp-stat"><span>🧬 성향 일치율</span><b>' + (al.answered ? al.rate + '%' : '—') + '</b></div></div>';
+  }
+  var deltas = SK.map(function(k){
+    var d = sb[k] - sa[k];
+    return '<div class="cmp-delta"><span>' + SM[k].i + ' ' + SM[k].n + '</span><span class="dtrack"><i class="' + (d >= 0 ? 'up' : 'down') + '" style="width:' + Math.min(100, Math.abs(d) * 4) + '%"></i></span><b class="' + (d > 0 ? 'up' : (d < 0 ? 'down' : '')) + '">' + (d > 0 ? '+' : (d < 0 ? '−' : '')) + Math.abs(d) + '</b></div>';
+  }).join('');
+  var out = '<div class="cmp-grid">' + card(ra, sa, aa, la, 'A') + card(rb, sb, ab, lb, 'B') + '</div>';
+  if (ra.id === rb.id){
+    out += '<p class="hint">같은 경로예요. 다른 경로를 골라 나란히 비교해 보세요.</p>';
+  } else {
+    out += '<div class="cmp-deltas-title">B − A 지표 차이</div>' + deltas;
+    out += '<p class="cmp-verdict">생애 유형: ' + esc(aa.title) + ' → ' + esc(ab.title) + (aa.title === ab.title ? ' (같음)' : '') + '</p>';
+    if (la.answered && lb.answered) out += '<p class="cmp-verdict">성향 일치율: ' + la.rate + '% → ' + lb.rate + '%</p>';
+  }
+  $('compareBox').innerHTML = out;
+}
+function forkFrom(p, src, k){
+  var r = newRun(p);
+  r.choices = src.choices.slice(0, k).concat([null,null,null,null,null,null].slice(k));
+  r.savepoint = k; r.done = false;
+  r.fork = {stage:k, label:src.label, choices:src.choices.slice()};
+  p.activeRunId = r.id; p.updatedAt = Date.now();
+  save();
+  mapViewRunId = r.id; cursor = k;
+  renderGame();
+  toast(r.label + ' — ' + STAGES[k].name + '부터 다시 고르는 길이에요');
+}
+
+/* ───────── 엔딩 ───────── */
+function renderEnding(){
+  var p = activeProfile();
+  if (!p){ openProfiles(); return; }
+  var run = activeRunOf(p);
+  if (!run){ cursor = 0; renderGame(); return; }
+  if (run.savepoint < 6){ cursor = run.savepoint; renderGame(); return; }
+  show('screen-ending');
+  var st = statsOf(p, run), arch = archOf(st), al = alignStatsOf(p, run), kws = keywordsOf(p, run, arch);
+  var idx = p.runs.indexOf(run), prev = null;
+  for (var i=idx-1;i>=0;i--){ if (p.runs[i].savepoint >= 6){ prev = p.runs[i]; break; } }
+  if (!prev){ for (var j=idx+1;j<p.runs.length;j++){ if (p.runs[j].savepoint >= 6){ prev = p.runs[j]; break; } } }
+
+  var h = '';
+  h += '<div class="end-kicker">' + esc(run.label) + ' · 완주' + (run.fork ? ' · ' + esc(run.fork.label) + ' ' + (run.fork.stage + 1) + '단계에서 갈라진 길' : '') + ' · ' + byOf(p) + '년생</div>';
+  h += '<h2 class="end-title">' + esc(arch.title) + '</h2>';
+  h += '<p class="end-sub">' + esc(arch.sub) + '</p>';
+  h += '<div class="end-h">시대 생존 키워드</div><div class="kw-row">' + kws.map(function(k){ return '<span class="kw">' + esc(k) + '</span>'; }).join('') + '</div>';
+  h += '<div class="end-h">4가지 지표</div><div class="end-stats">' + statBarsHTML(st, null) + '</div>';
+  h += '<div class="end-h">성향 일치율 (재미로 보는 성향 반응)</div>' +
+    '<div class="rate-row"><span class="rate-big">' + al.rate + '%</span><span class="rate-sub">성향 일치 ' + al.full + ' · 반반 ' + al.half + ' · 의외 ' + al.none + '</span></div>' +
+    '<div class="rate-track"><span class="rate-fill" style="display:block;width:' + al.rate + '%"></span></div>';
+  h += '<div class="end-h">여섯 갈림길의 기록</div><ul class="journey">';
+  for (var k=0;k<6;k++){
+    var m = scenFor(p, k); var ci = run.choices[k];
+    h += '<li><b>' + (k + 1) + '. ' + esc(STAGES[k].name) + ' · ' + esc(m.s.yrLabel || (m.s.yr + '년')) + ' ' + m.age + '세 — ' + esc(m.s.title) + '</b><br>선택 ' + LETTERS[ci] + ': ' + esc(m.s.choices[ci].t) + '</li>';
+  }
+  h += '</ul>';
+  if (prev){
+    var ps = statsOf(p, prev), pa = archOf(ps);
+    var dd = SK.map(function(k){ var d = st[k] - ps[k]; return SM[k].n + ' ' + (d > 0 ? '+' : '') + d; }).join(' · ');
+    h += '<div class="end-h">이전 경로와 비교 — ' + esc(prev.label) + ' 대비</div><div class="end-cmp">' + esc(dd) + '<br>생애 유형: ' + esc(pa.title) + ' → ' + esc(arch.title) + '</div>';
+  }
+  h += '<p class="disclaimer">⚠️ 재미로 보는 가상 시뮬레이션이며 실제 운명·미래를 예측하지 않습니다. 2026년 이후의 사건은 가상 시나리오예요.<br>🔒 이 기록은 이 기기의 브라우저에만 저장됩니다.</p>';
+  $('endingCard').innerHTML = h;
+}
+function copyText(){
+  var p = activeProfile(), run = activeRunOf(p);
+  var st = statsOf(p, run), arch = archOf(st), al = alignStatsOf(p, run), kws = keywordsOf(p, run, arch), z = zOf(p);
+  var lines = [];
+  lines.push('[인생 갈림길 — ' + run.label + ']');
+  lines.push(p.name + ' · ' + byOf(p) + '년생' + (z ? ' · ' + z.name : '') + (p.blood && p.blood !== 'none' ? ' · ' + p.blood + '형' : '') + (p.mbti ? ' · ' + p.mbti : ''));
+  lines.push('생애 유형: ' + arch.title + ' — ' + arch.sub);
+  lines.push('시대 생존 키워드: ' + kws.join(' · '));
+  lines.push(SK.map(function(k){ return SM[k].n + ' ' + st[k]; }).join(' · '));
+  lines.push('성향 일치율 ' + al.rate + '% (일치 ' + al.full + ' · 반반 ' + al.half + ' · 의외 ' + al.none + ')');
+  for (var i=0;i<6;i++){ var m = scenFor(p, i); var ci = run.choices[i]; lines.push((i + 1) + '. ' + STAGES[i].name + ' ' + m.age + '세 ' + m.s.title + ' — ' + m.s.choices[ci].t); }
+  lines.push('※ 재미로 보는 가상 시뮬레이션이며 실제 운명·미래를 예측하지 않습니다.');
+  return lines.join('\n');
+}
+function doCopy(){
+  var txt = copyText();
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    toast(ok ? '요약을 복사했어요' : '복사가 막혀 있어요. 카드를 길게 눌러 복사해 주세요.');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('요약을 복사했어요'); }, fallback);
+  } else fallback();
+}
+
+/* ───────── 모달 ───────── */
+function openModal(id){ $(id).classList.add('open'); }
+function closeModal(id){ $(id).classList.remove('open'); }
+function openConfirm(title, text, okText, cb){
+  $('confirm-title').textContent = title; $('confirmText').textContent = text; $('btnConfirmOk').textContent = okText;
+  confirmCb = cb; openModal('confirm-modal');
+}
+function closeConfirm(){ closeModal('confirm-modal'); confirmCb = null; }
+
+function openQuiz(){
+  quiz = {i:0, ans:[]};
+  $('mbtiResult').hidden = true; $('mbtiQuizWrap').hidden = false;
+  renderQuiz(); openModal('mbti-modal');
+}
+function renderQuiz(){
+  var q = QUIZ[quiz.i];
+  $('mbtiProgress').textContent = '질문 ' + (quiz.i + 1) + ' / ' + QUIZ.length + ' · E/I · S/N · T/F · J/P';
+  $('mbtiQ').textContent = q.q;
+  $('mbtiOptA').textContent = 'A. ' + q.a;
+  $('mbtiOptB').textContent = 'B. ' + q.b;
+}
+function answerQuiz(which){
+  var q = QUIZ[quiz.i];
+  quiz.ans.push(which === 'a' ? q.al : q.bl);
+  quiz.i++;
+  if (quiz.i >= QUIZ.length) finishQuiz(); else renderQuiz();
+}
+function finishQuiz(){
+  var c = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  quiz.ans.forEach(function(l){ c[l]++; });
+  var t = (c.E >= c.I ? 'E' : 'I') + (c.S >= c.N ? 'S' : 'N') + (c.T >= c.F ? 'T' : 'F') + (c.J >= c.P ? 'J' : 'P');
+  window.__quizType = t;
+  $('mbtiQuizWrap').hidden = true; $('mbtiResult').hidden = false;
+  $('mbtiResultType').textContent = t;
+  $('mbtiResultName').textContent = MBTI_INFO[t][0];
+  $('mbtiResultDesc').textContent = MBTI_INFO[t][1] + ' — 이 유형으로 프로필을 채우면 성향 반응에 반영돼요.';
+  $('mbtiResultAxes').innerHTML = ['EI','SN','TF','JP'].map(function(ax){
+    var a = ax[0], b = ax[1];
+    return '<span class="sig ' + (c[a] > c[b] ? 'hit' : 'miss') + '">' + a + ' ' + c[a] + ' : ' + b + ' ' + c[b] + '</span>';
+  }).join('');
+}
+
+/* ───────── 이벤트 연결 ───────── */
+function wire(){
+  $('btnStart').addEventListener('click', function(){ openProfiles(); });
+  $('btnContinue').addEventListener('click', resumeActive);
+  $('btnRules').addEventListener('click', function(){ openModal('rules-modal'); });
+  $('btnRulesClose').addEventListener('click', function(){ closeModal('rules-modal'); });
+  $('btnGameRules').addEventListener('click', function(){ openModal('rules-modal'); });
+  $('btnProfBack').addEventListener('click', function(){ renderOpening(); });
+
+  $('inpName').addEventListener('input', updateNameMatch);
+  $('inpName').addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){
+      var v = $('inpName').value.trim();
+      if (!editingName && v && db.profiles[v]) loadProfile(v);
+      else saveProfile();
+    }
+  });
+  $('nameMatch').addEventListener('click', function(){ var n = this.getAttribute('data-match'); if (n) loadProfile(n); });
+  $('inpBirth').addEventListener('input', onBirthInput);
+  $('inpBirth').addEventListener('change', onBirthInput);
+  $('bloodRow').addEventListener('click', function(e){
+    var b = e.target.closest('[data-blood]'); if (!b) return;
+    formBlood = b.getAttribute('data-blood'); renderFormBits();
+  });
+  $('mbtiGrid').addEventListener('click', function(e){
+    var b = e.target.closest('[data-mbti]'); if (!b) return;
+    var t = b.getAttribute('data-mbti');
+    formMbti = (formMbti === t) ? '' : t;
+    renderMbtiGrid();
+  });
+  $('btnMbtiQuiz').addEventListener('click', openQuiz);
+  $('mbtiOptA').addEventListener('click', function(){ answerQuiz('a'); });
+  $('mbtiOptB').addEventListener('click', function(){ answerQuiz('b'); });
+  $('btnMbtiClose').addEventListener('click', function(){ closeModal('mbti-modal'); });
+  $('btnMbtiRetry').addEventListener('click', openQuiz);
+  $('btnMbtiApply').addEventListener('click', function(){
+    if (window.__quizType){ formMbti = window.__quizType; renderMbtiGrid(); }
+    closeModal('mbti-modal');
+    toast('MBTI를 ' + formMbti + '(으)로 채웠어요');
+  });
+  $('btnSaveProfile').addEventListener('click', saveProfile);
+  $('btnCancelEdit').addEventListener('click', function(){ resetForm(); });
+  $('btnResetAll').addEventListener('click', function(){
+    openConfirm('이 기기 데이터 전체 초기화', '저장된 플레이어 ' + Object.keys(db.profiles).length + '명의 정보와 모든 게임 기록을 이 브라우저에서 지웁니다. 되돌릴 수 없어요.', '전체 삭제', resetAll);
+  });
+
+  $('savedList').addEventListener('click', function(e){
+    var l = e.target.closest('[data-load]');
+    if (l){ loadProfile(l.getAttribute('data-load')); return; }
+    var ed = e.target.closest('[data-edit]');
+    if (ed){ startEdit(ed.getAttribute('data-edit')); return; }
+    var dl = e.target.closest('[data-del]');
+    if (dl){
+      var n = dl.getAttribute('data-del');
+      openConfirm('플레이어 삭제', '‘' + n + '’의 프로필과 모든 게임 기록(' + ((db.profiles[n] && db.profiles[n].runs.length) || 0) + '개 경로)을 이 브라우저에서 지웁니다. 되돌릴 수 없어요.', '삭제', function(){ deleteProfile(n); });
+    }
+  });
+
+  $('stageCard').addEventListener('click', function(e){
+    var cb = e.target.closest('[data-choice]');
+    if (cb){ pickChoice(parseInt(cb.getAttribute('data-choice'), 10)); return; }
+    if (e.target.closest('#btnNext')){
+      cursor = Math.min(6, cursor + 1);
+      if (cursor >= 6) renderEnding(); else renderGame();
+    }
+  });
+  $('btnGameHome').addEventListener('click', function(){ openProfiles(); });
+  $('btnGameMap').addEventListener('click', function(){ openMap(); });
+
+  $('routeChips').addEventListener('click', function(e){
+    var c = e.target.closest('[data-run]'); if (!c) return;
+    mapViewRunId = c.getAttribute('data-run'); renderMap();
+  });
+  $('mapActions').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var p = activeProfile(); var vr = findRun(p, mapViewRunId);
+    var act = b.getAttribute('data-act');
+    if (act === 'viewEnding' && vr){ p.activeRunId = vr.id; save(); cursor = 6; renderEnding(); }
+    else if (act === 'continueView' && vr){ p.activeRunId = vr.id; save(); cursor = Math.min(vr.savepoint, 5); renderGame(); }
+    else if (act === 'newRoute'){ newRun(p); save(); cursor = 0; renderGame(); toast('새 경로를 시작해요'); }
+  });
+  $('timeline').addEventListener('click', function(e){
+    var j = e.target.closest('[data-jump]'); if (!j) return;
+    var p = activeProfile(); var vr = findRun(p, mapViewRunId); if (!vr) return;
+    var k = parseInt(j.getAttribute('data-jump'), 10);
+    openConfirm('여기서 다시 고르기', (k + 1) + '단계(' + STAGES[k].name + ')로 돌아가 다른 선택을 해 볼까요?\n지금 ' + vr.label + '은(는) 그대로 저장되고, 이전 선택이 유지된 새 경로가 만들어져요.', '다른 길 고르기', function(){ forkFrom(p, vr, k); });
+  });
+  $('cmpA').addEventListener('change', function(){ cmpA = this.value; renderCompare(activeProfile()); });
+  $('cmpB').addEventListener('change', function(){ cmpB = this.value; renderCompare(activeProfile()); });
+  $('btnMapBack').addEventListener('click', function(){
+    var p = activeProfile(); var r = activeRunOf(p);
+    if (!r){ openProfiles(); return; }
+    cursor = r.savepoint >= 6 ? 6 : r.savepoint;
+    if (cursor >= 6) renderEnding(); else renderGame();
+  });
+
+  $('btnEndHome').addEventListener('click', function(){ openProfiles(); });
+  $('btnJump').addEventListener('click', function(){ openMap(); });
+  $('btnCopy').addEventListener('click', doCopy);
+  $('btnNewRoute').addEventListener('click', function(){
+    var p = activeProfile(); if (!p) return;
+    newRun(p); save(); cursor = 0; renderGame(); toast('처음부터 새 경로를 시작해요');
+  });
+  $('btnEndMap').addEventListener('click', function(){ openMap(); });
+
+  $('btnConfirmCancel').addEventListener('click', closeConfirm);
+  $('btnConfirmOk').addEventListener('click', function(){ var cb = confirmCb; closeConfirm(); if (cb) cb(); });
+
+  ['rules-modal','mbti-modal','confirm-modal'].forEach(function(id){
+    $(id).addEventListener('click', function(e){
+      if (e.target !== this) return;
+      if (id === 'confirm-modal') closeConfirm(); else closeModal(id);
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ closeConfirm(); closeModal('rules-modal'); closeModal('mbti-modal'); }
+  });
+  window.addEventListener('resize', applyWide);
+}
+
+function init(){
+  load();
+  applyWide();
+  renderMbtiGrid();
+  renderSavedList();
+  wire();
+  renderOpening();
+}
+init();
+})();
+</script>
+
+<!-- PWA_HOME_BEGIN -->
+<style id="pwa-home-style">
+#pwa-home-tab{position:fixed !important;left:0 !important;top:50% !important;transform:translateY(-50%) !important;z-index:2147483646 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;width:46px !important;min-width:46px !important;height:54px !important;min-height:54px !important;padding:4px 0 !important;margin:0 !important;box-sizing:border-box !important;background:rgba(15,23,42,.72) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.45) !important;border-left:0 !important;border-radius:0 14px 14px 0 !important;text-decoration:none !important;font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif !important;font-size:12px !important;font-weight:700 !important;line-height:1 !important;text-align:center !important;box-shadow:0 2px 10px rgba(0,0,0,.35) !important;touch-action:manipulation !important;-webkit-tap-highlight-color:transparent !important;opacity:.82 !important;transition:opacity .15s ease,background .15s ease !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;}
+#pwa-home-tab:hover,#pwa-home-tab:focus-visible,#pwa-home-tab:active{opacity:1 !important;background:rgba(15,23,42,.94) !important;}
+#pwa-home-tab:focus-visible{outline:2px solid #ffb020 !important;outline-offset:1px !important;}
+#pwa-home-tab .pwa-home-ico{font-size:20px !important;line-height:1 !important;display:block !important;}
+#pwa-home-tab .pwa-home-lbl{font-size:12px !important;line-height:1 !important;letter-spacing:.2px !important;display:block !important;}
+</style>
+<a id="pwa-home-tab" href="../index.html" aria-label="미니앱 허브 홈으로 돌아가기" title="홈으로 돌아가기" onclick="event.stopPropagation();"><span class="pwa-home-ico" aria-hidden="true">🏠</span><span class="pwa-home-lbl">홈</span></a>
+<!-- PWA_HOME_END -->
+</body>
+</html>
