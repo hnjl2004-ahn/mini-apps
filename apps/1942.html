@@ -35,7 +35,6 @@
             height: 100vh;
             height: 100dvh;
             overflow: hidden;
-            padding-bottom: env(safe-area-inset-bottom);
             overscroll-behavior-y: none;
             background-image: radial-gradient(circle at center, #13223d 0%, #05080f 100%);
         }
@@ -47,9 +46,8 @@
             flex-direction: column;
             width: 100%;
             max-width: 540px;
-            height: calc(100vh - env(safe-area-inset-bottom));
-            height: calc(100dvh - env(safe-area-inset-bottom));
-            max-height: calc(880px - env(safe-area-inset-bottom));
+            height: 100%;
+            max-height: 880px;
             background: #101522;
             border: 3px solid var(--cabinet-border);
             border-radius: 16px;
@@ -125,6 +123,7 @@
         #canvas-wrapper {
             position: relative;
             flex: 1;
+            min-height: 0;
             width: 100%;
             background: #003875;
             overflow: hidden;
@@ -301,8 +300,9 @@
             display: flex;
             justify-content: space-between;
             align-items: stretch;
-            padding: 8px 4px 2px 4px;
+            padding: 8px 4px max(env(safe-area-inset-bottom, 0px), 40px) 4px;
             gap: 8px;
+            touch-action: none;
         }
 
         #touch-trackpad {
@@ -381,8 +381,50 @@
 
         .action-box {
             display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
             gap: 6px;
         }
+
+        .action-row {
+            display: flex;
+            gap: 6px;
+            align-items: stretch;
+        }
+
+        /* 컴팩트 수동/자동 발사 모드 토글 (기본 수동) */
+        .auto-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 44px;
+            min-height: 44px;
+            padding: 0 8px;
+            border-radius: 12px;
+            border: 2px solid #445887;
+            background: linear-gradient(180deg, #1b2742 0%, #0f1628 100%);
+            color: #e2e8f0;
+            font-family: Pretendard, sans-serif;
+            font-weight: 900;
+            font-size: 12px;
+            line-height: 1;
+            white-space: nowrap;
+            box-shadow: 0 3px 0 #0b0f19;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .auto-toggle .auto-ico { font-size: 13px; }
+        .auto-toggle b { font-size: 13px; color: #ffcf7a; margin-left: 3px; }
+        .auto-toggle.manual { border-color: rgba(255, 179, 71, 0.75); }
+        .auto-toggle.on {
+            border-color: var(--neon-cyan);
+            background: linear-gradient(180deg, #0c3a58 0%, #082238 100%);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.3), 0 3px 0 #0b0f19;
+            color: #e6fbff;
+        }
+        .auto-toggle.on b { color: var(--neon-green); }
+        .auto-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0f19; }
 
         .act-btn {
             height: 66px;
@@ -455,7 +497,7 @@
         }
         .nav-secondary-btn:active { transform: translateY(2px); }
         #nav-toast {
-            position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
+            position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom, 0px), 40px) + 124px);
             transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 32px);
             background: rgba(10, 16, 30, 0.96); color: #fff;
             font-family: Pretendard, sans-serif; font-weight: 800; font-size: 14.5px; line-height: 1.3;
@@ -559,9 +601,12 @@
             <div class="trackpad-sub">터치 위치 무관 · 상하좌우 상대 이동</div>
         </div>
         <div class="action-box">
-            <button id="t-bomb" class="t-btn act-btn btn-bomb"><span>폭탄</span><span class="sub-k">[Q]</span></button>
-            <button id="t-roll" class="t-btn act-btn btn-roll"><span>회전</span><span class="sub-k">[S]</span></button>
-            <button id="t-fire" class="t-btn act-btn btn-fire"><span>발사</span><span class="sub-k">[A]</span></button>
+            <button id="t-auto" class="auto-toggle manual" type="button" aria-label="총알 발사 모드 수동/자동 전환" aria-pressed="false" title="발사 모드 전환 (수동/자동)"><span class="auto-ico">🔥</span>발사 <b>수동</b></button>
+            <div class="action-row">
+                <button id="t-bomb" class="t-btn act-btn btn-bomb"><span>폭탄</span><span class="sub-k">[Q]</span></button>
+                <button id="t-roll" class="t-btn act-btn btn-roll"><span>회전</span><span class="sub-k">[S]</span></button>
+                <button id="t-fire" class="t-btn act-btn btn-fire"><span>발사</span><span class="sub-k">[A]</span></button>
+            </div>
         </div>
     </div>
 </div>
@@ -823,6 +868,10 @@ const STATE = {
 let gameState = STATE.MENU;
 let score = 0;
 let highScore = parseInt(localStorage.getItem('1942_highscore_kr') || '30000', 10);
+// 총알 발사 모드: 수동(기본) / 자동 — 저장값이 없으면 수동
+const AUTO_FIRE_KEY = 'arcade_1942_autofire_v1';
+let autoFire = false;
+try { autoFire = localStorage.getItem(AUTO_FIRE_KEY) === '1'; } catch (_) {}
 let stage = 1;
 let lives = 3;
 let rollsLeft = 3; // 공중제비 회피 잔여 횟수 (S키)
@@ -979,8 +1028,8 @@ class PlayerPlane {
         this.x = Math.max(marginX, Math.min(W - marginX, this.x));
         this.y = Math.max(40, Math.min(H - 32, this.y));
 
-        // A키 또는 마우스/터치 발사
-        if (input.fire && this.shootCooldown === 0 && this.rollTimer === 0) {
+        // 발사: 수동 모드에서는 발사 버튼·A/Space·마우스 클릭을 누르는 동안만, 자동 모드에서는 PLAYING 동안 계속 발사
+        if ((input.fire || autoFire) && this.shootCooldown === 0 && this.rollTimer === 0) {
             this.fire();
         }
     }
@@ -2032,11 +2081,19 @@ window.addEventListener('mouseup', (e) => {
 
 // 모바일/태블릿 상대 드래그(Relative Scroll) 이동 헬퍼
 // 터치한 위치로 비행기가 순간이동하지 않고, 기존 비행기 위치를 유지한 채 드래그 변화량(Delta)만큼만 이동
-function bindRelativeTouchArea(el, autoFireOnTouch = false) {
+const TOUCH_SCROLL_GAIN = 1.2;
+function clampPlayerToScreen(p) {
+    const marginX = p.wingmen > 0 ? 42 : 22;
+    p.x = Math.max(marginX, Math.min(W - marginX, p.x));
+    p.y = Math.max(40, Math.min(H - 32, p.y));
+}
+function bindRelativeTouchArea(el) {
     if (!el) return;
     let activeTouchId = null;
     let lastX = null;
     let lastY = null;
+    let scaleX = 1;
+    let scaleY = 1;
 
     el.addEventListener('touchstart', (e) => {
         if (e.changedTouches.length === 0) return;
@@ -2049,11 +2106,14 @@ function bindRelativeTouchArea(el, autoFireOnTouch = false) {
             activeTouchId = t.identifier;
             lastX = t.clientX;
             lastY = t.clientY;
+            const canvasRect = canvas.getBoundingClientRect();
+            const refW = canvasRect.width || 360;
+            const refH = canvasRect.height || 520;
+            scaleX = (W / refW) * TOUCH_SCROLL_GAIN;
+            scaleY = (H / refH) * TOUCH_SCROLL_GAIN;
             el.classList.add('active-touch');
         }
-        if (autoFireOnTouch) {
-            input.fire = true;
-        }
+        // 수동 모드에서는 캔버스·트랙패드를 스크롤해도 발사되지 않는다 (자동 모드는 update에서 연사)
     }, { passive: false });
 
     el.addEventListener('touchmove', (e) => {
@@ -2062,21 +2122,15 @@ function bindRelativeTouchArea(el, autoFireOnTouch = false) {
         for (let i = 0; i < e.changedTouches.length; i++) {
             const t = e.changedTouches[i];
             if (t.identifier === activeTouchId) {
-                const canvasRect = canvas.getBoundingClientRect();
-                const refW = canvasRect.width || 360;
-                const refH = canvasRect.height || 520;
-                const scaleX = (W / refW) * 1.25;
-                const scaleY = (H / refH) * 1.25;
-
                 const dx = (t.clientX - lastX) * scaleX;
                 const dy = (t.clientY - lastY) * scaleY;
                 lastX = t.clientX;
                 lastY = t.clientY;
 
                 if (player && gameState === STATE.PLAYING) {
-                    const marginX = player.wingmen > 0 ? 42 : 22;
-                    player.x = Math.max(marginX, Math.min(W - marginX, player.x + dx));
-                    player.y = Math.max(40, Math.min(H - 32, player.y + dy));
+                    player.x += dx;
+                    player.y += dy;
+                    clampPlayerToScreen(player);
                 }
                 break;
             }
@@ -2090,9 +2144,6 @@ function bindRelativeTouchArea(el, autoFireOnTouch = false) {
                 lastX = null;
                 lastY = null;
                 el.classList.remove('active-touch');
-                if (autoFireOnTouch) {
-                    input.fire = false;
-                }
                 break;
             }
         }
@@ -2102,9 +2153,9 @@ function bindRelativeTouchArea(el, autoFireOnTouch = false) {
     el.addEventListener('touchcancel', releaseTouch, { passive: false });
 }
 
-// 메인 화면과 하단 전용 트랙패드 모두 상대 스크롤 이동 지원 (화면 터치 시에는 자동 사격 동시 지원)
-bindRelativeTouchArea(canvas, true);
-bindRelativeTouchArea(document.getElementById('touch-trackpad'), false);
+// 메인 화면과 하단 전용 트랙패드 모두 상대 스크롤 이동 지원 (방향 버튼 없음)
+bindRelativeTouchArea(canvas);
+bindRelativeTouchArea(document.getElementById('touch-trackpad'));
 
 // 키보드 이벤트 (방향키 이동 + A 발사 + S 회전 + Q 폭탄 + P 일시정지)
 window.addEventListener('keydown', (e) => {
@@ -2124,6 +2175,11 @@ window.addEventListener('keydown', (e) => {
             return;
         }
         input.fire = true;
+    }
+    // Space 키: 수동 발사
+    if (e.code === 'Space') {
+        e.preventDefault();
+        if (gameState === STATE.PLAYING) input.fire = true;
     }
 
     // S 키: 공중제비 회피 (루프)
@@ -2161,7 +2217,7 @@ window.addEventListener('keyup', (e) => {
     if (e.code === 'ArrowRight') input.right = false;
     if (e.code === 'ArrowUp') input.up = false;
     if (e.code === 'ArrowDown') input.down = false;
-    if (e.code === 'KeyA' || e.key === 'a' || e.key === 'A') input.fire = false;
+    if (e.code === 'KeyA' || e.key === 'a' || e.key === 'A' || e.code === 'Space') input.fire = false;
 });
 
 const fireBtnEl = document.getElementById('t-fire');
@@ -2178,6 +2234,34 @@ document.getElementById('t-roll').addEventListener('click', () => {
 document.getElementById('t-bomb').addEventListener('click', () => {
     if (gameState === STATE.PLAYING && player) player.triggerBomb();
 });
+
+// 발사 모드(수동/자동) 토글 — 기본 수동, 선택값은 localStorage에 저장
+const autoBtnEl = document.getElementById('t-auto');
+function refreshAutoBtn() {
+    if (!autoBtnEl) return;
+    autoBtnEl.classList.toggle('on', autoFire);
+    autoBtnEl.classList.toggle('manual', !autoFire);
+    autoBtnEl.setAttribute('aria-pressed', autoFire ? 'true' : 'false');
+    autoBtnEl.innerHTML = autoFire
+        ? '<span class="auto-ico">🔁</span>발사 <b>자동</b>'
+        : '<span class="auto-ico">🔥</span>발사 <b>수동</b>';
+}
+function setAutoFire(on, save) {
+    autoFire = !!on;
+    if (save) {
+        try { localStorage.setItem(AUTO_FIRE_KEY, autoFire ? '1' : '0'); } catch (_) {}
+    }
+    refreshAutoBtn();
+}
+if (autoBtnEl) {
+    autoBtnEl.addEventListener('click', () => {
+        setAutoFire(!autoFire, true);
+        navToast(autoFire
+            ? '발사 모드: 자동 — 버튼을 누르지 않아도 계속 발사합니다'
+            : '발사 모드: 수동 — 발사 버튼을 누르는 동안만 발사합니다');
+    });
+}
+refreshAutoBtn();
 
 // UI 버튼
 document.getElementById('btn-start').addEventListener('click', startNewGame);

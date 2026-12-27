@@ -38,7 +38,6 @@
             height: 100vh;
             height: 100dvh;
             overflow: hidden;
-            padding-bottom: env(safe-area-inset-bottom);
             overscroll-behavior-y: none;
             background-image: radial-gradient(circle at center, #182242 0%, #05070f 100%);
         }
@@ -50,9 +49,8 @@
             flex-direction: column;
             width: 100%;
             max-width: 520px;
-            height: calc(100vh - env(safe-area-inset-bottom));
-            height: calc(100dvh - env(safe-area-inset-bottom));
-            max-height: calc(880px - env(safe-area-inset-bottom));
+            height: 100%;
+            max-height: 880px;
             background: var(--cabinet-bg);
             border: 3px solid var(--border-glow);
             border-radius: 16px;
@@ -128,6 +126,7 @@
         #play-stage {
             position: relative;
             flex: 1;
+            min-height: 0;
             width: 100%;
             background: #070a14;
             border-left: 2px solid #222c4a;
@@ -224,6 +223,8 @@
         #board-wrapper {
             position: relative;
             flex: 1;
+            min-height: 0;
+            min-width: 0;
             height: 100%;
             max-height: 640px;
             max-width: 340px;
@@ -388,7 +389,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 4px 4px 4px;
+            padding: 8px 4px max(env(safe-area-inset-bottom, 0px), 40px) 4px;
             gap: 6px;
         }
 
@@ -505,7 +506,7 @@
         }
         .nav-secondary-btn:active { transform: translateY(2px); }
         #nav-toast {
-            position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
+            position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom, 0px), 40px) + 112px);
             transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 32px);
             background: rgba(10, 16, 30, 0.96); color: #fff;
             font-family: Pretendard, sans-serif; font-weight: 800; font-size: 14.5px; line-height: 1.3;

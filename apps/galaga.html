@@ -32,10 +32,10 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            min-height: 100dvh;
+            height: 100vh;
+            height: 100dvh;
             overflow: hidden;
-            padding-bottom: env(safe-area-inset-bottom);
+            overscroll-behavior: none;
             background-image: radial-gradient(circle at center, #141829 0%, #050508 100%);
         }
 
@@ -47,9 +47,8 @@
             align-items: center;
             width: 100%;
             max-width: 540px;
-            height: calc(100vh - env(safe-area-inset-bottom));
-            height: calc(100dvh - env(safe-area-inset-bottom));
-            max-height: calc(860px - env(safe-area-inset-bottom));
+            height: 100%;
+            max-height: 860px;
             padding: 8px;
             background: var(--cabinet-bg);
             border: 3px solid #2a2f45;
@@ -125,6 +124,7 @@
         #canvas-container {
             position: relative;
             flex: 1;
+            min-height: 0;
             width: 100%;
             background: #000;
             overflow: hidden;
@@ -140,6 +140,7 @@
             width: 100%;
             height: 100%;
             image-rendering: pixelated;
+            touch-action: none;
         }
 
         /* CRT 스캔라인 효과 (미세한 레트로 감성) */
@@ -286,10 +287,105 @@
             width: 100%;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            padding: 10px 8px 4px 8px;
-            gap: 10px;
+            align-items: stretch;
+            padding: 8px 4px max(env(safe-area-inset-bottom, 0px), 40px) 4px;
+            gap: 8px;
+            touch-action: none;
         }
+
+        #touch-trackpad {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            min-height: 66px;
+            background: linear-gradient(180deg, #0c162b 0%, #162647 50%, #0c162b 100%);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 14px;
+            box-shadow: inset 0 0 16px rgba(0, 240, 255, 0.22), 0 3px 0 #0b0f19;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: none;
+            cursor: move;
+        }
+
+        #touch-trackpad.active-touch {
+            border-color: var(--neon-yellow);
+            box-shadow: inset 0 0 22px rgba(255, 230, 0, 0.35), 0 3px 0 #0b0f19;
+        }
+
+        .trackpad-crosshair {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 240, 255, 0.45);
+            pointer-events: none;
+        }
+
+        .trackpad-label {
+            font-family: Pretendard, sans-serif;
+            font-size: 11px;
+            font-weight: 900;
+            color: #e0f2fe;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .trackpad-sub {
+            font-family: Pretendard, sans-serif;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #7dd3fc;
+            pointer-events: none;
+            z-index: 2;
+            margin-top: 2px;
+        }
+
+        .action-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        /* 컴팩트 수동/자동 발사 모드 토글 (기본 수동) */
+        .auto-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 44px;
+            min-height: 44px;
+            min-width: 96px;
+            padding: 0 8px;
+            border-radius: 12px;
+            border: 2px solid #4d5a8a;
+            background: linear-gradient(180deg, #1b2742 0%, #0f1628 100%);
+            color: #e2e8f0;
+            font-family: Pretendard, sans-serif;
+            font-weight: 900;
+            font-size: 12px;
+            line-height: 1;
+            white-space: nowrap;
+            box-shadow: 0 3px 0 #0b0f19;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .auto-toggle .auto-ico { font-size: 13px; }
+        .auto-toggle b { font-size: 13px; color: #ffcf7a; margin-left: 3px; }
+        .auto-toggle.manual { border-color: rgba(255, 179, 71, 0.75); }
+        .auto-toggle.on {
+            border-color: var(--neon-cyan);
+            background: linear-gradient(180deg, #0c3a58 0%, #082238 100%);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.3), 0 3px 0 #0b0f19;
+            color: #e6fbff;
+        }
+        .auto-toggle.on b { color: var(--neon-green); }
+        .auto-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0f19; }
 
         .dpad-group {
             display: flex;
@@ -334,65 +430,9 @@
             border-color: #fff;
         }
 
-
-        .move-control {
-            flex: 1;
-            min-width: 0;
-            padding: 4px 8px;
-        }
-        .move-label {
-            display: flex;
-            justify-content: space-between;
-            color: var(--neon-cyan);
-            font: 700 11px Pretendard, sans-serif;
-            margin: 0 5px 8px;
-        }
-        #move-slider {
-            display: block;
-            width: 100%;
-            height: 42px;
-            margin: 0;
-            appearance: none;
-            -webkit-appearance: none;
-            background: transparent;
-            cursor: pointer;
-            touch-action: pan-y;
-        }
-        #move-slider::-webkit-slider-runnable-track {
-            height: 13px;
-            border: 2px solid #7483b8;
-            border-radius: 12px;
-            background: linear-gradient(90deg, #00bcd4, #354064 50%, #ffb000);
-            box-shadow: 0 0 10px rgba(0,240,255,.25);
-        }
-        #move-slider::-moz-range-track {
-            height: 9px;
-            border: 2px solid #7483b8;
-            border-radius: 12px;
-            background: linear-gradient(90deg, #00bcd4, #354064 50%, #ffb000);
-        }
-        #move-slider::-webkit-slider-thumb {
-            appearance: none;
-            -webkit-appearance: none;
-            width: 30px;
-            height: 30px;
-            margin-top: -10px;
-            border: 3px solid #fff;
-            border-radius: 50%;
-            background: #ffe600;
-            box-shadow: 0 0 12px #ffe600;
-        }
-        #move-slider::-moz-range-thumb {
-            width: 24px;
-            height: 24px;
-            border: 3px solid #fff;
-            border-radius: 50%;
-            background: #ffe600;
-            box-shadow: 0 0 12px #ffe600;
-        }
         @media (max-width: 420px) {
             #touch-controls { gap: 6px; padding-left: 2px; padding-right: 2px; }
-            .fire-btn { min-width: 82px; padding-left: 10px; padding-right: 10px; }
+            .fire-btn { min-width: 96px; padding-left: 10px; padding-right: 10px; }
         }
 
         /* 통계 결과표 (게임 오버 화면) */
@@ -444,7 +484,7 @@
         }
         .nav-secondary-btn:active { transform: translateY(2px); }
         #nav-toast {
-            position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
+            position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom, 0px), 40px) + 124px);
             transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 32px);
             background: rgba(10, 16, 30, 0.96); color: #fff;
             font-family: Pretendard, sans-serif; font-weight: 800; font-size: 14.5px; line-height: 1.3;
@@ -506,7 +546,7 @@
 
             <div class="controls-guide">
                 좌우 이동: <strong>◀</strong> <strong>▶</strong> 방향키 &nbsp;|&nbsp; 발사: <strong>A</strong> 키 &nbsp;|&nbsp; 일시정지: <strong>P</strong><br>
-                모바일/마우스는 하단 터치 버튼을 사용하세요
+                화면·하단 패드를 좌우로 스크롤해 이동 · <strong>발사</strong> 버튼을 누르면 발사 (하단 수동/자동 전환)
             </div>
 
             <button id="btn-start" class="arcade-btn">게임 시작 (INSERT COIN)</button>
@@ -557,12 +597,15 @@
 
     <!-- 하단 터치 컨트롤 패드 -->
     <div id="touch-controls">
-        <div class="move-control">
-            <div class="move-label"><span>◀ 좌측</span><span>우측 ▶</span></div>
-            <input id="move-slider" type="range" min="0" max="1000" value="500"
-                   aria-label="전투기 좌우 이동" />
+        <div id="touch-trackpad" title="손가락으로 좌우 스크롤하여 전투기를 조종합니다">
+            <div class="trackpad-crosshair"></div>
+            <div class="trackpad-label">🕹️ 터치 스크롤 조종 패드</div>
+            <div class="trackpad-sub">터치 위치 무관 · 좌우 상대 이동</div>
         </div>
-        <button id="touch-fire" class="touch-btn fire-btn">발사</button>
+        <div class="action-box">
+            <button id="touch-auto" class="auto-toggle manual" type="button" aria-label="총알 발사 모드 수동/자동 전환" aria-pressed="false" title="발사 모드 전환 (수동/자동)"><span class="auto-ico">🔥</span>발사 <b>수동</b></button>
+            <button id="touch-fire" class="touch-btn fire-btn">발사</button>
+        </div>
     </div>
 </div>
 
@@ -1087,6 +1130,10 @@ let challengingHits = 0;
 let totalShots = 0;
 let totalHits = 0;
 let extraLifeAwarded = false;
+// 총알 발사 모드: 수동(기본) / 자동 — 저장값이 없으면 수동
+const AUTO_FIRE_KEY = 'arcade_galaga_autofire_v1';
+let autoFire = false;
+try { autoFire = localStorage.getItem(AUTO_FIRE_KEY) === '1'; } catch (_) {}
 
 let globalTimer = 0;
 let stateTimer = 0;
@@ -1168,7 +1215,7 @@ class Player {
         if (this.x < halfWidth) this.x = halfWidth;
         if (this.x > LOGICAL_WIDTH - halfWidth) this.x = LOGICAL_WIDTH - halfWidth;
 
-        if (keys.fire && this.shootCooldown === 0) {
+        if ((keys.fire || (autoFire && state === GAME_STATE.PLAYING)) && this.shootCooldown === 0) {
             this.shoot();
         }
     }
@@ -1610,7 +1657,6 @@ function startNewGame() {
     floatingTexts = [];
 
     player = new Player();
-    moveSlider.value = '500';
     updateTopHUD();
     updateBottomHUD();
 
@@ -2084,22 +2130,85 @@ function bindHoldButton(elementId, keyName) {
 
 bindHoldButton('touch-fire', 'fire');
 
-const moveSlider = document.getElementById('move-slider');
-function syncSliderToPlayer() {
-    if (!player || !moveSlider) return;
-    const usable = LOGICAL_WIDTH - 36;
-    moveSlider.value = String(Math.round(((player.targetX - 18) / usable) * 1000));
+// 모바일/마우스 상대 스크롤(Relative Scroll) 좌우 이동 헬퍼
+// 터치한 위치로 전투기가 순간이동하지 않고, 기존 위치를 유지한 채 손가락을 민 만큼(Delta)만 좌우로 이동
+const TOUCH_SCROLL_GAIN = 1.15;
+function playerHalfWidth() { return (player && player.isDual) ? 32 : 18; }
+function clampPlayerTargetX(x) {
+    const half = playerHalfWidth();
+    return Math.max(half, Math.min(LOGICAL_WIDTH - half, x));
 }
-moveSlider.addEventListener('input', (e) => {
-    if (!player) return;
-    const half = player.isDual ? 32 : 18;
-    const ratio = Number(e.target.value) / 1000;
-    player.targetX = half + ratio * (LOGICAL_WIDTH - half * 2);
-});
-moveSlider.addEventListener('pointerdown', () => {
-    if (player) syncSliderToPlayer();
-});
+function bindRelativeScrollArea(el) {
+    if (!el) return;
+    let activePointerId = null;
+    let lastX = null;
+    let scaleX = 1;
 
+    el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (activePointerId !== null) return;
+        if (e.cancelable) e.preventDefault();
+        activePointerId = e.pointerId;
+        lastX = e.clientX;
+        const canvasRect = canvas.getBoundingClientRect();
+        scaleX = (LOGICAL_WIDTH / (canvasRect.width || 360)) * TOUCH_SCROLL_GAIN;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        el.classList.add('active-touch');
+    });
+
+    el.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== activePointerId) return;
+        if (e.cancelable) e.preventDefault();
+        const dx = (e.clientX - lastX) * scaleX;
+        lastX = e.clientX;
+        if (player && state === GAME_STATE.PLAYING) {
+            player.targetX = clampPlayerTargetX(player.targetX + dx);
+        }
+    });
+
+    const release = (e) => {
+        if (e.pointerId !== activePointerId) return;
+        if (e.cancelable) e.preventDefault();
+        activePointerId = null;
+        lastX = null;
+        el.classList.remove('active-touch');
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+}
+
+// 게임 캔버스와 하단 터치 스크롤 패드 양쪽에서 상대 스크롤 이동 (방향 버튼 없음)
+bindRelativeScrollArea(canvas);
+bindRelativeScrollArea(document.getElementById('touch-trackpad'));
+
+// 발사 모드(수동/자동) 토글 — 기본 수동, 선택값은 localStorage에 저장
+const autoBtnEl = document.getElementById('touch-auto');
+function refreshAutoBtn() {
+    if (!autoBtnEl) return;
+    autoBtnEl.classList.toggle('on', autoFire);
+    autoBtnEl.classList.toggle('manual', !autoFire);
+    autoBtnEl.setAttribute('aria-pressed', autoFire ? 'true' : 'false');
+    autoBtnEl.innerHTML = autoFire
+        ? '<span class="auto-ico">🔁</span>발사 <b>자동</b>'
+        : '<span class="auto-ico">🔥</span>발사 <b>수동</b>';
+}
+function setAutoFire(on, save) {
+    autoFire = !!on;
+    if (save) {
+        try { localStorage.setItem(AUTO_FIRE_KEY, autoFire ? '1' : '0'); } catch (_) {}
+    }
+    refreshAutoBtn();
+}
+if (autoBtnEl) {
+    autoBtnEl.addEventListener('click', () => {
+        setAutoFire(!autoFire, true);
+        navToast(autoFire
+            ? '발사 모드: 자동 — 버튼을 누르지 않아도 계속 발사합니다'
+            : '발사 모드: 수동 — 발사 버튼을 누르는 동안만 발사합니다');
+    });
+}
+refreshAutoBtn();
 
 // UI 버튼 이벤트
 document.getElementById('btn-start').addEventListener('click', startNewGame);
