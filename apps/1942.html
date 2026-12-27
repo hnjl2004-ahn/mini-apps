@@ -1976,10 +1976,41 @@ function render() {
     ctx.restore();
 }
 
-function gameLoop() {
-    update();
+// 60Hz 고정 시간 스텝(performance.now() 누적기)
+// - 60Hz / 90Hz / 120Hz 화면 어디서나 정확히 초당 60회 update() (렌더만 화면 주사율대로)
+// - 탭 비활성/복귀 시 dt를 최대 100ms로 제한해 한꺼번에 튀지 않게 함
+const FIXED_STEP_MS = 1000 / 60;
+const MAX_FRAME_DT_MS = 100;
+let lastLoopTime = 0;
+let frameAccMs = 0;
+let loopRafId = 0;
+let loopToken = 0;
+
+function gameLoop(now) {
+    if (typeof now !== 'number') now = performance.now();
+    if (lastLoopTime === 0) lastLoopTime = now;
+    let dt = now - lastLoopTime;
+    lastLoopTime = now;
+    if (dt < 0) dt = 0;
+    if (dt > MAX_FRAME_DT_MS) dt = MAX_FRAME_DT_MS;
+    frameAccMs += dt;
+    while (frameAccMs >= FIXED_STEP_MS) {
+        update();
+        frameAccMs -= FIXED_STEP_MS;
+    }
     render();
-    requestAnimationFrame(gameLoop);
+}
+
+// 단일 루프 가드 — 어디서 여러 번 예약해도 rAF 체인은 하나만 살아 있게 한다.
+function startGameLoop() {
+    if (loopRafId) return;
+    const token = ++loopToken;
+    loopRafId = requestAnimationFrame(function loopFrame(now) {
+        if (token !== loopToken) return; // 뒤늦게 남아 있던 중복 예약은 무시
+        loopRafId = 0;
+        gameLoop(now);
+        startGameLoop();
+    });
 }
 
 /**
@@ -2282,7 +2313,7 @@ updateTopHUD();
 updateBottomHUD();
 
 window.onload = function () {
-    requestAnimationFrame(gameLoop);
+    startGameLoop();
 };
 
 /* ============================================================================
