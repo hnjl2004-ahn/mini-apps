@@ -13,7 +13,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .hidden{display:none!important}
 :root{--gold:#ffd23f;--cyan:#5be7ff;--ink:#eef2ff;--dim:#9aa6c4;--panel:rgba(14,19,34,.86);--line:rgba(130,160,230,.28);--notice-h:0px}
 @media (orientation:portrait){:root{--notice-h:30px}}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+#game{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:1}
 
 /* ---------- rotate notice (portrait only, thin strip) ---------- */
 #rotate-notice{position:fixed;left:0;right:0;top:0;z-index:70;height:30px;display:flex;align-items:center;justify-content:center;background:rgba(255,210,63,.94);color:#1b1400;font-size:13px;font-weight:800;letter-spacing:-.2px;pointer-events:none;white-space:nowrap}
@@ -41,43 +41,42 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #cd-text{display:inline-block;font-family:'Black Han Sans','Jua',Pretendard,sans-serif;font-weight:400;font-size:clamp(54px,22vh,120px);line-height:1;color:var(--gold);text-shadow:0 4px 0 #1a1200,0 0 28px rgba(255,210,63,.6)}
 #cd-text.go{color:#3ddc84;text-shadow:0 4px 0 #04240f,0 0 28px rgba(61,220,132,.7)}
 
-/* ---------- cockpit ---------- */
-#cockpit{position:fixed;left:0;right:0;bottom:0;height:34%;z-index:6;pointer-events:none;background:linear-gradient(180deg,#1a2338 0%,#0c1120 42%,#05070e 100%);border-radius:22px 22px 0 0;border-top:1px solid rgba(140,170,240,.38);box-shadow:0 -8px 24px rgba(0,0,0,.55)}
-#cockpit::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(91,231,255,.7),transparent)}
-.pedal{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));width:clamp(46px,12.5vh,70px);height:clamp(64px,22vh,110px);border-radius:14px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:#c9d4f0;font-weight:800;font-size:clamp(10px,2.7vh,12px);display:flex;align-items:flex-end;justify-content:center;padding:0 0 6px;overflow:hidden;pointer-events:auto;touch-action:none}
+/* ---------- cockpit (투명 오버레이 — 도로 위에 떠 있는 계기·운전대·페달) ---------- */
+#cockpit{position:fixed;left:0;right:0;bottom:0;height:38%;z-index:6;pointer-events:none;background:transparent;border:none;box-shadow:none}
+.pedal{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));width:clamp(46px,12.5vh,70px);height:clamp(64px,22vh,110px);border-radius:14px;border:1px solid rgba(255,255,255,.45);background:rgba(6,10,20,.22);color:#eef2ff;font-weight:800;font-size:clamp(10px,2.7vh,12px);display:flex;align-items:flex-end;justify-content:center;padding:0 0 6px;overflow:hidden;pointer-events:auto;touch-action:none;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.45),inset 0 0 12px rgba(0,0,0,.22);text-shadow:0 1px 3px rgba(0,0,0,.95)}
 #pedal-brake{left:calc(10px + env(safe-area-inset-left))}
 #pedal-gas{right:calc(10px + env(safe-area-inset-right))}
 .pedal.viz{pointer-events:none;border-style:dashed}
 .pedal .fill{position:absolute;left:0;right:0;bottom:0;height:0%;pointer-events:none}
 #pedal-brake .fill{background:linear-gradient(180deg,rgba(255,90,90,.68),rgba(255,90,90,.18))}
 #pedal-gas .fill{background:linear-gradient(180deg,rgba(61,220,132,.68),rgba(61,220,132,.18))}
-.pedal.on{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.16)}
+.pedal.on{border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.16)}
 .pedal .lbl{position:relative;z-index:1;pointer-events:none}
 #cluster-left{position:absolute;left:calc(10px + env(safe-area-inset-left) + clamp(46px,12.5vh,70px) + 8px);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:clamp(6px,1.8vh,10px);pointer-events:none}
 .speed-box{display:flex;align-items:baseline;gap:3px;line-height:1}
-#speed-val{font-family:'DSEG7 Classic','JetBrains Mono',monospace;font-weight:700;font-size:clamp(22px,8.2vh,42px);color:#fff;text-shadow:0 0 10px rgba(91,231,255,.55);font-variant-numeric:tabular-nums;min-width:2.3ch;text-align:right}
-.speed-box .unit{font-size:clamp(9px,2.4vh,11px);color:var(--dim);font-weight:700}
-.gear-box{display:flex;flex-direction:column;align-items:center;line-height:1;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:2px 6px}
-.gear-box .glabel{font-size:clamp(8px,2vh,10px);color:var(--dim);font-weight:700}
-#gear-val{font-family:'JetBrains Mono',monospace;font-size:clamp(17px,5.8vh,28px);font-weight:800;color:var(--gold)}
+#speed-val{font-family:'DSEG7 Classic','JetBrains Mono',monospace;font-weight:700;font-size:clamp(22px,8.2vh,42px);color:#fff;text-shadow:0 0 10px rgba(91,231,255,.55),0 1px 2px rgba(0,0,0,.95),0 2px 12px rgba(0,0,0,.85);font-variant-numeric:tabular-nums;min-width:2.3ch;text-align:right}
+.speed-box .unit{font-size:clamp(9px,2.4vh,11px);color:#d3dcf5;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.gear-box{display:flex;flex-direction:column;align-items:center;line-height:1;background:rgba(6,10,20,.42);border:1px solid rgba(160,190,255,.42);border-radius:8px;padding:2px 6px;box-shadow:0 3px 10px rgba(0,0,0,.42)}
+.gear-box .glabel{font-size:clamp(8px,2vh,10px);color:#c3cde8;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.95)}
+#gear-val{font-family:'JetBrains Mono',monospace;font-size:clamp(17px,5.8vh,28px);font-weight:800;color:var(--gold);text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(255,210,63,.35)}
 .bars{display:flex;flex-direction:column;gap:4px;min-width:clamp(46px,11vh,74px)}
 .bar-wrap{display:flex;flex-direction:column;gap:1px}
-.blabel{font-size:clamp(8px,2vh,10px);color:var(--dim);font-weight:700;line-height:1}
-.bar{height:clamp(5px,1.6vh,8px);border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.blabel{font-size:clamp(8px,2vh,10px);color:#c9d3ee;font-weight:700;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.95)}
+.bar{height:clamp(5px,1.6vh,8px);border-radius:99px;background:rgba(6,10,20,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.4);overflow:hidden}
 .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2bb673,#3ddc84)}
 .bar i.brk{background:linear-gradient(90deg,#c0392b,#ff5d5d)}
 #cluster-right{position:absolute;right:calc(10px + env(safe-area-inset-right) + clamp(46px,12.5vh,70px) + 8px);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:30%}
-.pill{font-size:clamp(9px,2.6vh,12px);font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid var(--line);white-space:nowrap;line-height:1.2}
+.pill{font-size:clamp(9px,2.6vh,12px);font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(6,10,20,.45);border:1px solid rgba(160,190,255,.4);box-shadow:0 3px 10px rgba(0,0,0,.42);white-space:nowrap;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.9)}
 .pill.drift{color:#ff9f43;border-color:rgba(255,159,67,.65)}
 .pill.slip{color:var(--cyan);border-color:rgba(91,231,255,.65)}
 .pill.combo{color:var(--gold);border-color:rgba(255,210,63,.65)}
-#wheel-wrap{position:absolute;left:50%;bottom:calc(0px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
-#rpm-leds{display:flex;gap:3px;padding:2px 6px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12)}
+#wheel-wrap{position:absolute;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+#rpm-leds{display:flex;gap:3px;padding:2px 6px;border-radius:999px;background:rgba(6,10,20,.42);border:1px solid rgba(255,255,255,.24);box-shadow:0 3px 10px rgba(0,0,0,.45)}
 #rpm-leds i{width:clamp(4px,1.45vh,6px);height:clamp(4px,1.45vh,6px);border-radius:50%;background:#1c2334;box-shadow:inset 0 0 2px #000}
 #rpm-leds i.on{background:var(--c);box-shadow:0 0 6px var(--c)}
 #wheel-hit{width:min(32vh,42vw);aspect-ratio:1;touch-action:none;cursor:grab;pointer-events:auto}
 #wheel-hit:active{cursor:grabbing}
-#wheel{width:100%;height:100%;display:block;transform-origin:50% 50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));will-change:transform}
+#wheel{width:100%;height:100%;display:block;transform-origin:50% 50%;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 5px 12px rgba(0,0,0,.55));opacity:.84;will-change:transform}
 
 /* ---------- overlays ---------- */
 .screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(8px + var(--notice-h)) 10px calc(8px + env(safe-area-inset-bottom));background:radial-gradient(130% 120% at 50% 0%,rgba(12,18,40,.8),rgba(3,5,12,.94));overflow-y:auto;touch-action:pan-y}
@@ -148,7 +147,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   .hud-right{position:fixed;top:calc(var(--notice-h) + 4px);right:calc(6px + env(safe-area-inset-right))}
   #badge-sensor{top:calc(var(--notice-h) + 4px);font-size:11px;padding:5px 9px}
   #corner-hint{top:calc(var(--notice-h) + 84px)}
-  #cockpit{height:21%;border-radius:16px 16px 0 0}
   #wheel-hit{width:min(24vh,30vw)}
   .pedal{width:44px;height:88px;font-size:9px;bottom:calc(8px + env(safe-area-inset-bottom))}
   #pedal-brake{left:calc(4px + env(safe-area-inset-left))}
@@ -211,12 +209,12 @@ button{font-family:inherit;color:inherit;cursor:pointer}
       <svg id="wheel" viewBox="0 0 200 200" aria-hidden="true">
         <defs>
           <radialGradient id="wgrip" cx="50%" cy="35%" r="75%">
-            <stop offset="0" stop-color="#3d475f"/><stop offset="1" stop-color="#131824"/>
+            <stop offset="0" stop-color="#4a5878" stop-opacity=".78"/><stop offset="1" stop-color="#131824" stop-opacity=".72"/>
           </radialGradient>
         </defs>
         <circle cx="100" cy="100" r="86" fill="none" stroke="url(#wgrip)" stroke-width="20"/>
-        <circle cx="100" cy="100" r="96.5" fill="none" stroke="#5be7ff" stroke-opacity=".32" stroke-width="2"/>
-        <circle cx="100" cy="100" r="75.5" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2"/>
+        <circle cx="100" cy="100" r="96.5" fill="none" stroke="#5be7ff" stroke-opacity=".5" stroke-width="2"/>
+        <circle cx="100" cy="100" r="75.5" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="2"/>
         <g stroke="#0b0e16" stroke-width="5" stroke-linecap="round" stroke-opacity=".85">
           <path d="M35 56 l-6 -10"/><path d="M23 82 l-8 -4"/><path d="M20 110 l-8 3"/>
           <path d="M27 138 l-7 7"/><path d="M45 162 l-4 10"/><path d="M70 181 l-1 9"/>
@@ -224,13 +222,13 @@ button{font-family:inherit;color:inherit;cursor:pointer}
           <path d="M180 110 l8 3"/><path d="M177 82 l8 -4"/><path d="M165 56 l6 -10"/>
         </g>
         <rect x="93" y="1" width="14" height="17" rx="4" fill="#ffd23f"/>
-        <g stroke="#2c3446" stroke-width="17" stroke-linecap="round">
+        <g stroke="#2c3446" stroke-opacity=".8" stroke-width="17" stroke-linecap="round">
           <path d="M100 100 L26 94"/><path d="M100 100 L174 94"/><path d="M100 100 L100 180"/>
         </g>
-        <g stroke="#5be7ff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round">
+        <g stroke="#5be7ff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round">
           <path d="M96 100 L42 95"/><path d="M104 100 L158 95"/><path d="M100 104 L100 168"/>
         </g>
-        <circle cx="100" cy="100" r="30" fill="#1b2233" stroke="#3d4863" stroke-width="3"/>
+        <circle cx="100" cy="100" r="30" fill="#1b2233" fill-opacity=".88" stroke="#4a5878" stroke-width="3"/>
         <circle cx="100" cy="100" r="10" fill="#ffd23f"/>
         <rect x="97" y="76" width="6" height="17" rx="2" fill="#ff5d5d"/>
       </svg>
@@ -391,8 +389,8 @@ const FOV_DEG = 62;
 const CAMERA_DEPTH = 1 / Math.tan(FOV_DEG * Math.PI / 360);
 const DRAW_DIST = 120;
 const MAX_SPEED = 12500;          // units/s  (→ 300 km/h 표시)
-const MAX_ACCEL = 5200;           // units/s²
-const MAX_BRAKE = 12500;          // units/s²
+const MAX_ACCEL = 9200;           // units/s² (v1.0 5200 → 1.77배 상향: 경쾌한 출발 가속)
+const MAX_BRAKE = 11000;          // units/s² (안정감 있는 브레이크)
 const TOTAL_LAPS = 3;
 const DRIFT_TIME = 90;            // seconds
 const LED_COUNT = 12;
@@ -712,7 +710,7 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   view.w = w; view.h = h; view.dpr = dpr;
   view.portrait = h > w;
-  view.horizon = Math.round(h * (view.portrait ? 0.30 : 0.33));
+  view.horizon = Math.round(h * (view.portrait ? 0.27 : 0.30));
   view.focal = (h * 0.5) * CAMERA_DEPTH;
   const feet = h * 0.74;
   view.playerZ = view.focal * CAMERA_H / Math.max(40, feet - view.horizon);
@@ -1363,7 +1361,7 @@ function steerFromRoll(rel) {
   return sgn * clamp(m / (range - dead), -1, 1);
 }
 function tiltPitch(rel) {
-  const dead = 4.5, full = 16;
+  const dead = 3.0, full = 10;
   if (rel > dead) return { gas: clamp((rel - dead) / (full - dead), 0, 1), brk: 0 };
   if (rel < -dead) return { gas: 0, brk: clamp((-rel - dead) / (full - dead), 0, 1) };
   return { gas: 0, brk: 0 };
@@ -1570,13 +1568,13 @@ function stepPhysics(dt) {
   const seg = currentSeg(view.playerZ);
   const ratio = S.speed / MAX_SPEED;
   S.steer += (S.steerIn - S.steer) * Math.min(1, dt * 9);
-  S.throttle += (S.throttleIn - S.throttle) * Math.min(1, dt * 12);
+  S.throttle += (S.throttleIn - S.throttle) * Math.min(1, dt * 16);
   S.brake += (S.brakeIn - S.brake) * Math.min(1, dt * 14);
 
   let acc = 0;
   if (S.throttle > 0.01) acc += MAX_ACCEL * S.throttle * (1 - ratio * 0.84) * (1 + S.slipstream * 0.5);
   if (S.brake > 0.01) acc -= MAX_BRAKE * S.brake;
-  if (S.throttle < 0.05 && S.brake < 0.05) acc -= 900 + S.speed * 0.05;   // 중립: 정속·탄력 감속
+  if (S.throttle < 0.05 && S.brake < 0.05) acc -= 800 + S.speed * 0.048;   // 중립: 완만한 탄력 감속
   else acc -= S.speed * 0.015;
   S.speed = clamp(S.speed + acc * dt, 0, MAX_SPEED * (1 + (S.slipstream > 0.15 ? 0.08 : 0)));
 
@@ -1954,7 +1952,7 @@ function update(dt) {
     computeInputs();
     updateDragDecay(dt);
     S.steer += (S.steerIn - S.steer) * Math.min(1, dt * 9);
-    S.throttle += (S.throttleIn - S.throttle) * Math.min(1, dt * 12);
+    S.throttle += (S.throttleIn - S.throttle) * Math.min(1, dt * 16);
     S.brake += (S.brakeIn - S.brake) * Math.min(1, dt * 14);
     S.rpm = clamp(0.22 + S.throttle * 0.5, 0.1, 1);
     const digit = S.cd > 0 ? String(Math.ceil(S.cd)) : 'GO!';
