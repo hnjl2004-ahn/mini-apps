@@ -1019,7 +1019,7 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
 }
 /* ================= v7: sound mix panel (BGM / SFX separate toggles) ================= */
 #sound-panel {
-  position: absolute; right: 10px; top: calc(env(safe-area-inset-top) + 54px); z-index: 46;
+  position: absolute; right: 10px; top: calc(env(safe-area-inset-top) + 54px); z-index: 65;
   width: 218px; max-width: calc(100% - 20px);
   background: rgba(8, 6, 24, 0.95); border: 1.5px solid rgba(120, 220, 255, 0.5);
   border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px;
@@ -1036,6 +1036,29 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
 #sound-panel .sp-row.off b { color: #ff8a8a; }
 #sound-panel .sp-row:active { transform: scale(0.98); }
 #sound-panel .sp-note { font-size: 11px; line-height: 1.35; color: #a9c2d8; padding: 0 4px 2px; }
+/* ================= v7.1: volume steps · comfort view (시야 효과) ================= */
+#sound-panel { gap: 3px; padding: 6px; background: rgba(8, 6, 24, 0.97); max-height: calc(100% - 62px); overflow-y: auto; overscroll-behavior: contain; }
+#sound-panel .sp-note { font-size: 10.5px; line-height: 1.3; }
+#sound-panel .sp-row small { display: block; margin-top: 1px; font-size: 10px; font-weight: 700; line-height: 1.15; color: #a9c2d8; letter-spacing: -0.2px; }
+#sound-panel .sp-vol {
+  display: flex; flex-direction: column; gap: 2px; padding: 2px 5px 3px;
+  border-radius: 10px; border: 1px solid rgba(120, 220, 255, 0.3); background: rgba(255, 255, 255, 0.06);
+}
+#sound-panel .sp-vol-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px; min-height: 13px; }
+#sound-panel .sp-vol-top span { font-size: 12px; font-weight: 800; color: #eaf5ff; white-space: nowrap; }
+#sound-panel .sp-vol-top b { font-family: Jua, Pretendard, sans-serif; font-size: 14px; font-weight: 400; color: #7fe0a0; white-space: nowrap; }
+#sound-panel .sp-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+#sound-panel .sp-seg-btn {
+  min-height: 44px; border-radius: 9px; border: 1px solid rgba(120, 220, 255, 0.3);
+  background: rgba(255, 255, 255, 0.05); color: #cfe6f7; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+#sound-panel .sp-seg-btn.on {
+  border-color: rgba(111, 243, 255, 0.85); color: #0a0418;
+  background: linear-gradient(180deg, #9ff8ff, #4fd8ee);
+  box-shadow: 0 0 10px rgba(111, 243, 255, 0.45);
+}
+#sound-panel .sp-seg-btn:active { transform: scale(0.97); }
+#btn-view .ico { font-size: 15px; }
 </style>
 </head>
 <body data-era="1986" data-ctl="stick">
@@ -1054,6 +1077,7 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <div class="hud-tools">
           <button id="btn-crt" class="tool-btn on" aria-label="CRT 효과 켜기 끄기">CRT</button>
           <button id="btn-sound" class="tool-btn on" aria-label="소리 켜기 끄기"><span class="ico" id="ico-sound">🔊</span></button>
+          <button id="btn-view" class="tool-btn on" aria-label="시야 효과 켜기 끄기 (끄면 편안한 시점)"><span class="ico" id="ico-view">🎥</span></button>
           <button id="btn-pause" class="tool-btn" aria-label="일시정지"><span class="ico">❚❚</span></button>
         </div>
       </div>
@@ -1115,10 +1139,11 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
           <button class="track-btn" data-track="1"><span class="t-emoji">🌆</span><span class="t-name">나이트 드라이브</span></button>
           <button class="track-btn" data-track="2"><span class="t-emoji">🔥</span><span class="t-name">선셋 터보</span></button>
         </div>
-        <div class="opt-row">
+        <div class="opt-row four">
           <button class="opt-btn opt-gear">기어 <b>수동</b></button>
           <button class="opt-btn opt-crt on">CRT <b>ON</b></button>
           <button class="opt-btn opt-sound on">🔊 <b>소리</b></button>
+          <button class="opt-btn opt-view on" aria-label="시야 효과 켜기 끄기">🎥 시야 <b>ON</b></button>
         </div>
         <button id="btn-start" class="start-btn">
           <span class="start-main">START</span>
@@ -1153,9 +1178,10 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <div class="era-stages" id="era-stages"></div>
         <div class="era-tip" id="era-tip"></div>
       </div>
-      <div class="opt-row gar-opts two">
+      <div class="opt-row gar-opts three">
         <button class="opt-btn opt-crt on">CRT <b>ON</b></button>
         <button class="opt-btn opt-sound on">🔊 <b>소리</b></button>
+        <button class="opt-btn opt-view on" aria-label="시야 효과 켜기 끄기">🎥 시야 <b>ON</b></button>
       </div>
       <div class="sens-row" id="sens-garage">
         <span class="sens-lbl">조향 민감도</span>
@@ -1197,10 +1223,11 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <button class="track-btn" data-track="1"><span class="t-emoji">🌆</span><span class="t-name">나이트 드라이브</span></button>
         <button class="track-btn" data-track="2"><span class="t-emoji">🔥</span><span class="t-name">선셋 터보</span></button>
       </div>
-      <div class="opt-row three">
+      <div class="opt-row four">
         <button class="opt-btn opt-gear">기어 <b>수동</b></button>
         <button class="opt-btn opt-crt on">CRT <b>ON</b></button>
         <button class="opt-btn opt-sound on">🔊 <b>소리</b></button>
+        <button class="opt-btn opt-view on" aria-label="시야 효과 켜기 끄기">🎥 시야 <b>ON</b></button>
       </div>
       <div class="sens-row" id="sens-pause">
         <span class="sens-lbl">조향 민감도</span>
@@ -1235,12 +1262,29 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
       </div>
     </div>
 
-    <!-- ==== v7: sound mix panel (top speaker button) ==== -->
-    <div id="sound-panel" class="hidden" role="dialog" aria-label="사운드 설정">
-      <div class="sp-hd">SOUND MIX</div>
+    <!-- ==== v7: sound mix panel (top speaker button) · v7.1: volume steps + 시야 효과 toggle ==== -->
+    <div id="sound-panel" class="hidden" role="dialog" aria-label="소리·시야 설정">
+      <div class="sp-hd">SOUND · VIEW</div>
       <button type="button" id="sp-master" class="sp-row" data-k="master"><span>🔊 전체 소리</span><b>ON</b></button>
       <button type="button" id="sp-bgm" class="sp-row" data-k="bgm"><span>🎵 BGM 음악</span><b>ON</b></button>
       <button type="button" id="sp-sfx" class="sp-row" data-k="sfx"><span>🐎 주행음 (SFX)</span><b>ON</b></button>
+      <div class="sp-vol" id="sp-bgm-vol" data-vol="bgm">
+        <div class="sp-vol-top"><span>🎵 BGM 음량</span><b class="sp-vol-val">보통</b></div>
+        <div class="sp-seg" role="group" aria-label="BGM 음량">
+          <button type="button" class="sp-seg-btn" data-v="0">작게</button>
+          <button type="button" class="sp-seg-btn on" data-v="1">보통</button>
+          <button type="button" class="sp-seg-btn" data-v="2">크게</button>
+        </div>
+      </div>
+      <div class="sp-vol" id="sp-sfx-vol" data-vol="sfx">
+        <div class="sp-vol-top"><span>🐎 주행음 음량</span><b class="sp-vol-val">보통</b></div>
+        <div class="sp-seg" role="group" aria-label="주행음 음량">
+          <button type="button" class="sp-seg-btn" data-v="0">작게</button>
+          <button type="button" class="sp-seg-btn on" data-v="1">보통</button>
+          <button type="button" class="sp-seg-btn" data-v="2">크게</button>
+        </div>
+      </div>
+      <button type="button" id="sp-view" class="sp-row" data-k="view"><span>🎥 시야 효과<small>끄면 편안한 시점 · 멀미 방지</small></span><b>ON</b></button>
       <div class="sp-note" id="sp-note">주행음은 속도·노면·부스트에 따라 변해요</div>
     </div>
   </section>
@@ -1344,9 +1388,11 @@ const STORE_KEY = 'sunset_drive_86_v1';
 const ERA_IDS = ['1700', '1800', '1886', '1930', '1960', '1986', '2026', '2070'];
 const SENS_MIN = 0.6, SENS_MAX = 1.5, SENS_DEF = 1.0;   // v6: per-era steering sensitivity range
 const TUT_GROUPS = ['rein', 'stick', 'auto4'];
+const VOL_LABELS = ['작게', '보통', '크게'];   // v7.1: 음량 3단계 — 1(보통) = v7.0 기본값
 const storeDefaults = {
   highScore: 0, bestTime: null, selectedTrack: 0, crtOn: true, soundOn: true, bgmOn: true, sfxOn: true, autoGear: false,
-  selectedEra: '1986', bestByEra: {}, courseBest: {}, steerSens: {}, tutorialSeen: { rein: false, stick: false, auto4: false }
+  selectedEra: '1986', bestByEra: {}, courseBest: {}, steerSens: {}, tutorialSeen: { rein: false, stick: false, auto4: false },
+  viewFx: true, bgmVol: 1, sfxVol: 1   // v7.1: 시야 효과(끄면 편안한 시점) · BGM/주행음 음량 단계(0 작게 · 1 보통 · 2 크게)
 };
 const store = Object.assign({}, storeDefaults, { bestByEra: {}, courseBest: {}, steerSens: {}, tutorialSeen: { rein: false, stick: false, auto4: false } });
 try {
@@ -1362,6 +1408,9 @@ try {
       if (typeof o.bgmOn === 'boolean') store.bgmOn = o.bgmOn;     // v7: separate BGM switch (default ON)
       if (typeof o.sfxOn === 'boolean') store.sfxOn = o.sfxOn;     // v7: separate driving-SFX switch (default ON)
       if (typeof o.autoGear === 'boolean') store.autoGear = o.autoGear;
+      if (typeof o.viewFx === 'boolean') store.viewFx = o.viewFx;   // v7.1: 시야 효과 (false = 편안한 시점)
+      if (o.bgmVol === 0 || o.bgmVol === 1 || o.bgmVol === 2) store.bgmVol = o.bgmVol;   // v7.1: BGM 음량 단계
+      if (o.sfxVol === 0 || o.sfxVol === 1 || o.sfxVol === 2) store.sfxVol = o.sfxVol;   // v7.1: 주행음 음량 단계
       if (ERA_IDS.indexOf(o.selectedEra) >= 0) store.selectedEra = o.selectedEra;
       // v4: old v1-v3 'steerMode' key is ignored without touching saved scores
       if (o.bestByEra && typeof o.bestByEra === 'object') {
@@ -2418,6 +2467,9 @@ const AUDIO_MIX = {
   master: 0.85,
   bgmNormal: 0.20,
   bgmAncient: 0.05,      // 1700/1800: BGM nearly off — wind, hoof & breath take the lead
+  // v7.1: user volume steps (0 작게 · 1 보통 = v7.0 default · 2 크게) — multiply the v7.0 bus gains
+  bgmVolSteps: [0.5, 1.0, 1.7],
+  sfxVolSteps: [0.6, 1.0, 1.4],
   limitThreshold: -14, limitKnee: 10, limitRatio: 14, limitAttack: 0.003, limitRelease: 0.12
 };
 
@@ -2453,6 +2505,7 @@ const Audio86 = (function () {
   let windGain = null, windFilter = null, tireGain = null, tireFilter = null, chugGain = null, chugFilter = null;
   let whineOsc = null, whineGain = null, turboOsc = null, turboGain = null, humOsc = null, humGain = null;
   let ready = false, enabled = true, bgmOn = true, sfxOn = true;
+  let bgmVolStep = 1, sfxVolStep = 1, ducked = false;   // v7.1: volume step (1 = 보통, v7.0 default) · pause duck state
   let bgmTimer = null, bgmStep = 0, bgmNextT = 0, bgmTrack = 0, bgmPlaying = false, bgmWanted = false;
   let curTim = ENGINE_TIMBRE['1986'], curTimKey = '1986';
   let hoofNext = 0, hoofCount = 0, creakToggle = 0, breathNext = 0, breathCount = 0, chugNext = 0, backfireNext = 0;
@@ -2470,10 +2523,13 @@ const Audio86 = (function () {
     } catch (e) { /* ignore */ }
   }
 
+  function bgmVolMul() { const s = AUDIO_MIX.bgmVolSteps; return s[bgmVolStep === 0 || bgmVolStep === 2 ? bgmVolStep : 1]; }
+  function sfxVolGain() { const s = AUDIO_MIX.sfxVolSteps; return s[sfxVolStep === 0 || sfxVolStep === 2 ? sfxVolStep : 1]; }
   function bgmTargetGain() {
     if (!enabled || !bgmOn) return 0;
-    return curTim.ancient ? AUDIO_MIX.bgmAncient : AUDIO_MIX.bgmNormal;
+    return (curTim.ancient ? AUDIO_MIX.bgmAncient : AUDIO_MIX.bgmNormal) * bgmVolMul();
   }
+  function bgmBusTarget() { return bgmTargetGain() * (ducked ? 0.35 : 1); }
 
   function setEra(eraId) {
     if (!ENGINE_TIMBRE[eraId]) return;
@@ -2483,7 +2539,7 @@ const Audio86 = (function () {
     if (ac && bgmPlaying) {
       const t = ac.currentTime;
       bgmBus.gain.cancelScheduledValues(t);
-      bgmBus.gain.setTargetAtTime(bgmTargetGain(), t, 0.08);
+      bgmBus.gain.setTargetAtTime(bgmBusTarget(), t, 0.08);
     }
   }
 
@@ -2501,7 +2557,7 @@ const Audio86 = (function () {
       master.connect(comp); comp.connect(ac.destination);
     } catch (e) { comp = null; master.connect(ac.destination); }
     bgmBus = ac.createGain(); bgmBus.gain.value = bgmTargetGain(); bgmBus.connect(master);
-    sfxBus = ac.createGain(); sfxBus.gain.value = sfxOn ? 1 : 0; sfxBus.connect(master);
+    sfxBus = ac.createGain(); sfxBus.gain.value = sfxOn ? sfxVolGain() : 0; sfxBus.connect(master);
 
     noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 2), ac.sampleRate);
     const ch = noiseBuf.getChannelData(0);
@@ -2676,6 +2732,7 @@ const Audio86 = (function () {
     bgmStep = 0;
     bgmNextT = ac.currentTime + 0.08;
     bgmPlaying = true;
+    ducked = false;
     const t = ac.currentTime;
     bgmBus.gain.cancelScheduledValues(t);
     bgmBus.gain.setValueAtTime(bgmTargetGain(), t);
@@ -2699,17 +2756,18 @@ const Audio86 = (function () {
     }
   }
   function pauseDuck(on) {
+    ducked = !!on;
     if (!ac || !bgmPlaying) return;
     const t = ac.currentTime;
     bgmBus.gain.cancelScheduledValues(t);
-    bgmBus.gain.setTargetAtTime(on ? bgmTargetGain() * 0.35 : bgmTargetGain(), t, 0.05);
+    bgmBus.gain.setTargetAtTime(bgmBusTarget(), t, 0.05);
   }
   function setBgmEnabled(on) {
     bgmOn = !!on;
     if (!ac) return;
     const t = ac.currentTime;
     bgmBus.gain.cancelScheduledValues(t);
-    bgmBus.gain.setTargetAtTime(bgmTargetGain(), t, 0.06);
+    bgmBus.gain.setTargetAtTime(bgmBusTarget(), t, 0.06);
     if (bgmOn && enabled && !bgmPlaying && G_okToPlayBgm()) { unlock(); playBgm(bgmTrack); }
   }
   function G_okToPlayBgm() { return true; }   // game controls play/stop (result screen stops BGM)
@@ -2718,7 +2776,18 @@ const Audio86 = (function () {
     if (!ac) return;
     const t = ac.currentTime;
     sfxBus.gain.cancelScheduledValues(t);
-    sfxBus.gain.setTargetAtTime(sfxOn ? 1 : 0, t, 0.03);
+    sfxBus.gain.setTargetAtTime(sfxOn ? sfxVolGain() : 0, t, 0.03);
+  }
+  // v7.1: BGM / 주행음 volume steps (0 작게 · 1 보통 · 2 크게)
+  function setVolumes(bgmStep, sfxStep) {
+    if (bgmStep === 0 || bgmStep === 1 || bgmStep === 2) bgmVolStep = bgmStep;
+    if (sfxStep === 0 || sfxStep === 1 || sfxStep === 2) sfxVolStep = sfxStep;
+    if (!ac) return;
+    const t = ac.currentTime;
+    bgmBus.gain.cancelScheduledValues(t);
+    bgmBus.gain.setTargetAtTime(bgmBusTarget(), t, 0.05);
+    sfxBus.gain.cancelScheduledValues(t);
+    sfxBus.gain.setTargetAtTime(sfxOn ? sfxVolGain() : 0, t, 0.03);
   }
 
   // ---------------- sound effects ----------------
@@ -3071,7 +3140,7 @@ const Audio86 = (function () {
       master.gain.cancelScheduledValues(t);
       master.gain.setTargetAtTime(enabled ? AUDIO_MIX.master : 0, t, 0.03);
       bgmBus.gain.cancelScheduledValues(t);
-      bgmBus.gain.setTargetAtTime(bgmTargetGain(), t, 0.05);
+      bgmBus.gain.setTargetAtTime(bgmBusTarget(), t, 0.05);
     }
     if (enabled && bgmWanted && !bgmPlaying) unlock();
   }
@@ -3097,8 +3166,9 @@ const Audio86 = (function () {
       master.connect(comp); comp.connect(off.destination);
     }
     const bgmGain = legacy ? 0.90 : (opts.bgmGain !== undefined ? opts.bgmGain : (tim.ancient ? AUDIO_MIX.bgmAncient : AUDIO_MIX.bgmNormal));
+    const sfxGainOpt = opts.sfxGain !== undefined ? opts.sfxGain : 1;
     const bgmBus = off.createGain(); bgmBus.gain.value = mode === 'bgm' ? bgmGain : 0; bgmBus.connect(master);
-    const sfxBus = off.createGain(); sfxBus.gain.value = mode === 'bgm' ? 0 : 1; sfxBus.connect(master);
+    const sfxBus = off.createGain(); sfxBus.gain.value = mode === 'bgm' ? 0 : sfxGainOpt; sfxBus.connect(master);
 
     const nb = off.createBuffer(1, Math.floor(sr * 2), sr);
     const ch = nb.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
@@ -3273,13 +3343,13 @@ const Audio86 = (function () {
       if (a > peak) peak = a;
       if (a >= 0.999) clipped++;
     }
-    return { era: eraId, mode: mode, legacy: legacy, bgmGain: bgmGain, rms: Math.sqrt(sum / data.length), peak: peak, clipped: clipped, samples: data.length, dur: dur };
+    return { era: eraId, mode: mode, legacy: legacy, bgmGain: bgmGain, sfxGain: sfxGainOpt, rms: Math.sqrt(sum / data.length), peak: peak, clipped: clipped, samples: data.length, dur: dur };
   }
 
   return {
     unlock: unlock, playBgm: playBgm, stopBgm: stopBgm, pauseDuck: pauseDuck,
     updateEngine: updateEngine, setEnabled: setEnabled, setEra: setEra, fx: fx,
-    setBgmEnabled: setBgmEnabled, setSfxEnabled: setSfxEnabled,
+    setBgmEnabled: setBgmEnabled, setSfxEnabled: setSfxEnabled, setVolumes: setVolumes,
     isReady: function () { return !!ac; },
     getState: function () { return ac ? ac.state : 'none'; },
     isBgmPlaying: function () { return bgmPlaying; },
@@ -3294,6 +3364,11 @@ const Audio86 = (function () {
       return {
         master: AUDIO_MIX.master, bgmGain: bgmTargetGain(), bgmNormal: AUDIO_MIX.bgmNormal, bgmAncient: AUDIO_MIX.bgmAncient,
         bgmOn: bgmOn, sfxOn: sfxOn, enabled: enabled, limiter: !!comp,
+        // v7.1: volume steps + live AudioParam values (actual gain on the buses)
+        bgmVolStep: bgmVolStep, sfxVolStep: sfxVolStep, bgmVolMult: bgmVolMul(), sfxVolMult: sfxVolGain(),
+        bgmVolSteps: AUDIO_MIX.bgmVolSteps.slice(), sfxVolSteps: AUDIO_MIX.sfxVolSteps.slice(),
+        bgmBusNow: bgmBus ? +bgmBus.gain.value.toFixed(4) : null, sfxBusNow: sfxBus ? +sfxBus.gain.value.toFixed(3) : null,
+        masterNow: master ? +master.gain.value.toFixed(3) : null, ducked: ducked,
         timbreVol: curTim.vol, layers: {
           wind: curTim.windVol || 0, tire: curTim.tireVol || 0, rumble: curTim.drumVol || 0, chug: curTim.chugPopVol || 0,
           whine: curTim.whineVol || 0, turbo: curTim.turbo || 0, hoverHum: curTim.hoverHum || 0, breath: curTim.breathVol || 0, creak: curTim.creakVol || 0
@@ -7490,6 +7565,12 @@ function syncUI() {
     b.classList.toggle('on', store.soundOn);
     b.innerHTML = (store.soundOn ? '🔊' : '🔇') + ' <b>' + (store.soundOn ? '소리' : '무음') + '</b>';
   });
+  // v7.1: 시야 효과 토글(끄면 편안한 시점) — 시작·차고·일시정지 옵션 줄 + 상단 🎥 버튼
+  document.querySelectorAll('.opt-view').forEach((b) => {
+    b.classList.toggle('on', store.viewFx);
+    b.innerHTML = '🎥 시야 <b>' + (store.viewFx ? 'ON' : 'OFF') + '</b>';
+  });
+  $('btn-view').classList.toggle('on', store.viewFx);
   document.querySelectorAll('.track-btn').forEach((b) => b.classList.toggle('active', +b.dataset.track === store.selectedTrack));
   $('open-best').textContent = fmtPts(store.highScore);
   $('open-best-time').textContent = fmtBestTime(store.bestTime);
@@ -7498,13 +7579,21 @@ function syncUI() {
 
 // ---------------- v7: sound mix panel (BGM / SFX separate) ----------------
 function syncSoundPanel() {
-  const pm = $('sp-master'), pb = $('sp-bgm'), ps = $('sp-sfx'), note = $('sp-note');
+  const pm = $('sp-master'), pb = $('sp-bgm'), ps = $('sp-sfx'), note = $('sp-note'), pv = $('sp-view');
   if (!pm || !pb || !ps) return;
   const setRow = (el, on) => { el.classList.toggle('off', !on); const b = el.querySelector('b'); if (b) b.textContent = on ? 'ON' : 'OFF'; };
   setRow(pm, store.soundOn); setRow(pb, store.bgmOn); setRow(ps, store.sfxOn);
+  if (pv) setRow(pv, store.viewFx);
+  // v7.1: BGM / 주행음 volume step groups (0 작게 · 1 보통 · 2 크게)
+  document.querySelectorAll('#sound-panel .sp-vol').forEach((grp) => {
+    const step = grp.getAttribute('data-vol') === 'bgm' ? store.bgmVol : store.sfxVol;
+    grp.querySelectorAll('.sp-seg-btn').forEach((b) => { const on = +b.dataset.v === step; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const v = grp.querySelector('.sp-vol-val');
+    if (v) v.textContent = VOL_LABELS[step] || VOL_LABELS[1];
+  });
   if (note) {
     const an = activeEra().id === '1700' || activeEra().id === '1800';
-    note.textContent = an ? '기마·마차 시대는 BGM을 은은한 앰비언스로 낮추고 말발굽·숨소리·바퀴 소리를 우선해요' : '주행음은 속도·노면·부스트에 따라 변해요';
+    note.textContent = an ? '기마·마차 시대는 BGM을 낮추고 말발굽·숨소리·바퀴 소리를 우선해요' : '주행음은 속도·노면·부스트에 따라 변해요';
   }
 }
 function toggleSoundPanel(force) {
@@ -7532,6 +7621,34 @@ function toggleSfxSound() {
   store.sfxOn = !store.sfxOn;
   persist();
   Audio86.setSfxEnabled(store.sfxOn);
+  syncUI();
+}
+// v7.1: 시야 효과 토글 — 끄면 편안한 시점 (FOV 100° 고정 · 카메라 바운스/롤/변속 펀치 킥 0)
+function resetCamFxLog() {
+  G.camFxLog = { rollMin: G.camRoll, rollMax: G.camRoll, fovMin: G.camFov, fovMax: G.camFov, bounceMin: G.bounceY, bounceMax: G.bounceY, kickMax: G.camKick };
+}
+function toggleViewFx() {
+  store.viewFx = !store.viewFx;
+  persist();
+  if (!store.viewFx) { G.camRoll = 0; G.camKick = 0; G.bounceY = 0; G.camFov = 100; G.camFovT = 100; }
+  resetCamFxLog();
+  syncUI();
+}
+// v7.1: BGM / 주행음 volume steps (0 작게 · 1 보통[v7.0 기본값] · 2 크게)
+function setBgmVol(step) {
+  step = (step === 0 || step === 2) ? step : 1;
+  if (store.bgmVol === step) return;
+  store.bgmVol = step;
+  persist();
+  Audio86.setVolumes(store.bgmVol, store.sfxVol);
+  syncUI();
+}
+function setSfxVol(step) {
+  step = (step === 0 || step === 2) ? step : 1;
+  if (store.sfxVol === step) return;
+  store.sfxVol = step;
+  persist();
+  Audio86.setVolumes(store.bgmVol, store.sfxVol);
   syncUI();
 }
 
@@ -8639,6 +8756,7 @@ function updatePlaying(dt) {
   G.rpm += (rpmT - G.rpm) * Math.min(1, dt * 9);
 
   // body motion + v7 camera feel per era
+  const viewFx = store.viewFx !== false;   // v7.1: false = 편안한 시점(멀미 방지) — FOV 고정 · 흔들림 0
   const surfKey = (STAGE_RGB_SETS[era.id] && STAGE_RGB_SETS[era.id][pSeg.stage]) ? STAGE_RGB_SETS[era.id][pSeg.stage].surface : 'asphalt';
   if (spec.hover) {
     G.bounceY = Math.sin(timeS * 2.2) * 0.8 + (onRoad ? 0 : Math.sin(timeS * 30) * 1.4);
@@ -8666,6 +8784,7 @@ function updatePlaying(dt) {
   } else {
     G.bounceY = Math.sin(timeS * 46) * 2.3 + (Math.random() - 0.5) * 1.6;
   }
+  if (!viewFx) G.bounceY = 0;   // v7.1: 편안한 시점 — 안장/차체 바운스·변속 킥 억제
   // camera roll (lean) · dynamic FOV · speed-line strength
   let rollT = 0;
   if (era.id === '1700') rollT = clamp(-G.steer * 0.016 - pSeg.curve * 0.004 * speedPct, -0.032, 0.032);
@@ -8673,9 +8792,13 @@ function updatePlaying(dt) {
   else if (era.id === '1886' || era.id === '1930' || era.id === '1960') rollT = clamp(-G.steer * 0.018 - pSeg.curve * 0.005 * speedPct, -0.05, 0.05);
   else if (era.id === '1986' || era.id === '2026') rollT = clamp(-G.steer * 0.032 - pSeg.curve * 0.0075 * speedPct, -0.065, 0.065);
   else if (era.id === '2070') rollT = clamp(-G.steer * 0.03 - pSeg.curve * 0.0065 * speedPct, -0.075, 0.075);
+  if (!viewFx) rollT = 0;   // v7.1: 편안한 시점 — 좌우 롤링 억제
   G.camRoll += (rollT - G.camRoll) * Math.min(1, dt * 6.5);
   G.camKick = Math.max(0, G.camKick - dt * 4.4);
-  if (era.id === '2070') {
+  if (!viewFx) { G.camRoll = 0; G.camKick = 0; }
+  if (!viewFx) {
+    G.camFovT = 100;   // v7.1: 편안한 시점 — 동적 FOV 확대 없음(100° 고정)
+  } else if (era.id === '2070') {
     G.camFovT = clamp(100 + 16 * clamp(speedPct, 0, 1.1) + (boostOn ? 12 : 0) + (G.padT > 0 ? 5 : 0) + (G.gateT > 0 ? 4 : 0), 100, 126);
   } else if (era.id === '2026') {
     G.camFovT = 100 + (boostOn ? 4 : 0);
@@ -8685,6 +8808,7 @@ function updatePlaying(dt) {
     G.camFovT = 100;
   }
   G.camFov += (G.camFovT - G.camFov) * Math.min(1, dt * 4.6);
+  if (!viewFx) G.camFov = 100;
   G.trailGhost = era.id === '2070' ? clamp((speedPct - 0.55) / 0.45 + (boostOn ? 0.5 : 0), 0, 1) : 0;
   G.speedLineGain = eraSpeedLineGain(era.id) * (1 + (boostOn ? 0.3 : 0));
   camFxTrack();
@@ -9404,6 +9528,8 @@ function selectTrack(i) {
 
 $('btn-crt').addEventListener('click', toggleCrt);
 $('btn-sound').addEventListener('click', toggleSound);
+// v7.1: top compact 🎥 button — one-tap 시야 효과 toggle during play
+$('btn-view').addEventListener('click', (e) => { e.stopPropagation(); toggleViewFx(); });
 // v7 sound panel rows: master / BGM / driving SFX toggled separately
 ['sp-master', 'sp-bgm', 'sp-sfx'].forEach((id) => {
   const el = $(id);
@@ -9416,17 +9542,27 @@ $('btn-sound').addEventListener('click', toggleSound);
     else toggleSfxSound();
   });
 });
+// v7.1: panel 시야 효과 row + BGM / 주행음 volume step buttons
+$('sp-view').addEventListener('click', (e) => { e.stopPropagation(); toggleViewFx(); });
+document.querySelectorAll('#sp-bgm-vol .sp-seg-btn').forEach((b) => {
+  b.addEventListener('click', (e) => { e.stopPropagation(); Audio86.unlock(); setBgmVol(+b.dataset.v); });
+});
+document.querySelectorAll('#sp-sfx-vol .sp-seg-btn').forEach((b) => {
+  b.addEventListener('click', (e) => { e.stopPropagation(); Audio86.unlock(); setSfxVol(+b.dataset.v); });
+});
 $('btn-pause').addEventListener('click', (e) => { e.stopPropagation(); toggleSoundPanel(false); });
 $('screen').addEventListener('pointerdown', (e) => {
   const p = $('sound-panel');
   if (!p || p.classList.contains('hidden')) return;
   if (e.target.closest && e.target.closest('#sound-panel')) return;
   if (e.target.closest && e.target.closest('#btn-sound')) return;
+  if (e.target.closest && e.target.closest('.opt-sound')) return;   // v7.1: same 소리 button closes the panel (click toggle)
   toggleSoundPanel(false);
 }, true);
 document.querySelectorAll('.opt-crt').forEach((b) => b.addEventListener('click', toggleCrt));
 document.querySelectorAll('.opt-sound').forEach((b) => b.addEventListener('click', toggleSound));
 document.querySelectorAll('.opt-gear').forEach((b) => b.addEventListener('click', toggleAutoGear));
+document.querySelectorAll('.opt-view').forEach((b) => b.addEventListener('click', toggleViewFx));
 document.querySelectorAll('.track-btn').forEach((b) => b.addEventListener('click', () => selectTrack(+b.dataset.track)));
 
 // keyboard
@@ -9709,6 +9845,12 @@ window.__sd86 = {
   get audioEnabled() { return store.soundOn; },
   get bgmEnabled() { return store.bgmOn; },
   get sfxEnabled() { return store.sfxOn; },
+  get viewFxOn() { return store.viewFx !== false; },
+  get comfortView() { return store.viewFx === false; },
+  get viewFxPref() { return store.viewFx; },
+  get bgmVolStep() { return store.bgmVol; },
+  get sfxVolStep() { return store.sfxVol; },
+  get volLabels() { return VOL_LABELS.slice(); },
   get soundPanelOpen() { const p = $('sound-panel'); return !!p && !p.classList.contains('hidden'); },
   get audioLayerCounts() { return Audio86.isReady() ? { hoof: Audio86.hoofBeats(), breath: Audio86.breathCount(), bov: Audio86.bovCount(), backfire: Audio86.backfireCount() } : { hoof: 0, breath: 0, bov: 0, backfire: 0 }; },
   get eraSpeeds() { return ERAS.map((e) => ({ id: e.id, refMax: e.phys.refMax, topDisplay: e.topDisplay, display: +e.phys.display.toFixed(4), kmhAtRef: Math.round(e.phys.refMax * e.phys.display), lanes: e.lanes.slice(), laneCount: e.lanes.length, roadScale: e.roadScale, startTime: e.time.start, extendTime: e.time.extend, zones: Object.assign({}, e.zones), gearMax: e.phys.gears.map((g) => g.max), driftFactor: e.phys.driftFactor })); },
@@ -9739,7 +9881,8 @@ window.__sd86 = {
       rollMin: +G.camFxLog.rollMin.toFixed(4), rollMax: +G.camFxLog.rollMax.toFixed(4),
       fovMin: +G.camFxLog.fovMin.toFixed(2), fovMax: +G.camFxLog.fovMax.toFixed(2),
       bounceMin: +G.camFxLog.bounceMin.toFixed(2), bounceMax: +G.camFxLog.bounceMax.toFixed(2), kickMax: +G.camFxLog.kickMax.toFixed(3),
-      camDepth: +camDepthCur.toFixed(4), baseDepth: +CAM_DEPTH.toFixed(4)
+      camDepth: +camDepthCur.toFixed(4), baseDepth: +CAM_DEPTH.toFixed(4),
+      viewFx: store.viewFx !== false, comfort: store.viewFx === false
     };
   },
   get offlineMeasure() { return (opts) => Audio86.offlineMeasure(opts); },
@@ -9762,6 +9905,7 @@ function boot() {
   Audio86.setEnabled(store.soundOn);
   Audio86.setBgmEnabled(store.bgmOn);
   Audio86.setSfxEnabled(store.sfxOn);
+  Audio86.setVolumes(store.bgmVol, store.sfxVol);   // v7.1: 저장된 BGM/주행음 음량 단계 적용
   G.autoGear = !!store.autoGear && !!era.phys.autoGearOk;
   goTitle();
   requestAnimationFrame(frame);
