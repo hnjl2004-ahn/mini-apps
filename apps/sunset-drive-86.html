@@ -1017,6 +1017,25 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
   border: 1.5px solid rgba(255, 190, 61, 0.45); border-radius: 10px; padding: 4px 8px;
   text-shadow: 0 0 8px rgba(255, 200, 70, 0.5);
 }
+/* ================= v7: sound mix panel (BGM / SFX separate toggles) ================= */
+#sound-panel {
+  position: absolute; right: 10px; top: calc(env(safe-area-inset-top) + 54px); z-index: 46;
+  width: 218px; max-width: calc(100% - 20px);
+  background: rgba(8, 6, 24, 0.95); border: 1.5px solid rgba(120, 220, 255, 0.5);
+  border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+#sound-panel .sp-hd { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #9fc9e6; padding: 0 4px 1px; }
+#sound-panel .sp-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 44px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid rgba(120, 220, 255, 0.3); background: rgba(255, 255, 255, 0.06);
+  color: #eaf5ff; font-weight: 800; font-size: 13.5px; text-align: left;
+}
+#sound-panel .sp-row b { font-family: Jua, Pretendard, sans-serif; font-size: 16px; font-weight: 400; color: #7fe0a0; }
+#sound-panel .sp-row.off b { color: #ff8a8a; }
+#sound-panel .sp-row:active { transform: scale(0.98); }
+#sound-panel .sp-note { font-size: 11px; line-height: 1.35; color: #a9c2d8; padding: 0 4px 2px; }
 </style>
 </head>
 <body data-era="1986" data-ctl="stick">
@@ -1215,6 +1234,15 @@ body[data-era="1700"] .act-btn.active, body[data-era="1800"] .act-btn.active { b
         <button id="btn-title" class="big-btn"><span>🏠 타이틀</span><small>TITLE</small></button>
       </div>
     </div>
+
+    <!-- ==== v7: sound mix panel (top speaker button) ==== -->
+    <div id="sound-panel" class="hidden" role="dialog" aria-label="사운드 설정">
+      <div class="sp-hd">SOUND MIX</div>
+      <button type="button" id="sp-master" class="sp-row" data-k="master"><span>🔊 전체 소리</span><b>ON</b></button>
+      <button type="button" id="sp-bgm" class="sp-row" data-k="bgm"><span>🎵 BGM 음악</span><b>ON</b></button>
+      <button type="button" id="sp-sfx" class="sp-row" data-k="sfx"><span>🐎 주행음 (SFX)</span><b>ON</b></button>
+      <div class="sp-note" id="sp-note">주행음은 속도·노면·부스트에 따라 변해요</div>
+    </div>
   </section>
 
   <section id="console" class="inactive" aria-label="아케이드 조종석">
@@ -1317,7 +1345,7 @@ const ERA_IDS = ['1700', '1800', '1886', '1930', '1960', '1986', '2026', '2070']
 const SENS_MIN = 0.6, SENS_MAX = 1.5, SENS_DEF = 1.0;   // v6: per-era steering sensitivity range
 const TUT_GROUPS = ['rein', 'stick', 'auto4'];
 const storeDefaults = {
-  highScore: 0, bestTime: null, selectedTrack: 0, crtOn: true, soundOn: true, autoGear: false,
+  highScore: 0, bestTime: null, selectedTrack: 0, crtOn: true, soundOn: true, bgmOn: true, sfxOn: true, autoGear: false,
   selectedEra: '1986', bestByEra: {}, courseBest: {}, steerSens: {}, tutorialSeen: { rein: false, stick: false, auto4: false }
 };
 const store = Object.assign({}, storeDefaults, { bestByEra: {}, courseBest: {}, steerSens: {}, tutorialSeen: { rein: false, stick: false, auto4: false } });
@@ -1331,6 +1359,8 @@ try {
       if (o.selectedTrack === 0 || o.selectedTrack === 1 || o.selectedTrack === 2) store.selectedTrack = o.selectedTrack;
       if (typeof o.crtOn === 'boolean') store.crtOn = o.crtOn;
       if (typeof o.soundOn === 'boolean') store.soundOn = o.soundOn;
+      if (typeof o.bgmOn === 'boolean') store.bgmOn = o.bgmOn;     // v7: separate BGM switch (default ON)
+      if (typeof o.sfxOn === 'boolean') store.sfxOn = o.sfxOn;     // v7: separate driving-SFX switch (default ON)
       if (typeof o.autoGear === 'boolean') store.autoGear = o.autoGear;
       if (ERA_IDS.indexOf(o.selectedEra) >= 0) store.selectedEra = o.selectedEra;
       // v4: old v1-v3 'steerMode' key is ignored without touching saved scores
@@ -1404,9 +1434,17 @@ function steerSensOf(eraId) {
 const SEG_LEN = 200;
 const RUMBLE_LEN = 3;
 const ROAD_W = 2000;              // half road width in world units
+let CUR_ROAD_W = ROAD_W;          // v7: per-era road width scale (narrow trail → wide neon highway)
 const CAM_HEIGHT = 1200;          // raised for a longer, steeper readable road
 const FOV = 100;
 const CAM_DEPTH = 1 / Math.tan((FOV / 2) * Math.PI / 180);
+let camDepthCur = CAM_DEPTH;     // v7: dynamic FOV (2070 hyper speed expands the view)
+let CUR_LANE_DIVIDERS = [0];     // v7: lane divider offsets (midpoints between era lanes)
+function laneDividersOf(lanes) {
+  const out = [];
+  for (let i = 0; i < lanes.length - 1; i++) out.push(Math.round(((lanes[i] + lanes[i + 1]) / 2) * 1000) / 1000);
+  return out;
+}
 const PLAYER_Z = CAM_HEIGHT * CAM_DEPTH;
 const DRAW_DIST = 300;            // was 170 → ~1.84x visible length with lighter fog
 const FOG_COEF = 4.8;             // was 5.2
@@ -1834,52 +1872,52 @@ const STAGES_2070 = [
 // ---------------- traffic specs (draw functions live in 30_sprites.js, same order) ----------------
 const TRAFFIC_SPECS = {
   '1700': [
-    { key: 'ponyrider', w: 760, h: 1080, speedMin: 58, speedMax: 76 },
-    { key: 'oxcart', w: 1320, h: 1200, speedMin: 42, speedMax: 58 },
-    { key: 'packmule', w: 720, h: 940, speedMin: 52, speedMax: 68 },
-    { key: 'nobleman', w: 840, h: 1200, speedMin: 72, speedMax: 94 }
+    { key: 'ponyrider', w: 760, h: 1080, speedMin: 40, speedMax: 54 },
+    { key: 'oxcart', w: 1320, h: 1200, speedMin: 28, speedMax: 40 },
+    { key: 'packmule', w: 720, h: 940, speedMin: 36, speedMax: 48 },
+    { key: 'nobleman', w: 840, h: 1200, speedMin: 50, speedMax: 66 }
   ],
   '1800': [
-    { key: 'haywagon', w: 1460, h: 1280, speedMin: 50, speedMax: 68 },
-    { key: 'postal', w: 1320, h: 1340, speedMin: 64, speedMax: 82 },
-    { key: 'handcart', w: 1200, h: 1120, speedMin: 46, speedMax: 62 },
-    { key: 'noblecoach', w: 1420, h: 1440, speedMin: 70, speedMax: 92 }
+    { key: 'haywagon', w: 1460, h: 1280, speedMin: 32, speedMax: 44 },
+    { key: 'postal', w: 1320, h: 1340, speedMin: 44, speedMax: 58 },
+    { key: 'handcart', w: 1200, h: 1120, speedMin: 26, speedMax: 38 },
+    { key: 'noblecoach', w: 1420, h: 1440, speedMin: 50, speedMax: 68 }
   ],
   '1886': [
-    { key: 'carriage', w: 1280, h: 1280, speedMin: 62, speedMax: 88 },
-    { key: 'highwheel', w: 900, h: 1300, speedMin: 48, speedMax: 66 },
-    { key: 'tram', w: 1460, h: 1500, speedMin: 76, speedMax: 96 },
-    { key: 'steamwagon', w: 1320, h: 1280, speedMin: 66, speedMax: 90 }
+    { key: 'carriage', w: 1280, h: 1280, speedMin: 36, speedMax: 54 },
+    { key: 'highwheel', w: 900, h: 1300, speedMin: 28, speedMax: 42 },
+    { key: 'tram', w: 1460, h: 1500, speedMin: 46, speedMax: 60 },
+    { key: 'steamwagon', w: 1320, h: 1280, speedMin: 40, speedMax: 56 }
   ],
   '1930': [
-    { key: 'sedan30', w: 1280, h: 1060, speedMin: 82, speedMax: 108 },
-    { key: 'boxtruck', w: 1380, h: 1320, speedMin: 68, speedMax: 88 },
-    { key: 'roadster30', w: 1220, h: 920, speedMin: 112, speedMax: 146 },
-    { key: 'bus30', w: 1420, h: 1400, speedMin: 64, speedMax: 82 }
+    { key: 'sedan30', w: 1280, h: 1060, speedMin: 78, speedMax: 102 },
+    { key: 'boxtruck', w: 1380, h: 1320, speedMin: 64, speedMax: 84 },
+    { key: 'roadster30', w: 1220, h: 920, speedMin: 104, speedMax: 134 },
+    { key: 'bus30', w: 1420, h: 1400, speedMin: 60, speedMax: 78 }
   ],
   '1960': [
     { key: 'muscle', w: 1300, h: 960, speedMin: 112, speedMax: 146 },
     { key: 'schoolbus', w: 1460, h: 1380, speedMin: 74, speedMax: 92 },
-    { key: 'pickup', w: 1320, h: 1160, speedMin: 88, speedMax: 112 },
-    { key: 'cruiser60', w: 1360, h: 1040, speedMin: 98, speedMax: 128 }
+    { key: 'pickup', w: 1320, h: 1160, speedMin: 88, speedMax: 114 },
+    { key: 'cruiser60', w: 1360, h: 1040, speedMin: 98, speedMax: 130 }
   ],
   '1986': [
-    { key: 'sedan', w: 1280, h: 980, speedMin: 102, speedMax: 130 },
-    { key: 'van', w: 1360, h: 1260, speedMin: 88, speedMax: 108 },
-    { key: 'truck', w: 1480, h: 1440, speedMin: 76, speedMax: 96 },
-    { key: 'coupe', w: 1260, h: 900, speedMin: 134, speedMax: 170 }
+    { key: 'sedan', w: 1280, h: 980, speedMin: 104, speedMax: 134 },
+    { key: 'van', w: 1360, h: 1260, speedMin: 90, speedMax: 112 },
+    { key: 'truck', w: 1480, h: 1440, speedMin: 78, speedMax: 98 },
+    { key: 'coupe', w: 1260, h: 900, speedMin: 140, speedMax: 178 }
   ],
   '2026': [
-    { key: 'suv', w: 1340, h: 1120, speedMin: 100, speedMax: 130 },
-    { key: 'ev', w: 1300, h: 980, speedMin: 132, speedMax: 168 },
-    { key: 'ecargo', w: 1440, h: 1400, speedMin: 82, speedMax: 104 },
-    { key: 'ebus', w: 1460, h: 1420, speedMin: 76, speedMax: 96 }
+    { key: 'suv', w: 1340, h: 1120, speedMin: 110, speedMax: 144 },
+    { key: 'ev', w: 1300, h: 980, speedMin: 148, speedMax: 188 },
+    { key: 'ecargo', w: 1440, h: 1400, speedMin: 90, speedMax: 116 },
+    { key: 'ebus', w: 1460, h: 1420, speedMin: 84, speedMax: 106 }
   ],
   '2070': [
-    { key: 'hoverpod', w: 1220, h: 900, speedMin: 130, speedMax: 170 },
-    { key: 'autopod', w: 1180, h: 1040, speedMin: 106, speedMax: 136 },
-    { key: 'skytruck', w: 1420, h: 1300, speedMin: 84, speedMax: 104 },
-    { key: 'shuttle', w: 1400, h: 1160, speedMin: 118, speedMax: 150 }
+    { key: 'hoverpod', w: 1220, h: 900, speedMin: 164, speedMax: 216 },
+    { key: 'autopod', w: 1180, h: 1040, speedMin: 132, speedMax: 170 },
+    { key: 'skytruck', w: 1420, h: 1300, speedMin: 104, speedMax: 130 },
+    { key: 'shuttle', w: 1400, h: 1160, speedMin: 150, speedMax: 188 }
   ]
 };
 
@@ -1890,16 +1928,17 @@ const ERAS = [
     carName: '준마 단독 기마', carIcon: '🐎',
     tagline: '말발굽 소리와 흙먼지, 박차 한 방의 질주',
     desc: '안장에 몸을 실은 기수가 갈기를 휘날리며 오솔길을 달립니다. 박차(SPUR)로 스태미나를 터뜨려 조랑말·소달구지·짐나귀·귀족 기수 사이를 누비세요.',
-    roadLine: '좁은 흙 오솔길 · 말굽 자국', trafficLine: '조랑말 · 소달구지 · 짐나귀 · 귀족 기수',
+    roadLine: '좁은 흙 오솔길 2차선 · 진흙탕·자갈 구간', trafficLine: '조랑말 · 소달구지 · 짐나귀 · 귀족 기수',
     cockpitLine: '가죽·황동 스태미나 · 말발굽 리듬', driveLine: '고삐 드래그 · 박차! 질주',
     controlTip: '고삐 패드: 위=질주 · 아래=감속 · 좌우=조향, 박차! 버튼',
-    topDisplay: 68, lanes: [-0.46, 0.46], demoFactor: 0.66,
+    topDisplay: 68, lanes: [-0.44, 0.44], roadScale: 0.74, demoFactor: 0.66,
+    time: { start: 68, extend: 44 }, zones: { mud: 4, gravel: 2, land: 'mud' },
     engine: '1700', traffic: TRAFFIC_SPECS['1700'],
     phys: {
-      refMax: 196, gears: [{ max: 196, accel: 106, pow: 0.9 }], gearNames: ['기마'], gearSub: '단독 승마',
-      brake: 118, coast: 30, steerRate: 2.3, curvePull: 0.84, driftFactor: 0.12, driftLoss: 0.0,
-      offMax: 118, display: 68 / 196, overspeedDecel: 95, action: 'boost',
-      boost: { add: 28, accel: 94, drain: 0.40, regen: 0.17, brakeRegen: 0.34, label: '박차!', sub: 'SPUR', noGas: true },
+      refMax: 135, gears: [{ max: 135, accel: 74, pow: 0.9 }], gearNames: ['기마'], gearSub: '단독 승마',
+      brake: 82, coast: 22, steerRate: 2.3, curvePull: 0.84, driftFactor: 0.12, driftLoss: 0.0,
+      offMax: 88, display: 68 / 135, overspeedDecel: 70, action: 'boost',
+      boost: { add: 20, accel: 68, drain: 0.40, regen: 0.17, brakeRegen: 0.34, label: '박차!', sub: 'SPUR', noGas: true },
       dust: 'rgba(196,160,110,0.6)'
     },
     stages: STAGES_1700
@@ -1909,16 +1948,17 @@ const ERAS = [
     carName: '쌍두마차 역마차', carIcon: '🛞',
     tagline: '두 마리 말이 끄는 목조 마차와 회중시계 계기',
     desc: '짐을 실은 목조 객차와 쌍두마가 덜컹이는 클래식 역마차. 채찍(WHIP)으로 고삐를 터뜨리고, 커브에서 무게감 있게 기울어지는 차체를 다루세요.',
-    roadLine: '수레바퀴 자국 흙길 · 자갈 · 돌길', trafficLine: '건초 마차 · 우편 마차 · 짐수레 · 귀족 마차',
+    roadLine: '수레바퀴 흙길 2차선 · 진흙탕·자갈·돌길', trafficLine: '건초 마차 · 우편 마차 · 짐수레 · 귀족 마차',
     cockpitLine: '회중시계 황동 계기 · 채찍 게이지', driveLine: '고삐 드래그 · 채찍! 질주',
     controlTip: '고삐 패드: 위=질주 · 아래=감속 · 좌우=조향, 채찍! 버튼',
-    topDisplay: 82, lanes: [-0.46, 0.46], demoFactor: 0.64,
+    topDisplay: 82, lanes: [-0.48, 0.48], roadScale: 0.82, demoFactor: 0.64,
+    time: { start: 60, extend: 38 }, zones: { mud: 3, gravel: 3, land: 'mud' },
     engine: '1800', traffic: TRAFFIC_SPECS['1800'],
     phys: {
-      refMax: 236, gears: [{ max: 236, accel: 92, pow: 0.9 }], gearNames: ['마차'], gearSub: '역마차',
-      brake: 112, coast: 24, steerRate: 1.85, curvePull: 0.98, driftFactor: 0.25, driftLoss: 0.06,
-      offMax: 118, display: 82 / 236, overspeedDecel: 92, action: 'boost',
-      boost: { add: 34, accel: 80, drain: 0.42, regen: 0.15, brakeRegen: 0.30, label: '채찍!', sub: 'WHIP', noGas: true },
+      refMax: 155, gears: [{ max: 155, accel: 62, pow: 0.9 }], gearNames: ['마차'], gearSub: '역마차',
+      brake: 78, coast: 18, steerRate: 1.7, curvePull: 1.0, driftFactor: 0.25, driftLoss: 0.06,
+      offMax: 96, display: 82 / 155, overspeedDecel: 64, action: 'boost',
+      boost: { add: 24, accel: 56, drain: 0.42, regen: 0.15, brakeRegen: 0.30, label: '채찍!', sub: 'WHIP', noGas: true },
       dust: 'rgba(190,165,130,0.6)'
     },
     stages: STAGES_1800
@@ -1931,12 +1971,13 @@ const ERAS = [
     roadLine: '흙길 · 자갈 · 먼지', trafficLine: '마차 · 하이휠 · 전차',
     cockpitLine: '황동 지침계 · 1단 토크', driveLine: '좌우 드래그 · 토크 레버 · 페달',
     controlTip: '좌우 드래그 조향 · 황동 토크 레버 · BRK/GAS 페달',
-    topDisplay: 95, lanes: [-0.46, 0.46], demoFactor: 0.62,
+    topDisplay: 95, lanes: [-0.46, 0.46], roadScale: 0.9, demoFactor: 0.62,
+    time: { start: 54, extend: 34 }, zones: { puddle: 4, rain: true },
     engine: '1886', traffic: TRAFFIC_SPECS['1886'],
     phys: {
-      refMax: 215, gears: [{ max: 215, accel: 92, pow: 0.82 }], gearNames: ['1'],
-      brake: 105, coast: 34, steerRate: 1.95, curvePull: 0.96, driftFactor: 0.05, driftLoss: 0.0,
-      offMax: 120, display: 0.44, overspeedDecel: 90, action: 'torque', boost: null,
+      refMax: 175, gears: [{ max: 175, accel: 66, pow: 0.82 }], gearNames: ['1'],
+      brake: 78, coast: 26, steerRate: 1.95, curvePull: 0.96, driftFactor: 0.05, driftLoss: 0.0,
+      offMax: 100, display: 95 / 175, overspeedDecel: 76, action: 'torque', boost: null,
       dust: 'rgba(190,150,100,0.6)'
     },
     stages: STAGES_1886
@@ -1949,14 +1990,15 @@ const ERAS = [
     roadLine: '벽돌 · 코블스톤 · 구아스팔트', trafficLine: '클래식 세단 · 박스트럭 · 버스',
     cockpitLine: '원목 대시보드 · 바늘계', driveLine: '좌우 드래그 · 3단 스틱 · 페달',
     controlTip: '좌우 드래그 조향 · 3단 스틱(위로 3단) · BRK/GAS 페달',
-    topDisplay: 167, lanes: [-0.46, 0.46], demoFactor: 0.62,
+    topDisplay: 167, lanes: [-0.62, 0, 0.62], roadScale: 0.96, demoFactor: 0.62,
+    time: { start: 45, extend: 28 }, zones: { puddle: 4, roadwork: 3, rain: true },
     engine: '1930', traffic: TRAFFIC_SPECS['1930'],
     phys: {
-      refMax: 232, gears: [
-        { max: 78, accel: 98, pow: 1.1 }, { max: 148, accel: 82, pow: 1.15 }, { max: 232, accel: 64, pow: 1.12 }
+      refMax: 215, gears: [
+        { max: 74, accel: 78, pow: 1.1 }, { max: 134, accel: 64, pow: 1.15 }, { max: 215, accel: 50, pow: 1.12 }
       ], gearNames: ['1', '2', '3'],
-      brake: 130, coast: 30, steerRate: 2.15, curvePull: 0.86, driftFactor: 0.25, driftLoss: 0.12,
-      offMax: 92, display: 0.72, overspeedDecel: 100, action: null, boost: null,
+      brake: 100, coast: 24, steerRate: 2.15, curvePull: 0.86, driftFactor: 0.25, driftLoss: 0.12,
+      offMax: 104, display: 167 / 215, overspeedDecel: 84, action: null, boost: null,
       dust: 'rgba(200,170,130,0.55)'
     },
     stages: STAGES_1930
@@ -1966,18 +2008,19 @@ const ERAS = [
     carName: '머슬카 패스트백', carIcon: '🏁',
     tagline: 'V8 굉음과 크롬 게이지의 머슬카',
     desc: '넓은 리어 패널과 듀얼 배기가 인상적인 머슬카. 구 아스팔트 66번 도로에서 오버스티어 드리프트를 즐기며 4단 수동으로 몰아붙입니다.',
-    roadLine: '구 아스팔트 2차선 · 더블 옐로', trafficLine: '머슬카 · 스쿨버스 · 픽업',
+    roadLine: '구 아스팔트 3차선 · 강한 드리프트 오버스티어', trafficLine: '머슬카 · 스쿨버스 · 픽업',
     cockpitLine: '크롬 원형 게이지 · 4단', driveLine: '좌우 드래그 · 4단 스틱 · 페달',
     controlTip: '좌우 드래그 조향 · 4단 스틱(위로 4단) · BRK/GAS 페달',
-    topDisplay: 268, lanes: [-0.46, 0.46], demoFactor: 0.6,
+    topDisplay: 268, lanes: [-0.66, 0, 0.66], roadScale: 1.03, demoFactor: 0.6,
+    time: { start: 38, extend: 24 }, zones: { drift: true },
     engine: '1960', traffic: TRAFFIC_SPECS['1960'],
     phys: {
-      refMax: 268, gears: [
-        { max: 72, accel: 118, pow: 1.0 }, { max: 134, accel: 96, pow: 1.08 },
-        { max: 198, accel: 80, pow: 1.12 }, { max: 268, accel: 64, pow: 1.12 }
+      refMax: 260, gears: [
+        { max: 70, accel: 102, pow: 1.0 }, { max: 128, accel: 84, pow: 1.08 },
+        { max: 190, accel: 70, pow: 1.12 }, { max: 260, accel: 56, pow: 1.12 }
       ], gearNames: ['1', '2', '3', '4'],
-      brake: 158, coast: 26, steerRate: 2.5, curvePull: 0.84, driftFactor: 0.9, driftLoss: 0.30,
-      offMax: 92, display: 1.0, overspeedDecel: 110, action: null, boost: null,
+      brake: 128, coast: 22, steerRate: 2.5, curvePull: 0.84, driftFactor: 1.15, driftLoss: 0.34,
+      offMax: 106, display: 268 / 260, overspeedDecel: 96, action: null, boost: null,
       dust: 'rgba(190,180,160,0.5)'
     },
     stages: STAGES_1960
@@ -1990,14 +2033,15 @@ const ERAS = [
     roadLine: '해변 하이웨이 아스팔트', trafficLine: '레트로 쿠페 · 밴 · 트럭',
     cockpitLine: '디지털 바 속도계 · 2단', driveLine: '좌우 드래그 · 2단 스틱 · 페달',
     controlTip: '좌우 드래그 조향 · LOW↔HIGH 스틱 · BRK/GAS 페달',
-    topDisplay: 295, lanes: [-0.46, 0.46], demoFactor: 0.58,
+    topDisplay: 295, lanes: [-0.62, 0, 0.62], roadScale: 1.0, demoFactor: 0.58,
+    time: { start: 34, extend: 21 }, zones: { drift: true },
     engine: '1986', traffic: TRAFFIC_SPECS['1986'],
     phys: {
       refMax: 295, gears: [
-        { max: 175, accel: 86, pow: 1.35 }, { max: 295, accel: 74, pow: 1.15, bonus: 6 }
+        { max: 172, accel: 86, pow: 1.35 }, { max: 295, accel: 74, pow: 1.15, bonus: 6 }
       ], gearNames: ['LOW', 'HIGH'],
-      brake: 165, coast: 26, steerRate: 2.35, curvePull: 0.80, driftFactor: 0.45, driftLoss: 0.08,
-      offMax: 92, display: 1.0, overspeedDecel: 150, action: null, boost: null, autoGearOk: true,
+      brake: 165, coast: 26, steerRate: 2.4, curvePull: 0.80, driftFactor: 0.85, driftLoss: 0.10,
+      offMax: 108, display: 1.0, overspeedDecel: 150, action: null, boost: null, autoGearOk: true,
       dust: 'rgba(205,160,105,0.6)'
     },
     stages: STAGES_1986
@@ -2007,16 +2051,17 @@ const ERAS = [
     carName: '현대 슈퍼 EV', carIcon: '⚡',
     tagline: '풀 LCD와 회생 브레이크, 조용한 폭발력',
     desc: '풀 와이드 라이트 바를 두른 전기 슈퍼카. 다차선 고속도로·대교·터널을 자동 변속으로 달리며, ABS 회생 브레이크로 충전한 추월 BOOST를 터뜨립니다.',
-    roadLine: '다차선 아스팔트 고속도로', trafficLine: 'SUV · 전기차 · 전기 트럭',
+    roadLine: '4차선 고속도로 · 부스트 패드', trafficLine: 'SUV · 전기차 · 전기 트럭',
     cockpitLine: '풀 LCD 클러스터 · AUTO', driveLine: '사방 드래그 · 회생 · BOOST',
     controlTip: '사방 드래그: 위=가속 · 아래=회생 감속 · 좌우=조향, BOOST',
-    topDisplay: 290, lanes: [-0.6, 0, 0.6], demoFactor: 0.6,
+    topDisplay: 320, lanes: [-0.84, -0.28, 0.28, 0.84], roadScale: 1.18, demoFactor: 0.6,
+    time: { start: 32, extend: 19 }, zones: { pad: 6 },
     engine: '2026', traffic: TRAFFIC_SPECS['2026'],
     phys: {
-      refMax: 290, gears: [{ max: 290, accel: 100, pow: 1.12 }], gearNames: ['AUTO'],
+      refMax: 320, gears: [{ max: 320, accel: 90, pow: 1.12 }], gearNames: ['AUTO'],
       brake: 215, coast: 22, steerRate: 2.5, curvePull: 0.70, driftFactor: 0.18, driftLoss: 0.04,
-      offMax: 92, display: 1.0, overspeedDecel: 150, action: 'boost',
-      boost: { add: 52, accel: 70, drain: 0.34, regen: 0.08, brakeRegen: 0.6, label: 'BOOST', sub: '추월 회생' },
+      offMax: 118, display: 1.0, overspeedDecel: 150, action: 'boost',
+      boost: { add: 62, accel: 62, drain: 0.34, regen: 0.08, brakeRegen: 0.6, label: 'BOOST', sub: '추월 회생' },
       dust: 'rgba(160,200,220,0.5)'
     },
     stages: STAGES_2026
@@ -2026,16 +2071,17 @@ const ERAS = [
     carName: '호버 머신', carIcon: '🛸',
     tagline: '자기부상 스카이웨이와 하이퍼 부스트',
     desc: '바퀴 없이 발광 추진체로 떠다니는 호버카. 에너지 스카이웨이를 매끄럽게 글라이드하며 하이퍼 BOOST로 순식간에 가속합니다.',
-    roadLine: '발광 에너지 스카이웨이', trafficLine: '호버카 · 자율주행 포드 · 셔틀',
+    roadLine: '4차선 네온 하이웨이 · 부스트 패드·에너지 게이트', trafficLine: '호버카 · 포드 · 셔틀 · 이동 드론',
     cockpitLine: 'AR HUD 링 · AUTO', driveLine: '사방 드래그 · HYPER 버튼',
     controlTip: '사방 드래그: 위=가속 · 아래=감속 · 좌우=글라이드, HYPER',
-    topDisplay: 300, lanes: [-0.6, 0, 0.6], demoFactor: 0.6,
+    topDisplay: 420, lanes: [-0.9, -0.3, 0.3, 0.9], roadScale: 1.24, demoFactor: 0.6,
+    time: { start: 28, extend: 17 }, zones: { pad: 6, gate: 3, drone: 5 },
     engine: '2070', traffic: TRAFFIC_SPECS['2070'],
     phys: {
-      refMax: 300, gears: [{ max: 300, accel: 104, pow: 1.08 }], gearNames: ['AUTO'],
-      brake: 180, coast: 16, steerRate: 3.0, curvePull: 0.56, driftFactor: 0.05, driftLoss: 0.0,
-      offMax: 110, display: 1.0, overspeedDecel: 140, action: 'boost', hover: true,
-      boost: { add: 76, accel: 92, drain: 0.30, regen: 0.10, brakeRegen: 0.28, label: 'HYPER', sub: '하이퍼 부스트' },
+      refMax: 380, gears: [{ max: 380, accel: 98, pow: 1.08 }], gearNames: ['AUTO'],
+      brake: 190, coast: 16, steerRate: 3.0, curvePull: 0.58, driftFactor: 0.05, driftLoss: 0.0,
+      offMax: 140, display: 420 / 380, overspeedDecel: 150, action: 'boost', hover: true,
+      boost: { add: 96, accel: 88, drain: 0.30, regen: 0.10, brakeRegen: 0.28, label: 'HYPER', sub: '하이퍼 부스트' },
       dust: 'rgba(120,230,255,0.55)'
     },
     stages: STAGES_2070
@@ -2071,7 +2117,7 @@ function addSeg(curve, y) {
     index: n, stage: curBuildStage, curve: curve,
     p1: { world: { x: 0, y: curY, z: n * SEG_LEN }, camera: { x: 0, y: 0, z: 0 }, screen: { x: 0, y: 0, w: 0, scale: 0 } },
     p2: { world: { x: 0, y: y, z: (n + 1) * SEG_LEN }, camera: { x: 0, y: 0, z: 0 }, screen: { x: 0, y: 0, w: 0, scale: 0 } },
-    sprites: [], gantry: null, clip: 0, fogAmt: 0,
+    sprites: [], zones: [], gantry: null, clip: 0, fogAmt: 0,
     alt: Math.floor(n / RUMBLE_LEN) % 2,
     lane: (n % 12) < 6
   };
@@ -2185,6 +2231,8 @@ function placeProps(era, si, stageDef, startSeg) {
 function buildTrack(eraId) {
   const era = ERA_BY_ID[eraId] || ERA_BY_ID['1986'];
   curEraId = era.id;
+  CUR_ROAD_W = ROAD_W * (era.roadScale || 1);
+  CUR_LANE_DIVIDERS = laneDividersOf(era.lanes);
   segments.length = 0;
   curY = 0;
   const baseSeed = 9001 + era.index * 211;
@@ -2192,6 +2240,9 @@ function buildTrack(eraId) {
   while (segments.length < TOTAL_SEG) addSeg(0, curY);
   if (segments.length > TOTAL_SEG) segments.length = TOTAL_SEG;
   for (let si = 0; si < STAGE_COUNT; si++) placeProps(era, si, era.stages[si], si * STAGE_SEG);
+  for (let i = 0; i < TOTAL_SEG; i++) segments[i].zones = [];
+  for (let si = 0; si < STAGE_COUNT; si++) placeZones(era, si, era.stages[si], si * STAGE_SEG);
+  buildHazards(era);
 
   // gantries
   segments[10].gantry = { type: 'start', label: 'START' };
@@ -2232,6 +2283,63 @@ function buildTrack(eraId) {
 
 // ---------------- traffic ----------------
 const cars = [];
+// v7: moving hazards (2070 drones) — { z, offset, laneA, laneB, phase, rate }
+const hazards = [];
+let zoneSerial = 0;
+
+function placeZones(era, si, stageDef, startSeg) {
+  const z = era.zones || {};
+  const lanes = era.lanes;
+  const r = rngFactory(7300 + era.index * 613 + si * 97);
+  const put = (idx, zone) => {
+    if (idx <= startSeg + 14 || idx >= startSeg + STAGE_SEG - 16) return;
+    const seg = segments[idx];
+    if (seg) seg.zones.push(zone);
+  };
+  const patch = (type, lane, half, len, start, extra) => {
+    const id = ++zoneSerial;
+    for (let k = 0; k < len; k++) put(start + k, Object.assign({ type: type, lane: lane, half: half, id: id, pos: k, len: len }, extra || {}));
+  };
+  const pickLane = () => lanes[Math.floor(r() * lanes.length)];
+  if (z.gravel || z.mud) {
+    // stage 1 guarantees both surfaces are met early (whole-width stretches), other stages scatter lane patches
+    if (si === 0) {
+      patch('gravel', 0, 1.05, 12, startSeg + 100);
+      patch('mud', 0, 1.05, 12, startSeg + 168);
+    }
+    for (let k = 0; k < (z.gravel || 0); k++) patch('gravel', 0, 1.05, 10 + Math.floor(r() * 5), startSeg + 70 + Math.floor(r() * (STAGE_SEG - 170)));
+    for (let k = 0; k < (z.mud || 0); k++) patch('mud', pickLane(), 0.42, 9 + Math.floor(r() * 7), startSeg + 70 + Math.floor(r() * (STAGE_SEG - 170)));
+  }
+  if (z.puddle) {
+    if (si === 0) patch('puddle', 0, 1.05, 8, startSeg + 118);
+    for (let k = 0; k < z.puddle; k++) patch('puddle', pickLane(), 0.44, 5 + Math.floor(r() * 3), startSeg + 70 + Math.floor(r() * (STAGE_SEG - 170)));
+  }
+  if (z.roadwork) {
+    if (si === 0) patch('roadwork', lanes[lanes.length - 1], 0.30, 4, startSeg + 236);
+    for (let k = 0; k < z.roadwork; k++) patch('roadwork', pickLane(), 0.30, 4, startSeg + 80 + Math.floor(r() * (STAGE_SEG - 170)));
+  }
+  if (z.pad) {
+    if (si === 0) patch('pad', 0, 1.06, 5, startSeg + 90);
+    for (let k = 0; k < z.pad; k++) patch('pad', pickLane(), 0.36, 4, startSeg + 70 + Math.floor(r() * (STAGE_SEG - 170)));
+  }
+  if (z.gate) {
+    if (si === 0) patch('gate', 0, 1.05, 1, startSeg + 150);
+    for (let k = 0; k < z.gate; k++) patch('gate', 0, 1.05, 1, startSeg + 80 + Math.floor(r() * (STAGE_SEG - 170)));
+  }
+}
+
+function buildHazards(era) {
+  hazards.length = 0;
+  if (!era.zones || !era.zones.drone) return;
+  const r = rngFactory(5100 + era.index * 53);
+  const lanes = era.lanes;
+  for (let si = 0; si < STAGE_COUNT; si++) {
+    for (let k = 0; k < era.zones.drone; k++) {
+      const seg = si * STAGE_SEG + 90 + Math.floor(r() * (STAGE_SEG - 200));
+      hazards.push({ z: seg * SEG_LEN, laneA: lanes[0], laneB: lanes[lanes.length - 1], phase: r() * 6.28, rate: 0.8 + r() * 0.9, offset: 0, hitT: 0, wobble: r() * 6.28 });
+    }
+  }
+}
 
 function buildTraffic(era) {
   cars.length = 0;
@@ -2305,26 +2413,50 @@ const TRACKS = [
   }
 ];
 
-// per-era engine timbre
-const ENGINE_TIMBRE = {
-  '1700': { waves: ['triangle', 'sine', 'triangle'], base: 50, range: 64, harm: 2.0, sub: 0.5, cutoff: [190, 640], vol: 0.020, chug: 0, hoof: 'horse' },
-  '1800': { waves: ['sawtooth', 'triangle', 'sawtooth'], base: 28, range: 84, harm: 2.0, sub: 0.5, cutoff: [130, 500], vol: 0.030, chug: 0, hoof: 'coach' },
-  '1886': { waves: ['sawtooth', 'square', 'triangle'], base: 22, range: 76, harm: 2.02, sub: 0.5, cutoff: [150, 560], vol: 0.062, chug: 9.5 },
-  '1930': { waves: ['sawtooth', 'square', 'sawtooth'], base: 30, range: 120, harm: 2.01, sub: 0.5, cutoff: [190, 860], vol: 0.05, chug: 0 },
-  '1960': { waves: ['sawtooth', 'square', 'sawtooth'], base: 34, range: 172, harm: 1.5, sub: 0.5, cutoff: [220, 1300], vol: 0.060, chug: 0 },
-  '1986': { waves: ['sawtooth', 'square', 'sawtooth'], base: 40, range: 190, harm: 2.01, sub: 0.5, cutoff: [220, 1250], vol: 0.05, chug: 0 },
-  '2026': { waves: ['sine', 'triangle', 'sine'], base: 105, range: 280, harm: 2.0, sub: 0.5, cutoff: [520, 2800], vol: 0.05, chug: 0, wobble: 0 },
-  '2070': { waves: ['sine', 'sine', 'triangle'], base: 150, range: 360, harm: 1.5, sub: 0.5, cutoff: [800, 3800], vol: 0.046, chug: 0, wobble: 5.5 }
+// v7: BGM / SFX gain staging — BGM bus dropped 0.90 → 0.20 (1700/1800 ambience only 0.05)
+const AUDIO_MIX = {
+  master: 0.85,
+  bgmNormal: 0.20,
+  bgmAncient: 0.05,      // 1700/1800: BGM nearly off — wind, hoof & breath take the lead
+  limitThreshold: -14, limitKnee: 10, limitRatio: 14, limitAttack: 0.003, limitRelease: 0.12
 };
 
+// v7 per-era engine timbre + layer volumes (speed / surface / boost linked)
+const ENGINE_TIMBRE = {
+  '1700': { waves: ['triangle', 'sine', 'triangle'], base: 54, range: 72, harm: 2.0, sub: 0.5, cutoff: [170, 700], vol: 0.0,
+    hoof: 'horse', windVol: 0.095, breathVol: 0.14, creakVol: 0.055, tireVol: 0.0, drumVol: 0.0, chug: 0, wobble: 0, ancient: true },
+  '1800': { waves: ['sawtooth', 'triangle', 'sawtooth'], base: 30, range: 88, harm: 2.0, sub: 0.5, cutoff: [120, 520], vol: 0.0,
+    hoof: 'coach', windVol: 0.05, breathVol: 0.07, creakVol: 0.075, tireVol: 0.0, drumVol: 0.20, chug: 0, wobble: 0, ancient: true },
+  '1886': { waves: ['sawtooth', 'square', 'triangle'], base: 24, range: 74, harm: 2.02, sub: 0.5, cutoff: [150, 620], vol: 0.235,
+    windVol: 0.03, chug: 9.5, chugPopVol: 0.26, chainVol: 0.055, tireVol: 0.0, drumVol: 0.0, wobble: 0 },
+  '1930': { waves: ['sawtooth', 'square', 'sawtooth'], base: 30, range: 108, harm: 2.01, sub: 0.5, cutoff: [190, 900], vol: 0.215,
+    windVol: 0.025, chug: 8.0, chugPopVol: 0.16, chainVol: 0.03, tireVol: 0.035, drumVol: 0.0, wobble: 0 },
+  '1960': { waves: ['sawtooth', 'square', 'sawtooth'], base: 32, range: 162, harm: 1.5, sub: 0.5, cutoff: [220, 1450], vol: 0.255,
+    windVol: 0.025, chug: 4.2, chugPopVol: 0.22, chainVol: 0.0, tireVol: 0.05, drumVol: 0.0, wobble: 0, v8: true, backfire: true },
+  '1986': { waves: ['sawtooth', 'square', 'sawtooth'], base: 38, range: 184, harm: 2.01, sub: 0.5, cutoff: [220, 1400], vol: 0.215,
+    windVol: 0.03, chug: 0, chainVol: 0.0, tireVol: 0.06, drumVol: 0.0, wobble: 0, turbo: 0.10, bov: true },
+  '2026': { waves: ['sine', 'triangle', 'sine'], base: 108, range: 290, harm: 2.0, sub: 0.5, cutoff: [520, 3200], vol: 0.165,
+    windVol: 0.04, chug: 0, chainVol: 0.0, tireVol: 0.085, drumVol: 0.0, wobble: 0, whineVol: 0.12 },
+  '2070': { waves: ['sine', 'sine', 'triangle'], base: 60, range: 130, harm: 1.5, sub: 0.5, cutoff: [300, 2400], vol: 0.16,
+    windVol: 120 / 1000 * 1.5, chug: 0, chainVol: 0.0, tireVol: 0.03, drumVol: 0.0, wobble: 5.5, hoverHum: 0.17, supersonic: true }
+};
+
+// legacy (v6.1) timbre volumes — used by the OfflineAudioContext before/after comparison
+const LEGACY_VOL = { '1700': 0.020, '1800': 0.030, '1886': 0.062, '1930': 0.050, '1960': 0.060, '1986': 0.050, '2026': 0.050, '2070': 0.046 };
+const LEGACY_HOOF_GAIN = 0.11;   // old hoof hit loudness (≈ noiseHit 0.11 * strength)
+const LEGACY_HOOF_COACH = 0.085;
+
 const Audio86 = (function () {
-  let ac = null, master = null, bgmBus = null;
+  let ac = null, master = null, comp = null, bgmBus = null, sfxBus = null;
   let engineFilter = null, engineGain = null, engineOsc1 = null, engineOsc2 = null, engineOsc3 = null;
-  let noiseBuf = null, screechGain = null, screechFilter = null, rumbleGain = null;
-  let ready = false, enabled = true;
+  let noiseBuf = null, screechGain = null, screechFilter = null, rumbleGain = null, rumbleFilter = null;
+  let windGain = null, windFilter = null, tireGain = null, tireFilter = null, chugGain = null, chugFilter = null;
+  let whineOsc = null, whineGain = null, turboOsc = null, turboGain = null, humOsc = null, humGain = null;
+  let ready = false, enabled = true, bgmOn = true, sfxOn = true;
   let bgmTimer = null, bgmStep = 0, bgmNextT = 0, bgmTrack = 0, bgmPlaying = false, bgmWanted = false;
   let curTim = ENGINE_TIMBRE['1986'], curTimKey = '1986';
-  let hoofNext = 0, hoofCount = 0, creakToggle = 0;
+  let hoofNext = 0, hoofCount = 0, creakToggle = 0, breathNext = 0, breathCount = 0, chugNext = 0, backfireNext = 0;
+  let prevThr = 0, prevBoost = 0, bovCount = 0, backfireCount = 0, layerLevel = {};
   let warnBeepCount = 0;   // v6: sharp-curve warning beeps actually played (0 while muted)
 
   function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -2338,11 +2470,21 @@ const Audio86 = (function () {
     } catch (e) { /* ignore */ }
   }
 
+  function bgmTargetGain() {
+    if (!enabled || !bgmOn) return 0;
+    return curTim.ancient ? AUDIO_MIX.bgmAncient : AUDIO_MIX.bgmNormal;
+  }
+
   function setEra(eraId) {
     if (!ENGINE_TIMBRE[eraId]) return;
     curTimKey = eraId;
     curTim = ENGINE_TIMBRE[eraId];
     applyTimbre();
+    if (ac && bgmPlaying) {
+      const t = ac.currentTime;
+      bgmBus.gain.cancelScheduledValues(t);
+      bgmBus.gain.setTargetAtTime(bgmTargetGain(), t, 0.08);
+    }
   }
 
   function init() {
@@ -2350,8 +2492,16 @@ const Audio86 = (function () {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try { ac = new AC(); } catch (e) { ac = null; return false; }
-    master = ac.createGain(); master.gain.value = enabled ? 0.85 : 0; master.connect(ac.destination);
-    bgmBus = ac.createGain(); bgmBus.gain.value = 0.9; bgmBus.connect(master);
+    master = ac.createGain(); master.gain.value = enabled ? AUDIO_MIX.master : 0;
+    // v7: master limiter — keeps the hot multi-layer SFX + BGM mix clipping-free
+    try {
+      comp = ac.createDynamicsCompressor();
+      comp.threshold.value = AUDIO_MIX.limitThreshold; comp.knee.value = AUDIO_MIX.limitKnee;
+      comp.ratio.value = AUDIO_MIX.limitRatio; comp.attack.value = AUDIO_MIX.limitAttack; comp.release.value = AUDIO_MIX.limitRelease;
+      master.connect(comp); comp.connect(ac.destination);
+    } catch (e) { comp = null; master.connect(ac.destination); }
+    bgmBus = ac.createGain(); bgmBus.gain.value = bgmTargetGain(); bgmBus.connect(master);
+    sfxBus = ac.createGain(); sfxBus.gain.value = sfxOn ? 1 : 0; sfxBus.connect(master);
 
     noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 2), ac.sampleRate);
     const ch = noiseBuf.getChannelData(0);
@@ -2363,18 +2513,46 @@ const Audio86 = (function () {
     engineFilter = ac.createBiquadFilter(); engineFilter.type = 'lowpass'; engineFilter.frequency.value = 500; engineFilter.Q.value = 2.2;
     engineGain = ac.createGain(); engineGain.gain.value = 0;
     engineOsc1.connect(engineFilter); engineOsc2.connect(engineFilter); engineOsc3.connect(engineFilter);
-    engineFilter.connect(engineGain); engineGain.connect(master);
+    engineFilter.connect(engineGain); engineGain.connect(sfxBus);
     engineOsc1.start(); engineOsc2.start(); engineOsc3.start();
 
     const scSrc = ac.createBufferSource(); scSrc.buffer = noiseBuf; scSrc.loop = true;
     screechFilter = ac.createBiquadFilter(); screechFilter.type = 'bandpass'; screechFilter.frequency.value = 1500; screechFilter.Q.value = 3.5;
     screechGain = ac.createGain(); screechGain.gain.value = 0;
-    scSrc.connect(screechFilter); screechFilter.connect(screechGain); screechGain.connect(master); scSrc.start();
+    scSrc.connect(screechFilter); screechFilter.connect(screechGain); screechGain.connect(sfxBus); scSrc.start();
 
     const rbSrc = ac.createBufferSource(); rbSrc.buffer = noiseBuf; rbSrc.loop = true;
-    const rbFilter = ac.createBiquadFilter(); rbFilter.type = 'lowpass'; rbFilter.frequency.value = 170;
+    rumbleFilter = ac.createBiquadFilter(); rumbleFilter.type = 'lowpass'; rumbleFilter.frequency.value = 170;
     rumbleGain = ac.createGain(); rumbleGain.gain.value = 0;
-    rbSrc.connect(rbFilter); rbFilter.connect(rumbleGain); rumbleGain.connect(master); rbSrc.start();
+    rbSrc.connect(rumbleFilter); rumbleFilter.connect(rumbleGain); rumbleGain.connect(sfxBus); rbSrc.start();
+
+    // v7 continuous layers: wind/breath · tire road noise · exhaust chug · EV whine · turbo spool · maglev hum
+    const wSrc = ac.createBufferSource(); wSrc.buffer = noiseBuf; wSrc.loop = true;
+    windFilter = ac.createBiquadFilter(); windFilter.type = 'lowpass'; windFilter.frequency.value = 420; windFilter.Q.value = 0.7;
+    windGain = ac.createGain(); windGain.gain.value = 0;
+    wSrc.connect(windFilter); windFilter.connect(windGain); windGain.connect(sfxBus); wSrc.start();
+
+    const tSrc = ac.createBufferSource(); tSrc.buffer = noiseBuf; tSrc.loop = true;
+    tireFilter = ac.createBiquadFilter(); tireFilter.type = 'bandpass'; tireFilter.frequency.value = 900; tireFilter.Q.value = 0.6;
+    tireGain = ac.createGain(); tireGain.gain.value = 0;
+    tSrc.connect(tireFilter); tireFilter.connect(tireGain); tireGain.connect(sfxBus); tSrc.start();
+
+    const cSrc = ac.createBufferSource(); cSrc.buffer = noiseBuf; cSrc.loop = true;
+    chugFilter = ac.createBiquadFilter(); chugFilter.type = 'bandpass'; chugFilter.frequency.value = 150; chugFilter.Q.value = 1.1;
+    chugGain = ac.createGain(); chugGain.gain.value = 0;
+    cSrc.connect(chugFilter); chugFilter.connect(chugGain); chugGain.connect(sfxBus); cSrc.start();
+
+    whineOsc = ac.createOscillator(); whineOsc.type = 'sine'; whineOsc.frequency.value = 900;
+    whineGain = ac.createGain(); whineGain.gain.value = 0;
+    whineOsc.connect(whineGain); whineGain.connect(sfxBus); whineOsc.start();
+
+    turboOsc = ac.createOscillator(); turboOsc.type = 'sine'; turboOsc.frequency.value = 1200;
+    turboGain = ac.createGain(); turboGain.gain.value = 0;
+    turboOsc.connect(turboGain); turboGain.connect(sfxBus); turboOsc.start();
+
+    humOsc = ac.createOscillator(); humOsc.type = 'sine'; humOsc.frequency.value = 62;
+    humGain = ac.createGain(); humGain.gain.value = 0;
+    humOsc.connect(humGain); humGain.connect(sfxBus); humOsc.start();
 
     ready = true;
     return true;
@@ -2386,7 +2564,7 @@ const Audio86 = (function () {
     if (bgmWanted && !bgmPlaying && ac.state === 'running') startLoop();
   }
 
-  // ---------------- instruments ----------------
+  // ---------------- instruments (BGM → bgmBus, SFX default → sfxBus) ----------------
   function envNote(type, freq, t, dur, vol, cutoff, attack, dest) {
     if (!ac) return;
     const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t);
@@ -2401,7 +2579,7 @@ const Audio86 = (function () {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + a);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    node.connect(g); g.connect(dest || master);
+    node.connect(g); g.connect(dest || sfxBus);
     o.start(t); o.stop(t + d + 0.06);
   }
   function padNote(freq, t, dur, dest) {
@@ -2415,7 +2593,7 @@ const Audio86 = (function () {
       g.gain.linearRampToValueAtTime(0.028, t + 0.24);
       g.gain.setValueAtTime(0.028, t + Math.max(0.26, dur - 0.22));
       g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.22);
-      o.connect(f); f.connect(g); g.connect(dest || master);
+      o.connect(f); f.connect(g); g.connect(dest || sfxBus);
       o.start(t); o.stop(t + dur + 0.3);
     }
   }
@@ -2423,11 +2601,22 @@ const Audio86 = (function () {
     if (!ac) return;
     const s = ac.createBufferSource(); s.buffer = noiseBuf;
     const f = ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q || 1;
+    if (freq && f.frequency.exponentialRampToValueAtTime) { /* static */ }
     const g = ac.createGain();
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(dest || master);
+    s.connect(f); f.connect(g); g.connect(dest || sfxBus);
     s.start(t, Math.random() * 1.4, dur + 0.04);
+  }
+  function sweepNoise(t, dur, vol, type, f0, f1, q, dest) {
+    if (!ac) return;
+    const s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q || 1;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest || sfxBus);
+    s.start(t, Math.random() * 1.2, dur + 0.05);
   }
   function kick(t, vol) {
     if (!ac) return;
@@ -2489,7 +2678,7 @@ const Audio86 = (function () {
     bgmPlaying = true;
     const t = ac.currentTime;
     bgmBus.gain.cancelScheduledValues(t);
-    bgmBus.gain.setValueAtTime(0.9, t);
+    bgmBus.gain.setValueAtTime(bgmTargetGain(), t);
     bgmTimer = setInterval(schedulerTick, 25);
   }
 
@@ -2513,100 +2702,217 @@ const Audio86 = (function () {
     if (!ac || !bgmPlaying) return;
     const t = ac.currentTime;
     bgmBus.gain.cancelScheduledValues(t);
-    bgmBus.gain.setTargetAtTime(on ? 0.25 : 0.9, t, 0.05);
+    bgmBus.gain.setTargetAtTime(on ? bgmTargetGain() * 0.35 : bgmTargetGain(), t, 0.05);
+  }
+  function setBgmEnabled(on) {
+    bgmOn = !!on;
+    if (!ac) return;
+    const t = ac.currentTime;
+    bgmBus.gain.cancelScheduledValues(t);
+    bgmBus.gain.setTargetAtTime(bgmTargetGain(), t, 0.06);
+    if (bgmOn && enabled && !bgmPlaying && G_okToPlayBgm()) { unlock(); playBgm(bgmTrack); }
+  }
+  function G_okToPlayBgm() { return true; }   // game controls play/stop (result screen stops BGM)
+  function setSfxEnabled(on) {
+    sfxOn = !!on;
+    if (!ac) return;
+    const t = ac.currentTime;
+    sfxBus.gain.cancelScheduledValues(t);
+    sfxBus.gain.setTargetAtTime(sfxOn ? 1 : 0, t, 0.03);
   }
 
   // ---------------- sound effects ----------------
   const fx = {
-    beep(freq, dur) { if (!ac) return; const t = ac.currentTime; envNote('square', freq, t, dur || 0.14, 0.16, 0, 0.005, master); },
-    shift() { if (!ac) return; const t = ac.currentTime; noiseHit(t, 0.045, 0.2, 'bandpass', 2400, 1.5); envNote('square', 118, t, 0.05, 0.12, 0, 0.003, master); },
+    beep(freq, dur) { if (!ac) return; const t = ac.currentTime; envNote('square', freq, t, dur || 0.14, 0.16, 0, 0.005, sfxBus); },
+    shift() { if (!ac) return; const t = ac.currentTime; noiseHit(t, 0.05, 0.26, 'bandpass', 2400, 1.5, sfxBus); envNote('square', 118, t, 0.06, 0.16, 0, 0.003, sfxBus); },
+    gearShift(eraId) {
+      // v7: heavy mechanical thunk + synchro click (1930 3단 · 1960 4단 · 1986 2단)
+      if (!ac) return;
+      const t = ac.currentTime;
+      noiseHit(t, 0.10, 0.34, 'lowpass', eraId === '1930' ? 190 : 150, 0.9, sfxBus);
+      envNote('triangle', eraId === '1930' ? 96 : 78, t, 0.10, 0.26, 0, 0.004, sfxBus);
+      noiseHit(t + 0.03, 0.035, 0.16, 'bandpass', 2600, 2.0, sfxBus);
+      if (eraId === '1960') fx.backfire(0.8);
+    },
+    backfire(power) {
+      // v7 1960 V8: decel / upshift exhaust pop
+      if (!ac) return;
+      backfireCount++;
+      const t = ac.currentTime, p = clamp(power || 1, 0.4, 1.2);
+      noiseHit(t, 0.055, 0.42 * p, 'lowpass', 520, 0.8, sfxBus);
+      envNote('triangle', 74, t, 0.085, 0.30 * p, 0, 0.003, sfxBus);
+      noiseHit(t + 0.11, 0.045, 0.30 * p, 'lowpass', 420, 0.8, sfxBus);
+      envNote('triangle', 62, t + 0.11, 0.07, 0.2 * p, 0, 0.003, sfxBus);
+    },
+    bov() {
+      // v7 1986 turbo blow-off valve "치이익" when lifting off at boost
+      if (!ac) return;
+      bovCount++;
+      const t = ac.currentTime;
+      sweepNoise(t, 0.36, 0.22, 'bandpass', 2900, 780, 1.6, sfxBus);
+      envNote('sine', 1900, t, 0.26, 0.065, 0, 0.004, sfxBus);
+    },
+    chugPop(vol) {
+      if (!ac) return;
+      const t = ac.currentTime;
+      noiseHit(t, 0.055, vol || 0.2, 'lowpass', 170, 1.0, sfxBus);
+      envNote('square', 52, t, 0.05, (vol || 0.2) * 0.55, 0, 0.004, sfxBus);
+    },
+    splash(power) {
+      if (!ac) return;
+      const t = ac.currentTime, p = clamp(power || 0.7, 0.3, 1);
+      sweepNoise(t, 0.30, 0.30 * p, 'bandpass', 900, 260, 1.0, sfxBus);
+      noiseHit(t, 0.16, 0.20 * p, 'highpass', 3800, 0.7, sfxBus);
+    },
+    pad() {
+      if (!ac) return;
+      const t = ac.currentTime;
+      sweepNoise(t, 0.24, 0.22, 'bandpass', 600, 3800, 1.1, sfxBus);
+      [76, 81, 88].forEach((m, i) => envNote('triangle', midiHz(m), t + i * 0.045, 0.14, 0.12, 0, 0.004, sfxBus));
+    },
+    gate() {
+      if (!ac) return;
+      const t = ac.currentTime;
+      [72, 76, 79, 84].forEach((m, i) => envNote('sine', midiHz(m), t + i * 0.03, 0.22, 0.10, 0, 0.004, sfxBus));
+      sweepNoise(t, 0.2, 0.14, 'highpass', 1400, 5200, 0.8, sfxBus);
+    },
+    horn(eraId) {
+      // 1886/1930 classic two-tone horn on GO
+      if (!ac) return;
+      const t = ac.currentTime;
+      envNote('square', eraId === '1886' ? 392 : 349, t, 0.32, 0.085, 1500, 0.02, sfxBus);
+      envNote('square', eraId === '1886' ? 494 : 440, t, 0.32, 0.07, 1500, 0.02, sfxBus);
+    },
     boost() {
       if (!ac) return;
       const t = ac.currentTime;
-      noiseHit(t, 0.42, 0.16, 'bandpass', 2600, 0.7, master);
+      noiseHit(t, 0.42, 0.2, 'bandpass', 2600, 0.7, sfxBus);
       const o = ac.createOscillator(); o.type = 'sawtooth';
       o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(920, t + 0.34);
-      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.46);
+      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.46);
+    },
+    plasmaBoost() {
+      // v7 2070 hyper: wider plasma sweep
+      if (!ac) return;
+      const t = ac.currentTime;
+      sweepNoise(t, 0.62, 0.28, 'bandpass', 320, 5200, 1.0, sfxBus);
+      const o = ac.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(1450, t + 0.5);
+      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.66);
+      envNote('sine', 1320, t + 0.05, 0.4, 0.06, 0, 0.02, sfxBus);
     },
     torque() {
       if (!ac) return;
       const t = ac.currentTime;
       const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(82, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.24);
       const g = ac.createGain(); g.gain.setValueAtTime(0.34, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.34);
-      noiseHit(t, 0.16, 0.2, 'lowpass', 760, 0.8);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.34);
+      noiseHit(t, 0.16, 0.2, 'lowpass', 760, 0.8, sfxBus);
     },
     collision(power) {
       if (!ac) return;
       const t = ac.currentTime, p = clamp(power, 0.3, 1);
       const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(36, t + 0.22);
       const g = ac.createGain(); g.gain.setValueAtTime(0.5 * p, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.32);
-      noiseHit(t, 0.28, 0.3 * p, 'bandpass', 900, 1.1);
-      noiseHit(t + 0.02, 0.16, 0.16 * p, 'highpass', 3200, 0.8);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.32);
+      noiseHit(t, 0.28, 0.3 * p, 'bandpass', 900, 1.1, sfxBus);
+      noiseHit(t + 0.02, 0.16, 0.16 * p, 'highpass', 3200, 0.8, sfxBus);
     },
     spur() {
-      // 1700 박차!: leather whip snap + short neigh
+      // 1700 박차!: leather snap + short neigh
       if (!ac) return;
       const t = ac.currentTime;
-      noiseHit(t, 0.09, 0.20, 'highpass', 3200, 0.8, master);
-      noiseHit(t + 0.02, 0.05, 0.14, 'bandpass', 1800, 1.4, master);
+      noiseHit(t, 0.09, 0.26, 'highpass', 3200, 0.8, sfxBus);
+      noiseHit(t + 0.02, 0.05, 0.18, 'bandpass', 1800, 1.4, sfxBus);
       const o = ac.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(520, t + 0.04); o.frequency.linearRampToValueAtTime(880, t + 0.14); o.frequency.linearRampToValueAtTime(540, t + 0.34);
-      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 2.2;
-      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t + 0.04); g.gain.linearRampToValueAtTime(0.07, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
-      o.connect(f); f.connect(g); g.connect(master); o.start(t + 0.04); o.stop(t + 0.4);
+      o.frequency.setValueAtTime(520, t + 0.04); o.frequency.linearRampToValueAtTime(980, t + 0.14); o.frequency.linearRampToValueAtTime(560, t + 0.36);
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 2.2;
+      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t + 0.04); g.gain.linearRampToValueAtTime(0.12, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      o.connect(f); f.connect(g); g.connect(sfxBus); o.start(t + 0.04); o.stop(t + 0.44);
     },
     whip() {
       // 1800 채찍!: sharp leather crack
       if (!ac) return;
       const t = ac.currentTime;
-      noiseHit(t, 0.035, 0.34, 'highpass', 4200, 0.7, master);
-      noiseHit(t + 0.03, 0.12, 0.18, 'bandpass', 1500, 1.0, master);
+      noiseHit(t, 0.035, 0.4, 'highpass', 4200, 0.7, sfxBus);
+      noiseHit(t + 0.03, 0.12, 0.22, 'bandpass', 1500, 1.0, sfxBus);
     },
-    checkpoint() { if (!ac) return; const t = ac.currentTime; [72, 76, 79, 84, 88].forEach((m, i) => envNote('square', midiHz(m), t + i * 0.075, 0.16, 0.13, 3200, 0.005, master)); },
+    checkpoint() { if (!ac) return; const t = ac.currentTime; [72, 76, 79, 84, 88].forEach((m, i) => envNote('square', midiHz(m), t + i * 0.075, 0.16, 0.13, 3200, 0.005, sfxBus)); },
     finish() {
       if (!ac) return;
       const t = ac.currentTime;
-      [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => envNote('square', midiHz(m), t + i * 0.09, i === 6 ? 0.65 : 0.2, 0.14, 3400, 0.005, master));
-      [60, 64, 67, 72].forEach((m) => padNote(midiHz(m), t + 0.54, 0.9, master));
+      [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => envNote('square', midiHz(m), t + i * 0.09, i === 6 ? 0.65 : 0.2, 0.14, 3400, 0.005, sfxBus));
+      [60, 64, 67, 72].forEach((m) => padNote(midiHz(m), t + 0.54, 0.9, sfxBus));
     },
-    gameover() { if (!ac) return; const t = ac.currentTime; [67, 64, 61, 58, 55, 50].forEach((m, i) => envNote('sawtooth', midiHz(m), t + i * 0.15, i === 5 ? 0.7 : 0.2, 0.13, 950, 0.01, master)); },
-    tick() { if (!ac) return; const t = ac.currentTime; envNote('square', 880, t, 0.06, 0.1, 0, 0.004, master); },
+    gameover() { if (!ac) return; const t = ac.currentTime; [67, 64, 61, 58, 55, 50].forEach((m, i) => envNote('sawtooth', midiHz(m), t + i * 0.15, i === 5 ? 0.7 : 0.2, 0.13, 950, 0.01, sfxBus)); },
+    tick() { if (!ac) return; const t = ac.currentTime; envNote('square', 880, t, 0.06, 0.1, 0, 0.004, sfxBus); },
     curveWarn(level) {
       // v6: quick 'bbik-bik' double chirp before a sharp curve / hairpin (silent when muted)
       if (!ac || !enabled) return;
       warnBeepCount++;
       const t = ac.currentTime, p = clamp(level || 0.5, 0.3, 1);
-      envNote('square', 1180, t, 0.065, 0.085 + 0.05 * p, 2400, 0.004, master);
-      envNote('square', 1560, t + 0.10, 0.085, 0.10 + 0.06 * p, 2400, 0.004, master);
+      envNote('square', 1180, t, 0.065, 0.085 + 0.05 * p, 2400, 0.004, sfxBus);
+      envNote('square', 1560, t + 0.10, 0.085, 0.10 + 0.06 * p, 2400, 0.004, sfxBus);
     },
-    pass() { if (!ac) return; const t = ac.currentTime; envNote('triangle', midiHz(84), t, 0.09, 0.09, 0, 0.004, master); envNote('triangle', midiHz(88), t + 0.06, 0.12, 0.09, 0, 0.004, master); }
+    pass() { if (!ac) return; const t = ac.currentTime; envNote('triangle', midiHz(84), t, 0.09, 0.09, 0, 0.004, sfxBus); envNote('triangle', midiHz(88), t + 0.06, 0.12, 0.09, 0, 0.004, sfxBus); }
   };
 
-  function scheduleHoof(t, kind, strength, thr) {
+  // ---------------- v7 era-specific hoof / breath / creak / chug / turbo / ev / hover ----------------
+  function hoofHit(t, vol, surface, pitch) {
+    if (vol <= 0.0005) return;
+    if (surface === 'cobble') {
+      noiseHit(t, 0.038, 0.42 * vol, 'bandpass', 1850 * pitch, 2.4, sfxBus);
+      envNote('square', 205 * pitch, t, 0.03, 0.13 * vol, 1300, 0.002, sfxBus);
+    } else if (surface === 'trail' || surface === 'wagon' || surface === 'dirt') {
+      noiseHit(t, 0.075, 0.36 * vol, 'bandpass', 520 * pitch, 1.3, sfxBus);
+      envNote('triangle', 108 * pitch, t, 0.07, 0.30 * vol, 0, 0.004, sfxBus);
+      noiseHit(t + 0.012, 0.055, 0.14 * vol, 'highpass', 3300, 0.6, sfxBus);
+    } else {
+      noiseHit(t, 0.05, 0.28 * vol, 'bandpass', 760 * pitch, 1.8, sfxBus);
+      envNote('triangle', 132 * pitch, t, 0.05, 0.18 * vol, 0, 0.003, sfxBus);
+    }
+  }
+
+  function scheduleHoofStride(t, kind, strength, surface, strideDur) {
     hoofCount++;
     if (kind === 'coach') {
-      // twin-horse clopping: two pairs, slightly apart
-      noiseHit(t, 0.045, 0.085 * strength, 'bandpass', 620, 2.2, master);
-      envNote('triangle', 150, t, 0.045, 0.055 * strength, 0, 0.003, master);
-      noiseHit(t + 0.06, 0.045, 0.075 * strength, 'bandpass', 700, 2.2, master);
-      noiseHit(t + 0.10, 0.045, 0.080 * strength, 'bandpass', 660, 2.2, master);
-      envNote('triangle', 162, t + 0.10, 0.045, 0.050 * strength, 0, 0.003, master);
-      noiseHit(t + 0.16, 0.045, 0.070 * strength, 'bandpass', 580, 2.2, master);
-      // wooden wheel creak / rumble
+      // twin horses · each 4-beat gallop, second horse 30 ms later & slightly lower
+      const offs = [0, 0.17, 0.31, 0.44];
+      for (let i = 0; i < 4; i++) {
+        const b = t + strideDur * offs[i];
+        hoofHit(b, strength * (0.72 + 0.1 * i), surface, 0.92 + i * 0.03);
+        hoofHit(b + 0.035, strength * (0.5 + 0.08 * i), surface, 1.06 + i * 0.02);
+      }
+      // heavy wooden wheel clunk + iron rim jingle
+      noiseHit(t, 0.16, 0.16 * strength, 'lowpass', 150, 0.9, sfxBus);
+      envNote('sawtooth', creakToggle % 2 ? 128 : 112, t + 0.02, 0.19, 0.045 * strength, 430, 0.025, sfxBus);
       creakToggle++;
-      const ct = creakToggle % 2;
-      envNote('sawtooth', ct ? 132 : 118, t + 0.02, 0.17, 0.022 * strength, 420, 0.02, master);
-      noiseHit(t + 0.02, 0.20, 0.035 * strength, 'lowpass', 240, 0.8, master);
     } else {
-      // single horse rhythmic clop-clop
-      noiseHit(t, 0.05, 0.11 * strength, 'bandpass', 760, 2.2, master);
-      envNote('triangle', 190, t, 0.05, 0.075 * strength, 0, 0.003, master);
-      noiseHit(t + 0.085, 0.05, 0.095 * strength, 'bandpass', 840, 2.2, master);
-      envNote('triangle', 204, t + 0.085, 0.05, 0.065 * strength, 0, 0.003, master);
+      // single horse 4-beat gallop (da-da-DUM-DUM), tempo from strideDur
+      const offs = [0, 0.19, 0.34, 0.46];
+      const amps = [0.62, 0.7, 0.92, 1.0];
+      for (let i = 0; i < 4; i++) hoofHit(t + strideDur * offs[i], strength * amps[i], surface, 0.94 + i * 0.045);
     }
+  }
+
+  function horseBreath(t, strength, snort) {
+    breathCount++;
+    if (snort) {
+      // sharp snort: fluttery bandpassed burst
+      sweepNoise(t, 0.26, 0.20 * strength, 'bandpass', 1300, 620, 1.3, sfxBus);
+      noiseHit(t + 0.05, 0.10, 0.12 * strength, 'bandpass', 820, 1.6, sfxBus);
+    } else {
+      // steady heavy breath through the nostrils
+      sweepNoise(t, 0.30, 0.10 * strength, 'bandpass', 700, 380, 1.2, sfxBus);
+    }
+  }
+
+  function scheduleChugPop(t, vol, kind) {
+    if (kind === '1886') { noiseHit(t, 0.07, vol, 'lowpass', 150, 1.1, sfxBus); envNote('square', 44, t, 0.06, vol * 0.5, 0, 0.005, sfxBus); }
+    else if (kind === '1930') { noiseHit(t, 0.05, vol, 'lowpass', 120, 1.0, sfxBus); envNote('triangle', 58, t, 0.05, vol * 0.5, 0, 0.004, sfxBus); }
+    else { noiseHit(t, 0.055, vol, 'lowpass', 210, 0.9, sfxBus); envNote('triangle', 62, t, 0.05, vol * 0.55, 0, 0.004, sfxBus); }
   }
 
   function updateEngine(p) {
@@ -2615,35 +2921,147 @@ const Audio86 = (function () {
     const tim = curTim;
     const active = p.active ? 1 : 0;
     const rpm = clamp(p.rpm || 0, 0, 1.25);
+    const speedPct = clamp(p.speedPct !== undefined ? p.speedPct : rpm, 0, 1.35);
+    const surface = p.surface || 'asphalt';
+    const thr = p.throttle ? 1 : 0;
+    const boost = p.boost ? 1 : 0;
+
+    // core engine tone (0 for horse eras — their sound is hoof/breath/creak)
     const base = tim.base + rpm * tim.range;
     engineOsc1.frequency.setTargetAtTime(base, t, 0.035);
     engineOsc2.frequency.setTargetAtTime(base * tim.sub, t, 0.035);
     engineOsc3.frequency.setTargetAtTime(base * tim.harm, t, 0.035);
-    const thr = p.throttle ? 1 : 0;
     const cut = tim.cutoff[0] + rpm * (tim.cutoff[1] - tim.cutoff[0]) + thr * (tim.cutoff[1] - tim.cutoff[0]) * 0.22;
     engineFilter.frequency.setTargetAtTime(cut, t, 0.05);
-    let g = active ? (tim.vol * (0.55 + rpm * 0.55 + (thr ? 0.45 : 0))) : 0;
-    const ts = p.timeS || 0;
-    if (tim.chug) g *= 0.60 + 0.40 * Math.abs(Math.sin(ts * tim.chug));
-    if (tim.wobble) g *= 0.86 + 0.14 * Math.sin(ts * tim.wobble);
+    let g = (active && tim.vol > 0) ? (tim.vol * (0.6 + rpm * 0.7 + (thr ? 0.5 : 0) + boost * 0.25)) : 0;
+    if (tim.chug) g *= 0.62 + 0.38 * Math.abs(Math.sin((p.timeS || 0) * tim.chug));
+    if (tim.wobble) g *= 0.84 + 0.16 * Math.sin((p.timeS || 0) * tim.wobble);
     engineGain.gain.setTargetAtTime(g, t, 0.05);
-    // rhythmic hoofbeats (1700 기마 / 1800 역마차) — tempo scales with speed (rpm)
+
+    // wind / breath bed (dominant in 1700/1800, subtle elsewhere)
+    let wind = active ? tim.windVol * (0.35 + 0.75 * Math.min(1, speedPct)) : 0;
+    if (tim.hoof) wind *= 0.85 + 0.15 * Math.sin((p.timeS || 0) * 3.1);
+    if (tim.supersonic) wind *= (0.7 + 0.9 * Math.min(1, speedPct) + boost * 0.5);
+    windGain.gain.setTargetAtTime(wind, t, 0.06);
+    windFilter.frequency.setTargetAtTime(tim.hoof ? 380 + speedPct * 300 : 480 + Math.min(1.2, speedPct) * (tim.supersonic ? 1900 : 900), t, 0.08);
+
+    // tire / road noise on paved surfaces (asphalt · oldasphalt · highway · skyway)
+    const paved = (surface === 'asphalt' || surface === 'oldasphalt' || surface === 'highway' || surface === 'skyway');
+    let tire = active && paved ? tim.tireVol * (0.3 + 0.85 * Math.min(1.2, speedPct)) : 0;
+    if (tim.hoof || surface === 'cobble' || surface === 'trail' || surface === 'wagon' || surface === 'dirt') tire *= 0.0;
+    tireGain.gain.setTargetAtTime(tire, t, 0.06);
+    tireFilter.frequency.setTargetAtTime(tim.supersonic ? 1400 + speedPct * 900 : 780 + speedPct * 620, t, 0.08);
+
+    // roar / rumble bed (coach wooden wheels, hover maglev low thrum, dirt off-road)
+    let rum = 0;
+    if (active) {
+      if (tim.hoof === 'coach') rum = tim.drumVol * (0.35 + 0.75 * Math.min(1, speedPct)) * (surface === 'cobble' ? 1.25 : 1);
+      else if (tim.hoverHum) rum = tim.hoverHum * (0.55 + 0.6 * Math.min(1, speedPct)) * (0.86 + 0.14 * Math.sin((p.timeS || 0) * 5.5));
+      else if (p.offRoad) rum = (p.offRoadGain || 0.13) * 1.25;
+      else if (tim.vol > 0) rum = 0.05 * (0.4 + 0.7 * Math.min(1, speedPct));
+    }
+    rumbleFilter.frequency.setTargetAtTime(tim.hoof === 'coach' ? 135 : (tim.hoverHum ? 92 : 170), t, 0.08);
+    rumbleGain.gain.setTargetAtTime(rum, t, 0.06);
+
+    // exhaust chug bed (1886 single cylinder · 1930 · 1960 V8)
+    let chug = 0;
+    if (active && tim.chug) chug = (tim.vol * 0.55) * (0.55 + 0.45 * rpm + thr * 0.55) * (0.35 + 0.65 * Math.abs(Math.sin((p.timeS || 0) * tim.chug * 0.5)));
+    chugGain.gain.setTargetAtTime(chug, t, 0.04);
+    chugFilter.frequency.setTargetAtTime(120 + rpm * 160, t, 0.06);
+
+    // EV inverter whine (2026)
+    if (tim.whineVol) {
+      const wf = 620 + rpm * 1750 + (boost ? 520 : 0);
+      whineOsc.frequency.setTargetAtTime(wf, t, 0.04);
+      const wg = active ? tim.whineVol * (0.28 + 0.8 * rpm + (thr ? 0.18 : 0) + boost * 0.35) : 0;
+      whineGain.gain.setTargetAtTime(wg, t, 0.05);
+    } else { whineGain.gain.setTargetAtTime(0, t, 0.04); }
+
+    // turbo spool whistle (1986)
+    if (tim.turbo) {
+      const tf = 850 + rpm * 2100 + thr * 380;
+      turboOsc.frequency.setTargetAtTime(tf, t, 0.05);
+      const tg = active ? tim.turbo * (0.15 + rpm * 0.75 + thr * 0.35) : 0;
+      turboGain.gain.setTargetAtTime(tg, t, 0.06);
+    } else { turboGain.gain.setTargetAtTime(0, t, 0.04); }
+
+    // maglev hum oscillator (2070)
+    if (tim.hoverHum) {
+      humOsc.frequency.setTargetAtTime(48 + rpm * 34 + boost * 22, t, 0.06);
+      humGain.gain.setTargetAtTime(active ? tim.hoverHum * (0.55 + 0.55 * Math.min(1, speedPct) + boost * 0.4) : 0, t, 0.06);
+    } else { humGain.gain.setTargetAtTime(0, t, 0.04); }
+
+    // rhythmic hoof strides (1700 기마 / 1800 역마차) — tempo scales with speed
     if (tim.hoof) {
+      const strideDur = 1 / (1.05 + Math.min(1.2, speedPct) * 1.45);
       if (active) {
-        if (hoofNext < t - 0.35) hoofNext = t + 0.04;
+        if (hoofNext < t - 0.5) hoofNext = t + 0.03;
         let guard = 0;
-        while (hoofNext < t + 0.14 && guard < 4) {
-          scheduleHoof(hoofNext, tim.hoof, (0.5 + rpm * 0.6) * (thr ? 1 : 0.72), thr);
-          hoofNext += 1 / (1.5 + rpm * 3.0);
+        while (hoofNext < t + 0.20 && guard < 3) {
+          const strength = (0.55 + speedPct * 0.62 + boost * 0.22 + (thr ? 0.12 : 0));
+          scheduleHoofStride(hoofNext, tim.hoof, strength, surface, strideDur);
+          hoofNext += strideDur;
           guard++;
         }
-      } else {
-        hoofNext = t + 0.05;
+      } else { hoofNext = t + 0.05; }
+    }
+
+    // horse breath / snort (1700) — periodic, speed and spur linked
+    if (tim.breathVol) {
+      if (active) {
+        if (breathNext < t - 1.5) breathNext = t + 0.55;
+        if (breathNext < t + 0.12) {
+          const snort = (breathCount % 3 === 2) || boost === 1;
+          horseBreath(breathNext, tim.breathVol * (0.55 + 0.5 * Math.min(1, speedPct)) + (thr ? 0.08 : 0), snort);
+          breathNext += (boost ? 0.62 : 1.15) - Math.min(0.35, speedPct * 0.25);
+        }
+      } else { breathNext = t + 0.7; }
+    }
+
+    // saddle / body leather creak (1700 · 1800 slower)
+    if (tim.creakVol) {
+      if (active) {
+        const ck = Math.floor(t * (tim.hoof === 'coach' ? 2.2 : 1.7));
+        if (ck !== layerLevel.creakStep) {
+          layerLevel.creakStep = ck;
+          const ct = ac.currentTime + 0.02;
+          envNote('sawtooth', 86 + ((ck * 37) % 46), ct, 0.16, tim.creakVol * (0.5 + 0.5 * Math.min(1, speedPct)), 380, 0.03, sfxBus);
+          noiseHit(ct, 0.12, tim.creakVol * 0.35, 'bandpass', 420, 1.4, sfxBus);
+        }
       }
     }
-    screechGain.gain.setTargetAtTime(active ? clamp(p.screech || 0, 0, 1) * 0.075 : 0, t, 0.04);
+
+    // chug pops / backfire / chain rattle per cycle
+    if (tim.chugPopVol) {
+      if (active) {
+        const cycle = 1 / (2.2 + rpm * 6.5 + thr * 2.2);
+        if (chugNext < t - 0.5) chugNext = t + 0.04;
+        let guard = 0;
+        while (chugNext < t + 0.14 && guard < 4) {
+          scheduleChugPop(chugNext, tim.chugPopVol * (0.5 + 0.6 * rpm + (thr ? 0.25 : 0)), curTimKey);
+          chugNext += cycle;
+          guard++;
+        }
+        if (tim.v8) {
+          backfireNext -= 0.016;
+          if (backfireNext <= 0) {
+            backfireNext = 2.2 + Math.random() * 2.4;
+            if (rpm > 0.45 || thr) fx.backfire(0.55 + rpm * 0.35);
+          }
+        }
+      } else { chugNext = t + 0.05; }
+    }
+
+    // turbo BOV on lift-off (1986)
+    if (tim.bov) {
+      if (active && prevThr > 0.5 && thr < 0.5 && rpm > 0.55) fx.bov();
+    }
+    prevThr = active ? thr : 0;
+    prevBoost = active ? boost : 0;
+
+    screechGain.gain.setTargetAtTime(active ? clamp(p.screech || 0, 0, 1) * 0.085 : 0, t, 0.04);
     screechFilter.frequency.setTargetAtTime(1300 + (p.screech || 0) * 750, t, 0.05);
-    rumbleGain.gain.setTargetAtTime(active && p.offRoad ? (p.offRoadGain || 0.13) : 0, t, 0.04);
+    layerLevel.lastSurface = surface;
   }
 
   function setEnabled(on) {
@@ -2651,21 +3069,238 @@ const Audio86 = (function () {
     if (ac) {
       const t = ac.currentTime;
       master.gain.cancelScheduledValues(t);
-      master.gain.setTargetAtTime(enabled ? 0.85 : 0, t, 0.03);
+      master.gain.setTargetAtTime(enabled ? AUDIO_MIX.master : 0, t, 0.03);
+      bgmBus.gain.cancelScheduledValues(t);
+      bgmBus.gain.setTargetAtTime(bgmTargetGain(), t, 0.05);
     }
     if (enabled && bgmWanted && !bgmPlaying) unlock();
+  }
+
+  // ---------------- OfflineAudioContext before / after measurement ----------------
+  // Renders a representative mix of the same gain staging / timbre / layer recipe and returns RMS · peak · clip count.
+  async function offlineMeasure(opts) {
+    opts = opts || {};
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) return null;
+    const sr = 44100, dur = opts.dur || 2.4;
+    const off = new OAC(1, Math.floor(sr * dur), sr);
+    const eraId = opts.era || '1986';
+    const tim = ENGINE_TIMBRE[eraId];
+    const legacy = !!opts.legacy;
+    const mode = opts.mode || 'sfx';
+    const master = off.createGain(); master.gain.value = AUDIO_MIX.master;
+    if (legacy) master.connect(off.destination);
+    else {
+      const comp = off.createDynamicsCompressor();
+      comp.threshold.value = AUDIO_MIX.limitThreshold; comp.knee.value = AUDIO_MIX.limitKnee;
+      comp.ratio.value = AUDIO_MIX.limitRatio; comp.attack.value = AUDIO_MIX.limitAttack; comp.release.value = AUDIO_MIX.limitRelease;
+      master.connect(comp); comp.connect(off.destination);
+    }
+    const bgmGain = legacy ? 0.90 : (opts.bgmGain !== undefined ? opts.bgmGain : (tim.ancient ? AUDIO_MIX.bgmAncient : AUDIO_MIX.bgmNormal));
+    const bgmBus = off.createGain(); bgmBus.gain.value = mode === 'bgm' ? bgmGain : 0; bgmBus.connect(master);
+    const sfxBus = off.createGain(); sfxBus.gain.value = mode === 'bgm' ? 0 : 1; sfxBus.connect(master);
+
+    const nb = off.createBuffer(1, Math.floor(sr * 2), sr);
+    const ch = nb.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+
+    function oEnv(type, freq, t, d, vol, cutoff, attack, dest) {
+      const o = off.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t);
+      let node = o;
+      if (cutoff) { const f = off.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff, t); f.Q.value = 1.1; o.connect(f); node = f; }
+      const g = off.createGain(); const a = Math.max(0.005, attack || 0.008), dd = Math.max(a + 0.02, d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dd);
+      node.connect(g); g.connect(dest); o.start(t); o.stop(t + dd + 0.06);
+    }
+    function oNoise(t, d, vol, type, freq, q, dest, f1) {
+      const s = off.createBufferSource(); s.buffer = nb;
+      const f = off.createBiquadFilter(); f.type = type; f.Q.value = q || 1;
+      f.frequency.setValueAtTime(freq, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + d);
+      const g = off.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      s.connect(f); f.connect(g); g.connect(dest); s.start(t, 0.1 + Math.random() * 0.8, d + 0.05);
+    }
+    function oLoopNoise(dest, type, freq, q, gainCurve) {
+      const s = off.createBufferSource(); s.buffer = nb; s.loop = true;
+      const f = off.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
+      const g = off.createGain(); g.gain.setValueAtTime(gainCurve[0], 0); g.gain.linearRampToValueAtTime(gainCurve[1], dur);
+      s.connect(f); f.connect(g); g.connect(dest); s.start(0);
+      return g;
+    }
+    function oTone(dest, type, f0, f1, vol, cutoff0, cutoff1) {
+      const o = off.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, 0); o.frequency.linearRampToValueAtTime(f1, dur);
+      const f = off.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff0, 0); f.frequency.linearRampToValueAtTime(cutoff1, dur); f.Q.value = 2.0;
+      const g = off.createGain();
+      g.gain.setValueAtTime(0.0001, 0); g.gain.linearRampToValueAtTime(vol * 0.62, 0.06); g.gain.linearRampToValueAtTime(vol * 1.15, dur * 0.85);
+      g.gain.setValueAtTime(vol * 1.15, dur - 0.08); g.gain.linearRampToValueAtTime(0.0001, dur);
+      o.connect(f); f.connect(g); g.connect(dest); o.start(0); o.stop(dur);
+    }
+
+    if (mode === 'bgm') {
+      // one 16-step bar of track 0 ("브리즈 FM") using scheduleStep's instrument gains
+      const tr = TRACKS[0], stepDur = 60 / tr.bpm / 4;
+      for (let st = 0; st < 16; st++) {
+        const t = 0.06 + st * stepDur;
+        if (st === 0) {
+          for (const n of tr.chords[0]) for (let d = 0; d < 2; d++) {
+            const o = off.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12); o.detune.value = d ? 7 : -7;
+            const f = off.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 820;
+            const g = off.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.028, t + 0.24);
+            g.gain.setValueAtTime(0.028, t + stepDur * 16 * 0.74); g.gain.linearRampToValueAtTime(0.0001, t + stepDur * 16 * 0.96 + 0.22);
+            o.connect(f); f.connect(g); g.connect(bgmBus); o.start(t); o.stop(t + stepDur * 16 + 0.3);
+          }
+        }
+        const bo = tr.bass[st]; if (bo !== null && bo !== undefined) oEnv('sawtooth', 440 * Math.pow(2, (tr.roots[0] + bo - 69) / 12), t, stepDur * 1.7, 0.2, 620, 0.006, bgmBus);
+        const ai = tr.arp[st]; if (ai >= 0) oEnv('triangle', 440 * Math.pow(2, (tr.chords[0][ai % 4] + 12 * (1 + Math.floor(ai / 4)) - 69) / 12), t, stepDur * 1.1, 0.058, 3600, 0.004, bgmBus);
+        for (const ev of tr.lead[0]) if (ev[0] === st) oEnv('square', 440 * Math.pow(2, (ev[1] - 69) / 12), t, stepDur * ev[2] * 0.9, 0.052, 2500, 0.008, bgmBus);
+        if (tr.kick.indexOf(st) >= 0) {
+          const o = off.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+          const g = off.createGain(); g.gain.setValueAtTime(0.42, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+          o.connect(g); g.connect(bgmBus); o.start(t); o.stop(t + 0.22);
+        }
+        if (tr.snare.indexOf(st) >= 0) { oNoise(t, 0.13, 0.16, 'bandpass', 1900, 0.9, bgmBus); oEnv('triangle', 185, t, 0.09, 0.085, 0, 0.004, bgmBus); }
+        if (tr.hat.indexOf(st) >= 0) oNoise(t, 0.035, st % 4 === 0 ? 0.05 : 0.03, 'highpass', 7200, 0.7, bgmBus);
+        if (tr.open.indexOf(st) >= 0) oNoise(t, 0.035, 0.075, 'highpass', 7200, 0.7, bgmBus);
+      }
+    } else {
+      // drive: rpm 0.30 → 0.92 across the window (throttle on)
+      const rpm0 = 0.30, rpm1 = 0.92;
+      const sp0 = rpm0, sp1 = Math.min(1.2, rpm1);
+      const ev = opts.legacy ? LEGACY_VOL[eraId] : tim.vol;
+      if (ev > 0) {
+        oTone(sfxBus, tim.waves[0], tim.base + rpm0 * tim.range, tim.base + rpm1 * tim.range, ev, tim.cutoff[0] + rpm0 * (tim.cutoff[1] - tim.cutoff[0]), tim.cutoff[0] + rpm1 * (tim.cutoff[1] - tim.cutoff[0]));
+        oTone(sfxBus, tim.waves[1], (tim.base + rpm0 * tim.range) * tim.sub, (tim.base + rpm1 * tim.range) * tim.sub, ev, tim.cutoff[0], tim.cutoff[1]);
+        oTone(sfxBus, tim.waves[2], (tim.base + rpm0 * tim.range) * tim.harm, (tim.base + rpm1 * tim.range) * tim.harm, ev * 0.8, tim.cutoff[0], tim.cutoff[1]);
+      }
+      if (!legacy) {
+        const surface = opts.surface || (tim.hoof === 'horse' ? 'trail' : (tim.hoof === 'coach' ? 'wagon' : (eraId === '1886' ? 'dirt' : (eraId === '2070' ? 'skyway' : (eraId === '2026' ? 'highway' : 'oldasphalt')))));
+        // wind bed
+        const wv = tim.windVol || 0;
+        if (wv > 0) oLoopNoise(sfxBus, 'lowpass', tim.hoof ? 480 : (tim.supersonic ? 1900 : 900), 0.7, [wv * (0.35 + 0.75 * sp0), wv * (0.35 + 0.75 * sp1)]);
+        // tire / pavement noise
+        if (tim.tireVol > 0 && !tim.hoof) oLoopNoise(sfxBus, 'bandpass', 900, 0.6, [tim.tireVol * (0.3 + 0.85 * sp0), tim.tireVol * (0.3 + 0.85 * sp1)]);
+        // rumble: coach wheels / hover hum / off-road
+        if (tim.drumVol) oLoopNoise(sfxBus, 'lowpass', 135, 0.9, [tim.drumVol * (0.35 + 0.75 * sp0), tim.drumVol * (0.35 + 0.75 * sp1)]);
+        if (tim.hoverHum) oLoopNoise(sfxBus, 'lowpass', 92, 0.9, [tim.hoverHum * (0.55 + 0.6 * sp0), tim.hoverHum * (0.55 + 0.6 * sp1)]);
+        // chug bed
+        if (tim.chug) oLoopNoise(sfxBus, 'bandpass', 240, 1.1, [tim.vol * 0.42, tim.vol * 0.62]);
+        // EV whine
+        if (tim.whineVol) {
+          const o = off.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(620 + rpm0 * 1750, 0); o.frequency.linearRampToValueAtTime(620 + rpm1 * 1750, dur);
+          const g = off.createGain(); g.gain.setValueAtTime(0.0001, 0); g.gain.linearRampToValueAtTime(tim.whineVol * (0.28 + 0.8 * rpm0 + 0.18), 0.04); g.gain.linearRampToValueAtTime(tim.whineVol * (0.28 + 0.8 * rpm1 + 0.18), dur * 0.85); g.gain.setValueAtTime(tim.whineVol * (0.28 + 0.8 * rpm1 + 0.18), dur - 0.06); g.gain.linearRampToValueAtTime(0.0001, dur);
+          o.connect(g); g.connect(sfxBus); o.start(0); o.stop(dur);
+        }
+        // turbo spool
+        if (tim.turbo) {
+          const o = off.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(850 + rpm0 * 2100 + 380, 0); o.frequency.linearRampToValueAtTime(850 + rpm1 * 2100 + 380, dur);
+          const g = off.createGain(); g.gain.setValueAtTime(0.0001, 0); g.gain.linearRampToValueAtTime(tim.turbo * (0.15 + rpm0 * 0.75 + 0.35), 0.04); g.gain.linearRampToValueAtTime(tim.turbo * (0.15 + rpm1 * 0.75 + 0.35), dur * 0.85); g.gain.setValueAtTime(tim.turbo * (0.15 + rpm1 * 0.75 + 0.35), dur - 0.06); g.gain.linearRampToValueAtTime(0.0001, dur);
+          o.connect(g); g.connect(sfxBus); o.start(0); o.stop(dur);
+        }
+        // maglev hum oscillator
+        if (tim.hoverHum) {
+          const o = off.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(48 + rpm0 * 34, 0); o.frequency.linearRampToValueAtTime(48 + rpm1 * 34, dur);
+          const g = off.createGain(); g.gain.setValueAtTime(0.0001, 0); g.gain.linearRampToValueAtTime(tim.hoverHum * (0.55 + 0.55 * sp0), 0.04); g.gain.linearRampToValueAtTime(tim.hoverHum * (0.55 + 0.55 * sp1), dur * 0.85); g.gain.setValueAtTime(tim.hoverHum * (0.55 + 0.55 * sp1), dur - 0.06); g.gain.linearRampToValueAtTime(0.0001, dur);
+          o.connect(g); g.connect(sfxBus); o.start(0); o.stop(dur);
+        }
+        // rhythmic events (hoofstrides / chug pops / breath)
+        const dtf = 1 / 60;
+        let tt = 0.03 * 60, n = 0;
+        while (tt * dtf < dur - 0.08) {
+          const t = tt * dtf;
+          const u = t / dur, rp = rpm0 + (rpm1 - rpm0) * u, sp = sp0 + (sp1 - sp0) * u;
+          if (tim.hoof === 'horse') {
+            const stride = 1 / (1.05 + sp * 1.45);
+            const offs = [0, 0.19, 0.34, 0.46], amps = [0.62, 0.7, 0.92, 1.0];
+            for (let i = 0; i < 4; i++) {
+              if (offs[i] * stride >= stride - 1e-6) continue;
+              const b = t + offs[i] * stride; if (b > dur - 0.06) continue;
+              const v = (0.55 + sp * 0.62 + 0.12) * amps[i];
+              oNoise(b, 0.075, 0.36 * v, 'bandpass', 520 * (0.94 + i * 0.045), 1.3, sfxBus);
+              oEnv('triangle', 108 * (0.94 + i * 0.045), b, 0.07, 0.30 * v, 0, 0.004, sfxBus);
+              oNoise(b + 0.012, 0.055, 0.14 * v, 'highpass', 3300, 0.6, sfxBus);
+            }
+            tt += Math.round(stride * 60);
+          } else if (tim.hoof === 'coach') {
+            const stride = 1 / (1.05 + sp * 1.45);
+            const offs = [0, 0.17, 0.31, 0.44];
+            for (let i = 0; i < 4; i++) {
+              const b = t + offs[i] * stride; if (b > dur - 0.06) continue;
+              const v = (0.55 + sp * 0.62 + 0.12) * (0.72 + 0.1 * i);
+              oNoise(b, 0.075, 0.36 * v, 'bandpass', 520 * (0.92 + i * 0.03), 1.3, sfxBus);
+              oEnv('triangle', 108 * (0.92 + i * 0.03), b, 0.07, 0.30 * v, 0, 0.004, sfxBus);
+              oNoise(b + 0.035, 0.075, 0.36 * v * 0.7, 'bandpass', 540 * (1.06 + i * 0.02), 1.3, sfxBus);
+            }
+            oNoise(t, 0.16, 0.16 * (0.55 + sp * 0.62), 'lowpass', 150, 0.9, sfxBus);
+            tt += Math.round(stride * 60);
+          } else if (tim.chugPopVol) {
+            const cycle = 1 / (2.2 + rp * 6.5 + 2.2);
+            oNoise(t, 0.06, tim.chugPopVol * (0.5 + 0.6 * rp + 0.25), 'lowpass', eraId === '1960' ? 210 : 150, 1.0, sfxBus);
+            if (tim.v8 && (n % 37 === 0)) { oNoise(t, 0.055, 0.3, 'lowpass', 520, 0.8, sfxBus); oEnv('triangle', 74, t, 0.085, 0.22, 0, 0.003, sfxBus); }
+            n++;
+            tt += Math.round(cycle * 60);
+          } else {
+            tt += 6;
+          }
+          if (tt < 2) tt = 2;
+        }
+      } else {
+        // legacy hoof hits (1700/1800) — same schedule as v6.1, old low gain
+        if (tim.hoof) {
+          const stride = 1 / (1.5 + 0.8 * 3.0);
+          let t = 0.05;
+          while (t < dur - 0.25) {
+            if (tim.hoof === 'coach') {
+              for (const o of [0, 0.06, 0.10, 0.16]) {
+                oNoise(t + o, 0.045, LEGACY_HOOF_COACH * 0.9, 'bandpass', o < 0.08 ? 620 : 700, 2.2, sfxBus);
+                oEnv('triangle', o < 0.08 ? 150 : 162, t + o, 0.045, 0.055, 0, 0.003, sfxBus);
+              }
+              oEnv('sawtooth', 132, t + 0.02, 0.17, 0.022, 420, 0.02, sfxBus);
+            } else {
+              oNoise(t, 0.05, LEGACY_HOOF_GAIN * 1.3, 'bandpass', 760, 2.2, sfxBus);
+              oEnv('triangle', 190, t, 0.05, 0.075, 0, 0.003, sfxBus);
+              oNoise(t + 0.085, 0.05, LEGACY_HOOF_GAIN * 1.1, 'bandpass', 840, 2.2, sfxBus);
+              oEnv('triangle', 204, t + 0.085, 0.05, 0.065, 0, 0.003, sfxBus);
+            }
+            t += stride;
+          }
+        }
+      }
+    }
+
+    const buf = await off.startRendering();
+    const data = buf.getChannelData(0);
+    let sum = 0, peak = 0, clipped = 0;
+    for (let i = 0; i < data.length; i++) {
+      const v = data[i]; sum += v * v; const a = Math.abs(v);
+      if (a > peak) peak = a;
+      if (a >= 0.999) clipped++;
+    }
+    return { era: eraId, mode: mode, legacy: legacy, bgmGain: bgmGain, rms: Math.sqrt(sum / data.length), peak: peak, clipped: clipped, samples: data.length, dur: dur };
   }
 
   return {
     unlock: unlock, playBgm: playBgm, stopBgm: stopBgm, pauseDuck: pauseDuck,
     updateEngine: updateEngine, setEnabled: setEnabled, setEra: setEra, fx: fx,
+    setBgmEnabled: setBgmEnabled, setSfxEnabled: setSfxEnabled,
     isReady: function () { return !!ac; },
     getState: function () { return ac ? ac.state : 'none'; },
     isBgmPlaying: function () { return bgmPlaying; },
     bgmTrackIndex: function () { return bgmTrack; },
     engineKey: function () { return curTimKey; },
     hoofBeats: function () { return hoofCount; },
-    curveWarnBeeps: function () { return warnBeepCount; }
+    breathCount: function () { return breathCount; },
+    bovCount: function () { return bovCount; },
+    backfireCount: function () { return backfireCount; },
+    curveWarnBeeps: function () { return warnBeepCount; },
+    getMix: function () {
+      return {
+        master: AUDIO_MIX.master, bgmGain: bgmTargetGain(), bgmNormal: AUDIO_MIX.bgmNormal, bgmAncient: AUDIO_MIX.bgmAncient,
+        bgmOn: bgmOn, sfxOn: sfxOn, enabled: enabled, limiter: !!comp,
+        timbreVol: curTim.vol, layers: {
+          wind: curTim.windVol || 0, tire: curTim.tireVol || 0, rumble: curTim.drumVol || 0, chug: curTim.chugPopVol || 0,
+          whine: curTim.whineVol || 0, turbo: curTim.turbo || 0, hoverHum: curTim.hoverHum || 0, breath: curTim.breathVol || 0, creak: curTim.creakVol || 0
+        }
+      };
+    },
+    offlineMeasure: offlineMeasure
   };
 })();
 
@@ -6009,11 +6644,77 @@ function project(p, camX, camY, camZ, W, H, hz) {
   p.camera.x = p.world.x - camX;
   p.camera.y = p.world.y - camY;
   p.camera.z = p.world.z - camZ;
-  const scale = CAM_DEPTH / p.camera.z;
+  const scale = camDepthCur / p.camera.z;
   p.screen.scale = scale;
   p.screen.x = W / 2 + scale * p.camera.x * W / 2;
   p.screen.y = hz - scale * p.camera.y * H / 2;
-  p.screen.w = scale * ROAD_W * W / 2;
+  p.screen.w = scale * CUR_ROAD_W * W / 2;
+}
+
+// v7: era road zones (mud · gravel · puddle · boost pad · energy gate · roadwork)
+function zoneQuad(ctx, x1, y1, w1, x2, y2, w2, lane, half) {
+  ctx.beginPath();
+  ctx.moveTo(x1 + w1 * (lane - half), y1); ctx.lineTo(x1 + w1 * (lane + half), y1);
+  ctx.lineTo(x2 + w2 * (lane + half), y2); ctx.lineTo(x2 + w2 * (lane - half), y2); ctx.closePath();
+}
+function drawZonesOnSeg(ctx, seg, x1, y1, w1, x2, y2, w2, st, fogRgb, f, n) {
+  if (n >= 180) return;
+  for (let i = 0; i < seg.zones.length; i++) {
+    const z = seg.zones[i];
+    const a = clamp(1.25 - n / 150, 0.12, 1);
+    if (z.type === 'mud') {
+      ctx.fillStyle = css(mix3([58, 38, 20], fogRgb, f), 0.82 * a);
+      zoneQuad(ctx, x1, y1, w1, x2, y2, w2, z.lane, z.half); ctx.fill();
+      ctx.fillStyle = css(mix3([98, 70, 38], fogRgb, f), 0.55 * a);
+      zoneQuad(ctx, x1, y1, w1, x2, y2, w2, z.lane, z.half * 0.55); ctx.fill();
+    } else if (z.type === 'gravel') {
+      ctx.fillStyle = css(mix3([150, 132, 104], fogRgb, f), 0.72 * a);
+      zoneQuad(ctx, x1, y1, w1, x2, y2, w2, 0, z.half); ctx.fill();
+      if (seg.index % 2 === 0) {
+        ctx.fillStyle = css(mix3([214, 202, 176], fogRgb, f), 0.55 * a);
+        for (let k = 0; k < 4; k++) {
+          const u = -0.8 + k * 0.52 + ((seg.index * 31) % 10) * 0.01;
+          ctx.fillRect(x1 + w1 * u, (y1 + y2) * 0.5, Math.max(1, w1 * 0.05), Math.max(0.6, (y1 - y2) * 0.5));
+        }
+      }
+    } else if (z.type === 'puddle') {
+      if (seg.index % 5 === 0) {
+        ctx.fillStyle = css(mix3([120, 178, 226], fogRgb, f), 0.6 * a);
+        zoneQuad(ctx, x1, y1, w1, x2, y2, w2, z.lane, z.half); ctx.fill();
+        ctx.fillStyle = 'rgba(235,250,255,' + (0.42 * a).toFixed(2) + ')';
+        zoneQuad(ctx, x1, y1, w1, x2, y2, w2, z.lane - z.half * 0.3, z.half * 0.2); ctx.fill();
+      } else {
+        ctx.fillStyle = css(mix3([52, 96, 148], fogRgb, f), 0.5 * a);
+        zoneQuad(ctx, x1, y1, w1, x2, y2, w2, z.lane, z.half); ctx.fill();
+      }
+    } else if (z.type === 'roadwork') {
+      // striped barrier block on the lane
+      const h = w1 * 0.34;
+      ctx.fillStyle = css(mix3([240, 150, 36], fogRgb, f), 0.95 * a);
+      ctx.fillRect(x1 + w1 * (z.lane - z.half), y1 - h, w1 * z.half * 2, h);
+      ctx.fillStyle = 'rgba(30,20,10,0.75)';
+      for (let k = 0; k < 3; k++) ctx.fillRect(x1 + w1 * (z.lane - z.half) + w1 * z.half * 2 * (k * 0.34), y1 - h, w1 * z.half * 0.24, h);
+    } else if (z.type === 'pad') {
+      const p = 0.75 + 0.25 * Math.sin((G.timeS || 0) * 9 + seg.index * 0.5);
+      const col = z.id === G.lastPadFlash ? [255, 236, 130] : [90, 220, 255];
+      ctx.fillStyle = css(mix3(col, fogRgb, f), 0.72 * a * p);
+      zoneQuad(ctx, x1, y1, w1, x2, y2, w2, z.lane, z.half); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 * a).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(1, w1 * 0.025);
+      const cy = (y1 + y2) * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x1 + w1 * (z.lane - z.half * 0.6), cy + (y1 - y2) * 0.3); ctx.lineTo(x1 + w1 * z.lane, cy - (y1 - y2) * 0.2); ctx.lineTo(x1 + w1 * (z.lane + z.half * 0.6), cy + (y1 - y2) * 0.3);
+      ctx.stroke();
+    } else if (z.type === 'gate') {
+      const p = 0.7 + 0.3 * Math.sin((G.timeS || 0) * 6 + seg.index);
+      ctx.strokeStyle = 'rgba(140,246,255,' + (0.95 * a * p).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(2, w1 * 0.07);
+      ctx.beginPath(); ctx.ellipse(x1, y1 - w1 * 0.5, w1 * 1.08, w1 * 0.62, 0, 0, 6.3); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,92,232,' + (0.8 * a * p).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(1.2, w1 * 0.035);
+      ctx.beginPath(); ctx.ellipse(x1, y1 - w1 * 0.5, w1 * 0.78, w1 * 0.42, 0, 0, 6.3); ctx.stroke();
+    }
+  }
 }
 
 function renderSegment(ctx, seg, n, W, fogRgb) {
@@ -6038,6 +6739,7 @@ function renderSegment(ctx, seg, n, W, fogRgb) {
     ctx.beginPath(); ctx.moveTo(x1 - w1 - s1, y1); ctx.lineTo(x1 + w1 + s1, y1); ctx.lineTo(x2 + w2 + s2, y2); ctx.lineTo(x2 - w2 - s2, y2); ctx.closePath(); ctx.fill();
     ctx.fillStyle = css(mix3(st.road[seg.alt], fogRgb, f));
     ctx.beginPath(); ctx.moveTo(x1 - w1, y1); ctx.lineTo(x1 + w1, y1); ctx.lineTo(x2 + w2, y2); ctx.lineTo(x2 - w2, y2); ctx.closePath(); ctx.fill();
+    if (seg.zones && seg.zones.length) drawZonesOnSeg(ctx, seg, x1, y1, w1, x2, y2, w2, st, fogRgb, f, n);
     if (n < 210) {
       // neon rail lines
       const gcol = css(mix3(st.rumble[seg.alt], fogRgb, f), 0.95);
@@ -6051,10 +6753,10 @@ function renderSegment(ctx, seg, n, W, fogRgb) {
         ctx.fillStyle = css(mix3(hexRgb(st.accentHex), fogRgb, f), 0.9);
         ctx.beginPath(); ctx.moveTo(x1 - l1, y1); ctx.lineTo(x1 + l1, y1); ctx.lineTo(x2 + l2, y2); ctx.lineTo(x2 - l2, y2); ctx.closePath(); ctx.fill();
       }
-      // lane dividers on 3-lane skyway
+      // lane dividers (era lane count: 2–4 lanes)
       if (seg.lane) {
         ctx.fillStyle = css(mix3(st.lane, fogRgb, f), 0.35);
-        for (const off of [-0.34, 0.34]) {
+        for (const off of CUR_LANE_DIVIDERS) {
           const a1 = w1 * 0.014 + 0.3, a2 = w2 * 0.014 + 0.15;
           const c1 = x1 + w1 * off, c2 = x2 + w2 * off;
           ctx.beginPath(); ctx.moveTo(c1 - a1, y1); ctx.lineTo(c1 + a1, y1); ctx.lineTo(c2 + a2, y2); ctx.lineTo(c2 - a2, y2); ctx.closePath(); ctx.fill();
@@ -6078,6 +6780,7 @@ function renderSegment(ctx, seg, n, W, fogRgb) {
   ctx.fillStyle = css(mix3(st.road[seg.alt], fogRgb, f));
   ctx.beginPath();
   ctx.moveTo(x1 - w1, y1); ctx.lineTo(x1 + w1, y1); ctx.lineTo(x2 + w2, y2); ctx.lineTo(x2 - w2, y2); ctx.closePath(); ctx.fill();
+  if (seg.zones && seg.zones.length) drawZonesOnSeg(ctx, seg, x1, y1, w1, x2, y2, w2, st, fogRgb, f, n);
 
   if (surface === 'trail') {
     // 1700 기마: narrow packed-earth trail, grassy verge, hoofprints & stone markers
@@ -6187,12 +6890,20 @@ function renderSegment(ctx, seg, n, W, fogRgb) {
       ctx.fillStyle = css(mix3(st.lane, fogRgb, f), 0.78);
       ctx.beginPath(); ctx.moveTo(x1 - w1 * 0.93, y1); ctx.lineTo(x1 - w1 * 0.93 + e1, y1); ctx.lineTo(x2 - w2 * 0.93 + e2, y2); ctx.lineTo(x2 - w2 * 0.93, y2); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(x1 + w1 * 0.93, y1); ctx.lineTo(x1 + w1 * 0.93 - e1, y1); ctx.lineTo(x2 + w2 * 0.93 - e2, y2); ctx.lineTo(x2 + w2 * 0.93, y2); ctx.closePath(); ctx.fill();
-      // double yellow center line
+      // double yellow center line + extra era lane dividers
       ctx.fillStyle = css(mix3(hexRgb('#ffcf3c'), fogRgb, f), 0.9);
       const l1 = w1 * 0.012 + 0.3, l2 = w2 * 0.012 + 0.15;
       const gap1 = w1 * 0.035, gap2 = w2 * 0.035;
       ctx.beginPath(); ctx.moveTo(x1 - gap1 - l1, y1); ctx.lineTo(x1 - gap1, y1); ctx.lineTo(x2 - gap2, y2); ctx.lineTo(x2 - gap2 - l2, y2); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(x1 + gap1, y1); ctx.lineTo(x1 + gap1 + l1, y1); ctx.lineTo(x2 + gap2 + l2, y2); ctx.lineTo(x2 + gap2, y2); ctx.closePath(); ctx.fill();
+      if (seg.lane && CUR_LANE_DIVIDERS.length > 1) {
+        ctx.fillStyle = css(mix3(st.lane, fogRgb, f), 0.72);
+        for (const off of CUR_LANE_DIVIDERS) {
+          if (Math.abs(off) < 0.02) continue;
+          const c1 = x1 + w1 * off, c2 = x2 + w2 * off;
+          ctx.beginPath(); ctx.moveTo(c1 - l1, y1); ctx.lineTo(c1 + l1, y1); ctx.lineTo(c2 + l2, y2); ctx.lineTo(c2 - l2, y2); ctx.closePath(); ctx.fill();
+        }
+      }
     }
     if (clipped) ctx.restore();
     return;
@@ -6205,11 +6916,11 @@ function renderSegment(ctx, seg, n, W, fogRgb) {
       ctx.fillStyle = css(mix3(st.lane, fogRgb, f), 0.92);
       ctx.beginPath(); ctx.moveTo(x1 - w1 * 0.95, y1); ctx.lineTo(x1 - w1 * 0.95 + e1, y1); ctx.lineTo(x2 - w2 * 0.95 + e2, y2); ctx.lineTo(x2 - w2 * 0.95, y2); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(x1 + w1 * 0.95, y1); ctx.lineTo(x1 + w1 * 0.95 - e1, y1); ctx.lineTo(x2 + w2 * 0.95 - e2, y2); ctx.lineTo(x2 + w2 * 0.95, y2); ctx.closePath(); ctx.fill();
-      // lane dashes (3-lane)
+      // lane dashes (era lane count: 2–4 lanes)
       if (seg.lane) {
         const l1 = w1 * 0.02 + 0.35, l2 = w2 * 0.02 + 0.18;
         ctx.fillStyle = css(mix3(st.lane, fogRgb, f), 0.88);
-        for (const off of [-0.34, 0.34]) {
+        for (const off of CUR_LANE_DIVIDERS) {
           const c1 = x1 + w1 * off, c2 = x2 + w2 * off;
           ctx.beginPath(); ctx.moveTo(c1 - l1, y1); ctx.lineTo(c1 + l1, y1); ctx.lineTo(c2 + l2, y2); ctx.lineTo(c2 - l2, y2); ctx.closePath(); ctx.fill();
         }
@@ -6242,7 +6953,7 @@ function drawSpriteAt(ctx, seg, sp, n, W, t) {
   const k = s.scale * W / 2;
   const dw = def.w * k, dh = def.h * k;
   if (dw < 2.5) return;
-  const cx = s.x + s.scale * sp.offset * ROAD_W * W / 2;
+  const cx = s.x + s.scale * sp.offset * CUR_ROAD_W * W / 2;
   if (cx + dw / 2 < -40 || cx - dw / 2 > W + 40) return;
   const baseY = s.y;
   const topY = baseY - dh;
@@ -6267,7 +6978,7 @@ function drawTrafficAt(ctx, car, pct, seg, n, W, t) {
   const def = curEraTraffic[car.type];
   const dw = def.w * scale * k, dh = def.h * scale * k;
   if (dw < 3) return;
-  const sx = lerp(s1.x, s2.x, pct) + scale * car.offset * ROAD_W * k;
+  const sx = lerp(s1.x, s2.x, pct) + scale * car.offset * CUR_ROAD_W * k;
   const sy = lerp(s1.y, s2.y, pct);
   if (sx + dw / 2 < -50 || sx - dw / 2 > W + 50) return;
   const wob = Math.sin(t * 10 + car.wobble) * (car.hitT > 0 ? 3.5 : 0.7);
@@ -6434,15 +7145,49 @@ function drawFx(ctx, G) {
   ctx.globalAlpha = 1;
 }
 
+// -------------------- v7: 2070 moving drone hazards --------------------
+function drawDroneAt(ctx, hz, pct, seg, n, W, t) {
+  const s1 = seg.p1.screen, s2 = seg.p2.screen;
+  if (s1.scale <= 0) return;
+  const scale = lerp(s1.scale, s2.scale, pct);
+  const k = W / 2;
+  const sx = lerp(s1.x, s2.x, pct) + scale * hz.offset * CUR_ROAD_W * k;
+  const sy = lerp(s1.y, s2.y, pct) - scale * 950 * CUR_ROAD_W * 0.5 * 0.001 * 2;
+  const sz = 1500 * scale * k;
+  if (sz < 3) return;
+  const alpha = clamp(1.3 - n / (DRAW_DIST * 0.72), 0.2, 1);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(sx, sy - sz * 0.5);
+  const bob = Math.sin(t * 6 + hz.wobble) * sz * 0.08;
+  ctx.translate(0, bob);
+  ctx.shadowColor = '#5cf2ff'; ctx.shadowBlur = 14;
+  ctx.fillStyle = hz.hitT > 0 ? '#ff7a8a' : '#1a2a66';
+  ctx.strokeStyle = hz.hitT > 0 ? '#ff9db0' : '#8ff4ff';
+  ctx.lineWidth = Math.max(1.4, sz * 0.06);
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3 + Math.PI / 6;
+    const px = Math.cos(a) * sz * 0.55, py = Math.sin(a) * sz * 0.32;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff5ce8'; ctx.shadowColor = '#ff5ce8';
+  ctx.beginPath(); ctx.arc(0, 0, sz * 0.13, 0, 6.3); ctx.fill();
+  ctx.restore();
+}
+
 // ---------------- shared road draw ----------------
 const carBuckets = [];
-for (let i = 0; i < DRAW_DIST; i++) carBuckets.push([]);
+const hazardBuckets = [];
+for (let i = 0; i < DRAW_DIST; i++) { carBuckets.push([]); hazardBuckets.push([]); }
 let curEraTraffic = TRAFFIC_SPECS['1986'];
 
 function drawRoad(ctx, W, H, hz, baseIdx, basePct, baseSeg, t) {
   let maxy = H + 40;
   let x = 0, dx = -(baseSeg.curve * basePct);
-  const camX = G.playerX * ROAD_W;
+  const camX = G.playerX * CUR_ROAD_W;
+  G.timeS = t;
   const camY = G.playerY + CAM_HEIGHT;
   const set = STAGE_RGB_SETS[curEraId] || STAGE_RGB_SETS['1986'];
   const fogRgb = G.curFogRgb || set[0].fog;
@@ -6479,6 +7224,16 @@ function drawRoad(ctx, W, H, hz, baseIdx, basePct, baseSeg, t) {
     }
   }
 
+  // bucket moving hazards by relative segment
+  for (let i = 0; i < DRAW_DIST; i++) hazardBuckets[i].length = 0;
+  for (let i = 0; i < hazards.length; i++) {
+    const hz0 = hazards[i];
+    const fz = hz0.z / SEG_LEN;
+    const segIdx = Math.floor(fz) % TOTAL_SEG;
+    let n = segIdx - baseIdx; if (n < 0) n += TOTAL_SEG;
+    if (n >= 1 && n < DRAW_DIST) { let pct = fz - Math.floor(fz); if (pct < 0) pct = 0; hazardBuckets[n].push({ hz: hz0, pct: pct }); }
+  }
+
   for (let n = DRAW_DIST - 1; n >= 1; n--) {
     const idx = (baseIdx + n) % TOTAL_SEG;
     const seg = segments[idx];
@@ -6486,6 +7241,8 @@ function drawRoad(ctx, W, H, hz, baseIdx, basePct, baseSeg, t) {
     if (seg.gantry) drawGantryAt(ctx, seg, n, W);
     const bucket = carBuckets[n];
     for (let k = 0; k < bucket.length; k++) drawTrafficAt(ctx, bucket[k].car, bucket[k].pct, seg, n, W, t);
+    const hbucket = hazardBuckets[n];
+    for (let k = 0; k < hbucket.length; k++) drawDroneAt(ctx, hbucket[k].hz, hbucket[k].pct, seg, n, W, t);
     for (let k = 0; k < seg.sprites.length; k++) drawSpriteAt(ctx, seg, seg.sprites[k], n, W, t);
   }
 }
@@ -6577,26 +7334,38 @@ function drawScreenFX(ctx, W, H, G, t) {
     ctx.fillRect(0, 0, W, H);
   }
   const era = ERA_BY_ID[curEraId] || ERAS[3];
-  const frac = G.state === 'title' || G.state === 'garage' ? (DEMO_SPEED / era.refMax) : (G.speed / era.refMax);
-  const boostA = G.boostActive ? 0.16 : 0;
-  if ((G.state === 'playing' || G.state === 'title' || G.state === 'garage') && frac > 0.62) {
-    const a = clamp((frac - 0.62) / 0.38, 0, 1) * 0.28 + boostA;
+  const frac = G.state === 'title' || G.state === 'garage' ? (G.speed / era.refMax) : (G.speed / era.refMax);
+  const boostA = G.boostActive ? 0.16 * (era.id === '2070' ? 1.8 : 1) : 0;
+  const gain = G.speedLineGain === undefined ? 1.0 : G.speedLineGain;
+  if ((G.state === 'playing' || G.state === 'title' || G.state === 'garage') && frac > 0.55 && gain > 0.05) {
+    const a = clamp((frac - 0.55) / 0.45, 0, 1) * 0.28 * gain + boostA;
     if (a > 0.01) {
-      ctx.lineWidth = 1.7;
-      for (let i = 0; i < 14; i++) {
-        const yy = ((i * 53 + t * 520) % (H * 0.86));
+      ctx.lineWidth = era.id === '2070' ? 2.2 : 1.7;
+      const lines = era.id === '2070' ? 24 : 14;
+      const neon = era.id === '2070' || era.id === '2026';
+      for (let i = 0; i < lines; i++) {
+        const yy = ((i * 47 + t * (520 + 220 * gain)) % (H * 0.86));
         const side = i % 2 === 0 ? 1 : -1;
-        const len = 26 + (i % 3) * 16 + (G.boostActive ? 24 : 0);
+        const len = (26 + (i % 3) * 16 + (G.boostActive ? 24 : 0)) * (0.6 + 0.5 * gain);
         const xx = side > 0 ? W - ((i * 37 + t * 640) % 115) : ((i * 37 + t * 640) % 115);
-        ctx.strokeStyle = G.boostActive ? 'rgba(150,246,255,' + a.toFixed(3) + ')' : 'rgba(255,255,255,' + a.toFixed(3) + ')';
+        ctx.strokeStyle = G.boostActive
+          ? 'rgba(150,246,255,' + Math.min(0.6, a).toFixed(3) + ')'
+          : (neon ? 'rgba(170,230,255,' + Math.min(0.55, a).toFixed(3) + ')' : 'rgba(255,255,255,' + Math.min(0.5, a).toFixed(3) + ')');
         ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx - side * len * 0.35, yy + len * 0.5); ctx.stroke();
       }
     }
   }
   if (G.boostActive) {
     const g = ctx.createRadialGradient(W / 2, H * 0.72, W * 0.18, W / 2, H * 0.72, W * 0.72);
-    g.addColorStop(0, 'rgba(120,240,255,0)'); g.addColorStop(1, 'rgba(120,240,255,0.22)');
+    g.addColorStop(0, 'rgba(120,240,255,0)'); g.addColorStop(1, era.id === '2070' ? 'rgba(150,120,255,0.34)' : 'rgba(120,240,255,0.22)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (era.id === '2070') {
+      // v7: hyper-boost neon flash streaks (afterimage feel)
+      ctx.fillStyle = 'rgba(170,236,255,0.16)';
+      ctx.fillRect(0, H * 0.52, W, H * 0.1);
+      ctx.fillStyle = 'rgba(255,110,240,0.10)';
+      ctx.fillRect(0, H * 0.64, W, H * 0.06);
+    }
   }
   // v6: opening relay flash transition — 0.35 s warm amber-white flash hides the era swap
   if (G.state === 'title' && G.openFlash > 0) {
@@ -6658,7 +7427,12 @@ const G = {
   openT: 0, openIdx: 0, openFlash: 0,
   tutOn: false, tutManual: false, tutGroup: null, tutEraId: null, tutT: 0, tutDur: TUTORIAL_DUR,
   warnCd: 0, warnAhead: -1, warnNear: 0, warnFar: 0, warnBeeps: 0,
-  lastSplit: null, scoreDiff: 0, timeDiff: null, newSplit: false
+  lastSplit: null, scoreDiff: 0, timeDiff: null, newSplit: false,
+  // v7: camera feel · road zones · sound panel
+  camRoll: 0, camKick: 0, camFov: 100, camFovT: 100, speedLineGain: 1.0, trailGhost: 0,
+  lastPadId: -1, lastPadFlash: -1, lastGateId: -1, lastPadT: 0, padT: 0, gateT: 0, mudT: 0, gravelT: 0, puddleT: 0, slipT: 0, slipDir: 0, hoofDustT: 0,
+  zoneSeen: { mud: 0, gravel: 0, puddle: 0, pad: 0, gate: 0, roadwork: 0 }, zoneState: { mud: 0, gravel: 0, puddle: 0, pad: 0, gate: 0, roadwork: 0 }, zIds: {},
+  camFxLog: { rollMin: 0, rollMax: 0, fovMin: 100, fovMax: 100, bounceMin: 0, bounceMax: 0, kickMax: 0 }
 };
 let timeS = 0;
 let lastTs = 0;
@@ -6700,6 +7474,7 @@ function syncUI() {
   $('btn-crt').classList.toggle('on', store.crtOn);
   $('btn-sound').classList.toggle('on', store.soundOn);
   $('ico-sound').textContent = store.soundOn ? '🔊' : '🔇';
+  syncSoundPanel();
   document.querySelectorAll('.opt-gear').forEach((b) => {
     b.classList.toggle('hidden', !autoOk);
     const bb = b.querySelector('b');
@@ -6719,6 +7494,45 @@ function syncUI() {
   $('open-best').textContent = fmtPts(store.highScore);
   $('open-best-time').textContent = fmtBestTime(store.bestTime);
   $('hud-best').textContent = fmtPts(Math.max(eraBest(era.id).highScore, G.score));
+}
+
+// ---------------- v7: sound mix panel (BGM / SFX separate) ----------------
+function syncSoundPanel() {
+  const pm = $('sp-master'), pb = $('sp-bgm'), ps = $('sp-sfx'), note = $('sp-note');
+  if (!pm || !pb || !ps) return;
+  const setRow = (el, on) => { el.classList.toggle('off', !on); const b = el.querySelector('b'); if (b) b.textContent = on ? 'ON' : 'OFF'; };
+  setRow(pm, store.soundOn); setRow(pb, store.bgmOn); setRow(ps, store.sfxOn);
+  if (note) {
+    const an = activeEra().id === '1700' || activeEra().id === '1800';
+    note.textContent = an ? '기마·마차 시대는 BGM을 은은한 앰비언스로 낮추고 말발굽·숨소리·바퀴 소리를 우선해요' : '주행음은 속도·노면·부스트에 따라 변해요';
+  }
+}
+function toggleSoundPanel(force) {
+  const p = $('sound-panel');
+  if (!p) return;
+  const show = force !== undefined ? !!force : p.classList.contains('hidden');
+  p.classList.toggle('hidden', !show);
+  if (show) syncSoundPanel();
+}
+function toggleMasterSound() {
+  store.soundOn = !store.soundOn;
+  persist();
+  Audio86.setEnabled(store.soundOn);
+  syncUI();
+  if (store.soundOn) { Audio86.unlock(); if (G.state !== 'result' && !Audio86.isBgmPlaying()) Audio86.playBgm(store.selectedTrack); }
+}
+function toggleBgmSound() {
+  store.bgmOn = !store.bgmOn;
+  persist();
+  Audio86.setBgmEnabled(store.bgmOn);
+  if (store.bgmOn && store.soundOn) { Audio86.unlock(); if (G.state !== 'result' && !Audio86.isBgmPlaying()) Audio86.playBgm(store.selectedTrack); }
+  syncUI();
+}
+function toggleSfxSound() {
+  store.sfxOn = !store.sfxOn;
+  persist();
+  Audio86.setSfxEnabled(store.sfxOn);
+  syncUI();
 }
 
 // ---------------- HUD helpers ----------------
@@ -7030,7 +7844,7 @@ function updateGarageUI() {
   $('spec-drive').textContent = era.driveLine;
   $('era-stages').innerHTML = '<b>5 STAGES</b>' + era.stages.map((s) => s.name).join(' → ');
   $('era-tip').textContent = era.controlTip || '';
-  $('era-go-sub').textContent = era.full + ' · 5개 코스 60초 도전!';
+  $('era-go-sub').textContent = era.full + ' · 5개 코스 ' + era.time.start + '초 도전!';
   syncSensUI();
   renderEraPreview(era);
 }
@@ -7262,7 +8076,15 @@ function startRun() {
   G.torqueT = 0; G.torqueCd = 0; G.drift = 0;
   G.steer = 0; G.steerInput = 0;
   releaseInputs();
-  G.timeLeft = START_TIME; G.elapsed = 0; G.score = 0; G.maxSpeed = 0;
+  G.timeLeft = era.time ? era.time.start : START_TIME; G.elapsed = 0; G.score = 0; G.maxSpeed = 0;
+  // v7: reset camera feel & zone states
+  G.camRoll = 0; G.camKick = 0; G.camFov = 100; G.camFovT = 100; G.speedLineGain = eraSpeedLineGain(era.id);
+  G.lastPadId = -1; G.lastPadFlash = -1; G.lastGateId = -1; G.padT = 0; G.gateT = 0; G.mudT = 0; G.gravelT = 0; G.puddleT = 0; G.slipT = 0; G.slipDir = 0; G.hoofDustT = 0;
+  G.zoneSeen = { mud: 0, gravel: 0, puddle: 0, pad: 0, gate: 0, roadwork: 0 };
+  G.zoneState = { mud: 0, gravel: 0, puddle: 0, pad: 0, gate: 0, roadwork: 0 };
+  G.zIds = {};
+  G.camFxLog = { rollMin: 0, rollMax: 0, fovMin: 100, fovMax: 100, bounceMin: 0, bounceMax: 0, kickMax: 0 };
+  G.trailGhost = 0;
   G.stage = 0; G.stageFloat = 0; G.countdown = 3.0; G.cdLabel = null; G.goHideT = 0;
   G.spinT = 0; G.shake = 0; G.crashCooldown = 0; G.hitFlash = 0; G.timeBonus = 0; G.screech = 0;
   G.bounceY = 0; G.carShiftX = 0; G.shiftDip = 0; G.rpm = 0;
@@ -7395,12 +8217,17 @@ function finishRun(type) {
 
 function setGear(idx, silent) {
   const spec = activeEra().phys;
+  const era = activeEra();
   const n = spec.gears.length;
   idx = ((idx % n) + n) % n;
   if (idx === G.gearIdx) return;
   G.gearIdx = idx;
   G.shiftDip = 0.26;
-  if (!silent) Audio86.fx.shift();
+  G.camKick = Math.max(G.camKick, 1);
+  if (!silent) {
+    if (era.id === '1930' || era.id === '1960' || era.id === '1986') Audio86.fx.gearShift(era.id);
+    else Audio86.fx.shift();
+  }
   Object.keys(clusterCache).forEach((k) => delete clusterCache[k]);
   updateCluster();
 }
@@ -7460,6 +8287,8 @@ function updateDemo(dt) {
   G.rpm = 0.62 + 0.08 * Math.sin(G.demoTime * 2.4);
   G.boostActive = false; G.drift = 0; G.warnDir = 0; G.warnLevel = 0;
   G.bounceY = era.phys.hover ? Math.sin(timeS * 2.2) * 0.8 : Math.sin(timeS * 26) * 0.4;
+  G.speedLineGain = eraSpeedLineGain(era.id);
+  G.camRoll = 0; G.camKick = 0; G.camFovT = 100; G.camFov += (100 - G.camFov) * Math.min(1, dt * 5); G.trailGhost = 0;
   G.spinT = 0; G.shake = 0; G.slopeRot = 0;
   G.smokeT -= dt;
   if (G.smokeT <= 0) {
@@ -7487,6 +8316,8 @@ function updateCountdown(dt) {
     if (label === 'GO!') {
       G.state = 'playing';
       G.goHideT = 0.85;
+      // v7: 1886/1930 classic horn on GO
+      if (era.id === '1886' || era.id === '1930') Audio86.fx.horn(era.id);
     }
   }
   G.speed = 0;
@@ -7498,6 +8329,7 @@ function updateCountdown(dt) {
   G.torqueCd = Math.max(0, G.torqueCd - dt);
   G.boostMeter = 1;
   G.bounceY = era.phys.hover ? Math.sin(timeS * 3) * 0.9 * (gas ? 1.4 : 0.6) : Math.sin(timeS * 34) * (gas ? 1.0 : 0.3);
+  G.speedLineGain = eraSpeedLineGain(era.id);
   G.playerSeg = segments[Math.floor((G.position + PLAYER_Z) / SEG_LEN) % TOTAL_SEG];
   G.warnDir = 0; G.warnLevel = 0;
 }
@@ -7561,6 +8393,108 @@ function updateTraffic(dt, pz) {
   }
 }
 
+// ---------------- v7: era speed-line strength · road zones · drone hazards ----------------
+function eraSpeedLineGain(id) {
+  return ({ '1700': 0.22, '1800': 0.18, '1886': 0.28, '1930': 0.42, '1960': 0.78, '1986': 1.0, '2026': 1.2, '2070': 1.85 })[id] || 1.0;
+}
+function camFxTrack() {
+  const L = G.camFxLog;
+  if (G.camRoll < L.rollMin) L.rollMin = G.camRoll;
+  if (G.camRoll > L.rollMax) L.rollMax = G.camRoll;
+  if (G.camFov < L.fovMin) L.fovMin = G.camFov;
+  if (G.camFov > L.fovMax) L.fovMax = G.camFov;
+  if (G.bounceY < L.bounceMin) L.bounceMin = G.bounceY;
+  if (G.bounceY > L.bounceMax) L.bounceMax = G.bounceY;
+  if (G.camKick > L.kickMax) L.kickMax = G.camKick;
+}
+function hazardHit(h, power) {
+  G.speed = Math.max(24, G.speed * 0.55);
+  G.spinT = 0.6; G.shake = 12; G.hitFlash = 0.28; G.crashCooldown = 1.1;
+  G.boostActive = false; G.boostPtr = false; G.actionKey = false;
+  G.score = Math.max(0, Math.round(G.score) - 150);
+  if (h) h.hitT = 0.5;
+  Audio86.fx.collision(clamp((power || 0.6) + 0.2, 0.3, 1));
+  if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) { /* ignore */ } }
+}
+function updateZones(dt, pIdx, era, spec, speedPct, onRoad) {
+  const pSeg = segments[pIdx];
+  const px = G.playerX;
+  const zs = { mud: 0, gravel: 0, puddle: 0, pad: 0, gate: 0, roadwork: 0 };
+  const cp = carScreen(view.w, view.h);
+  G.mudT = Math.max(0, G.mudT - dt); G.gravelT = Math.max(0, G.gravelT - dt);
+  G.puddleT = Math.max(0, G.puddleT - dt); G.padT = Math.max(0, G.padT - dt); G.gateT = Math.max(0, G.gateT - dt);
+  if (!pSeg || !pSeg.zones || !pSeg.zones.length) { G.zoneState = zs; return; }
+  for (let i = 0; i < pSeg.zones.length; i++) {
+    const z = pSeg.zones[i];
+    if (Math.abs(px - z.lane) > z.half + 0.16) continue;
+    if (z.type === 'mud') {
+      zs.mud = 1;
+      if (G.zIds.mud !== z.id) { G.zIds.mud = z.id; G.zoneSeen.mud++; }
+      G.mudT = 0.25;
+      G.speed = Math.max(0, G.speed - 64 * dt);
+      if (Math.random() < 0.55) spawnFx(G, cp.cx + (Math.random() - 0.5) * 120 * cp.S, cp.baseY - 6 * cp.S, (Math.random() - 0.5) * 90 - G.steer * 40, -50 - Math.random() * 70, 0.55, 6.5 * cp.S, 'rgba(86,58,30,0.72)', 90);
+    } else if (z.type === 'gravel') {
+      zs.gravel = 1;
+      if (G.zIds.gravel !== z.id) { G.zIds.gravel = z.id; G.zoneSeen.gravel++; }
+      G.gravelT = 0.25;
+      G.speed = Math.max(0, G.speed - 28 * dt);
+      if (Math.random() < 0.4) spawnFx(G, cp.cx + (Math.random() - 0.5) * 110 * cp.S, cp.baseY - 4 * cp.S, (Math.random() - 0.5) * 110, -40 - Math.random() * 60, 0.45, 3.2 * cp.S, 'rgba(206,190,158,0.75)', 100);
+    } else if (z.type === 'puddle') {
+      zs.puddle = 1;
+      if (G.zIds.puddle !== z.id) { G.zIds.puddle = z.id; G.zoneSeen.puddle++; }
+      G.puddleT = 0.25;
+      if (G.speed > 28 && G.slipT <= 0) {
+        G.slipT = 0.9;
+        G.slipDir = (px >= z.lane ? 1 : -1) * (pSeg.curve >= 0 ? -1 : 1);
+        Audio86.fx.splash(clamp(0.5 + speedPct * 0.5, 0.3, 1));
+      }
+      if (Math.random() < 0.5) spawnFx(G, cp.cx + (Math.random() - 0.5) * 130 * cp.S, cp.baseY - 8 * cp.S, (Math.random() - 0.5) * 130, -70 - Math.random() * 80, 0.5, 4.5 * cp.S, 'rgba(170,220,250,0.65)', 110);
+    } else if (z.type === 'pad') {
+      zs.pad = 1;
+      if (G.lastPadId !== z.id) {
+        G.lastPadId = z.id; G.lastPadFlash = z.id; G.zoneSeen.pad++; G.padT = 0.8;
+        const cap = spec.refMax + (spec.boost ? spec.boost.add : 0) + 8;
+        G.speed = Math.min(cap, Math.max(G.speed + 24, G.speed + 6));
+        G.boostMeter = Math.min(1, G.boostMeter + 0.35);
+        Audio86.fx.pad();
+        G.hitFlash = Math.max(G.hitFlash, 0.08);
+      }
+    } else if (z.type === 'gate') {
+      zs.gate = 1;
+      if (G.lastGateId !== z.id) {
+        G.lastGateId = z.id; G.zoneSeen.gate++;
+        if (Math.abs(px) < 0.7) {
+          G.gateT = 0.6; G.zoneSeen.gatePass = (G.zoneSeen.gatePass || 0) + 1;
+          const cap = spec.refMax + (spec.boost ? spec.boost.add : 0) + 8;
+          G.speed = Math.min(cap, G.speed + 20);
+          G.boostMeter = Math.min(1, G.boostMeter + 0.25);
+          Audio86.fx.gate();
+        }
+      }
+    } else if (z.type === 'roadwork') {
+      zs.roadwork = 1;
+      if (G.zIds.roadwork !== z.id && G.crashCooldown <= 0 && G.speed > 20) {
+        G.zIds.roadwork = z.id; G.zoneSeen.roadwork++;
+        hazardHit(null, clamp(G.speed / spec.refMax, 0.4, 1));
+      }
+    }
+  }
+  G.zoneState = zs;
+}
+function updateHazards(dt, pz, era) {
+  if (!hazards.length) return;
+  const px = G.playerX;
+  for (let i = 0; i < hazards.length; i++) {
+    const h = hazards[i];
+    h.offset = h.laneA + (h.laneB - h.laneA) * (0.5 + 0.5 * Math.sin(h.phase + timeS * h.rate));
+    if (h.hitT > 0) h.hitT = Math.max(0, h.hitT - dt);
+    let dz = h.z - pz;
+    if (dz > TRACK_LEN / 2) dz -= TRACK_LEN;
+    if (dz < -TRACK_LEN / 2) dz += TRACK_LEN;
+    if (G.crashCooldown <= 0 && Math.abs(dz) < 380 && Math.abs(h.offset - px) < 0.38 && G.speed > 25) hazardHit(h, clamp(G.speed / era.phys.refMax, 0.4, 1));
+  }
+}
+
 // ---------------- update: playing ----------------
 function updatePlaying(dt) {
   const era = activeEra();
@@ -7603,6 +8537,7 @@ function updatePlaying(dt) {
       if (!G.boostActive) {
         if (era.id === '1700') Audio86.fx.spur();
         else if (era.id === '1800') Audio86.fx.whip();
+        else if (era.id === '2070') Audio86.fx.plasmaBoost();
         else Audio86.fx.boost();
       }
     } else {
@@ -7649,8 +8584,10 @@ function updatePlaying(dt) {
 
   // steering / centrifugal / drift
   const speedPct = clamp(G.speed / spec.refMax, 0, 1.25);
+  if (G.slipT > 0) { G.slipT = Math.max(0, G.slipT - dt); G.playerX += G.slipDir * (0.35 + 0.45 * speedPct) * dt; }
+  const slipMul = G.slipT > 0 ? 0.4 : 1;
   const steerGain = 0.25 + 0.75 * clamp(G.speed / 80, 0, 1);
-  G.playerX += G.steer * spec.steerRate * dt * steerGain * (1 - G.drift * spec.driftLoss);
+  G.playerX += G.steer * slipMul * spec.steerRate * dt * steerGain * (1 - G.drift * spec.driftLoss);
   G.playerX -= pSeg.curve * speedPct * speedPct * spec.curvePull * dt;
   if (spec.hover && Math.abs(G.steerInput) < 0.08 && onRoad) {
     const lane = Math.round(G.playerX / 0.6) * 0.6;
@@ -7689,6 +8626,9 @@ function updatePlaying(dt) {
     Audio86.fx.curveWarn(wl);
   }
 
+  // v7: era road zones (mud · gravel · puddle · boost pad · energy gate · roadwork)
+  updateZones(dt, pIdx, era, spec, speedPct, onRoad);
+
   // rpm
   G.shiftDip = Math.max(0, G.shiftDip - dt);
   let rpmT;
@@ -7698,28 +8638,61 @@ function updatePlaying(dt) {
   if (gas) rpmT = Math.min(1.08, rpmT + 0.04);
   G.rpm += (rpmT - G.rpm) * Math.min(1, dt * 9);
 
-  // body motion
+  // body motion + v7 camera feel per era
+  const surfKey = (STAGE_RGB_SETS[era.id] && STAGE_RGB_SETS[era.id][pSeg.stage]) ? STAGE_RGB_SETS[era.id][pSeg.stage].surface : 'asphalt';
   if (spec.hover) {
     G.bounceY = Math.sin(timeS * 2.2) * 0.8 + (onRoad ? 0 : Math.sin(timeS * 30) * 1.4);
   } else if (onRoad) {
     if (era.id === '1700') {
-      // gentle rhythmic gallop bobbing (strides speed up with pace)
-      const ph = timeS * (7.0 + 5.0 * speedPct);
-      G.bounceY = -Math.abs(Math.sin(ph)) * 2.8 * speedPct + Math.sin(timeS * 24) * 0.5 * speedPct;
+      // v7: saddle bounce locked to the 4-beat gallop stride (same tempo as the hoof SFX)
+      const stride = 1.05 + speedPct * 1.45;
+      const bp = timeS * stride * Math.PI * 2;
+      G.bounceY = (-Math.abs(Math.sin(bp)) * 3.0 - Math.max(0, Math.sin(bp * 2.0)) * 2.3) * (0.25 + 0.75 * speedPct) + Math.sin(timeS * 24) * 0.35 * speedPct;
     } else if (era.id === '1800') {
-      // heavy coach sway on its leather suspension
-      G.bounceY = Math.sin(timeS * 17) * 0.8 * speedPct + (G.drift > 0.3 ? Math.sin(timeS * 9) * 1.3 * G.drift : 0) - Math.abs(pSeg.curve) * 0.13 * speedPct;
+      // v7: heavy coach sway on leather suspension + cobble jitter
+      const rough = surfKey === 'cobble' ? 1.45 : 1.0;
+      G.bounceY = (Math.sin(timeS * 15) * 1.6 + Math.sin(timeS * 23.5) * 1.0) * speedPct * rough + Math.max(0, Math.sin(timeS * 7.5)) * 1.4 * speedPct - Math.abs(pSeg.curve) * 0.13 * speedPct;
+    } else if (era.id === '1886' || era.id === '1930' || era.id === '1960') {
+      const rattle = era.id === '1886' ? 2.1 : (era.id === '1930' ? 1.35 : 0.85);
+      const vib = Math.sin(timeS * Math.PI * 2 * (12 + G.rpm * 36)) * (era.id === '1886' ? 1.0 : 0.7) * speedPct;
+      G.bounceY = Math.sin(timeS * 30) * rattle * speedPct + vib + (G.drift > 0.5 ? Math.sin(timeS * 52) * 0.8 * G.drift : 0);
+    } else if (era.id === '1986' || era.id === '2026') {
+      G.bounceY = Math.sin(timeS * 27) * 0.5 * speedPct + (G.drift > 0.45 ? Math.sin(timeS * 48) * 0.9 * G.drift : 0);
     } else {
-      const rattle = era.id === '1886' ? 1.15 : 0.45;
-      G.bounceY = Math.sin(timeS * 30) * rattle * speedPct + (G.drift > 0.5 ? Math.sin(timeS * 52) * 0.8 * G.drift : 0);
+      G.bounceY = Math.sin(timeS * 2.2) * 0.8;
     }
+    // gear-shift punch kick (1886~1986) decays into a short nose dip
+    G.bounceY -= G.camKick * 3.4;
   } else {
     G.bounceY = Math.sin(timeS * 46) * 2.3 + (Math.random() - 0.5) * 1.6;
   }
+  // camera roll (lean) · dynamic FOV · speed-line strength
+  let rollT = 0;
+  if (era.id === '1700') rollT = clamp(-G.steer * 0.016 - pSeg.curve * 0.004 * speedPct, -0.032, 0.032);
+  else if (era.id === '1800') rollT = clamp(-G.steer * 0.03 - pSeg.curve * 0.0095 * speedPct, -0.08, 0.08) + Math.sin(timeS * 12) * 0.007 * speedPct;
+  else if (era.id === '1886' || era.id === '1930' || era.id === '1960') rollT = clamp(-G.steer * 0.018 - pSeg.curve * 0.005 * speedPct, -0.05, 0.05);
+  else if (era.id === '1986' || era.id === '2026') rollT = clamp(-G.steer * 0.032 - pSeg.curve * 0.0075 * speedPct, -0.065, 0.065);
+  else if (era.id === '2070') rollT = clamp(-G.steer * 0.03 - pSeg.curve * 0.0065 * speedPct, -0.075, 0.075);
+  G.camRoll += (rollT - G.camRoll) * Math.min(1, dt * 6.5);
+  G.camKick = Math.max(0, G.camKick - dt * 4.4);
+  if (era.id === '2070') {
+    G.camFovT = clamp(100 + 16 * clamp(speedPct, 0, 1.1) + (boostOn ? 12 : 0) + (G.padT > 0 ? 5 : 0) + (G.gateT > 0 ? 4 : 0), 100, 126);
+  } else if (era.id === '2026') {
+    G.camFovT = 100 + (boostOn ? 4 : 0);
+  } else if (era.id === '1986' || era.id === '1960') {
+    G.camFovT = 100 + (boostOn ? 2.5 : 0) + clamp((speedPct - 0.8) * 12, 0, 3);
+  } else {
+    G.camFovT = 100;
+  }
+  G.camFov += (G.camFovT - G.camFov) * Math.min(1, dt * 4.6);
+  G.trailGhost = era.id === '2070' ? clamp((speedPct - 0.55) / 0.45 + (boostOn ? 0.5 : 0), 0, 1) : 0;
+  G.speedLineGain = eraSpeedLineGain(era.id) * (1 + (boostOn ? 0.3 : 0));
+  camFxTrack();
 
   // traffic & collisions
   G.crashCooldown = Math.max(0, G.crashCooldown - dt);
   updateTraffic(dt, pz);
+  updateHazards(dt, pz, era);
   if (G.spinT > 0) G.spinT = Math.max(0, G.spinT - dt);
   G.shake = Math.max(0, G.shake - dt * 36);
   G.hitFlash = Math.max(0, G.hitFlash - dt);
@@ -7747,9 +8720,9 @@ function updatePlaying(dt) {
         G.lastSplit = { stage: G.stage, split: +split.toFixed(2), diff: +(split - prevSplit).toFixed(2), newBest: false };
         splitNote = ' · BEST 대비 +' + (split - prevSplit).toFixed(1) + 's 느림';
       }
-      G.timeLeft += EXTEND_TIME;
+      G.timeLeft += (era.time ? era.time.extend : EXTEND_TIME);
       G.score += 1500 * G.stage;
-      showBanner('CHECKPOINT!', era.stages[G.stage].name + ' · EXTEND TIME! +' + EXTEND_TIME + 's' + splitNote, 'checkpoint', 2.1);
+      showBanner('CHECKPOINT!', era.stages[G.stage].name + ' · EXTEND TIME! +' + (era.time ? era.time.extend : EXTEND_TIME) + 's' + splitNote, 'checkpoint', 2.1);
       Audio86.fx.checkpoint();
       G.hitFlash = Math.max(G.hitFlash, 0.12);
     }
@@ -7793,9 +8766,19 @@ function updatePlaying(dt) {
     }
   }
   // dirt road rooster tail (all eras on dirt when fast)
-  const surf = (STAGE_RGB_SETS[era.id] && STAGE_RGB_SETS[era.id][pSeg.stage]) ? STAGE_RGB_SETS[era.id][pSeg.stage].surface : 'asphalt';
+  const surf = surfKey;
   if (surf === 'dirt' && G.speed > 40 && Math.random() < 0.4) {
     spawnFx(G, cp.cx + (Math.random() - 0.5) * 110 * cp.S, cp.baseY - 4 * cp.S, (Math.random() - 0.5) * 60 - G.steer * 40, -30 - Math.random() * 40, 0.5, 6 * cp.S, 'rgba(200,165,110,0.5)', 55);
+  }
+  // v7: hoof / wheel dust kicked up on the road (stronger for 1700 horse)
+  if ((era.id === '1700' || era.id === '1800' || era.id === '1886') && onRoad && G.speed > 22) {
+    G.hoofDustT -= dt;
+    if (G.hoofDustT <= 0) {
+      G.hoofDustT = era.id === '1700' ? 0.085 : (era.id === '1800' ? 0.12 : 0.2);
+      const strength = era.id === '1700' ? 1.25 : 0.9;
+      spawnFx(G, cp.cx - 40 * cp.S + (Math.random() - 0.5) * 30, cp.baseY - 6 * cp.S, -25 - Math.random() * 45 * strength, -22 - Math.random() * 36 * strength, 0.55, (5.2 + Math.random() * 2.2) * cp.S, spec.dust, 48);
+      spawnFx(G, cp.cx + 40 * cp.S + (Math.random() - 0.5) * 30, cp.baseY - 6 * cp.S, 25 + Math.random() * 45 * strength, -22 - Math.random() * 36 * strength, 0.55, (5.2 + Math.random() * 2.2) * cp.S, spec.dust, 48);
+    }
   }
 
   // tyre screech amount
@@ -7827,12 +8810,18 @@ function feedAudio() {
   if (G.state === 'playing') thr = (gas && !isBrk()) ? 1 : 0;
   else if (G.state === 'countdown') thr = gas ? 1 : 0;
   const offRoad = G.state === 'playing' && Math.abs(G.playerX) > 1.02 && G.speed > 10;
+  const pSeg = G.playerSeg || segments[0];
+  const surf = (pSeg && STAGE_RGB_SETS[era.id] && STAGE_RGB_SETS[era.id][pSeg.stage]) ? STAGE_RGB_SETS[era.id][pSeg.stage].surface : 'asphalt';
   Audio86.updateEngine({
     rpm: G.rpm, throttle: thr, active: active,
     offRoad: offRoad,
     offRoadGain: era.id === '1886' ? 0.18 : 0.13,
     screech: G.state === 'playing' ? (G.screech || 0) : 0,
-    timeS: timeS
+    timeS: timeS,
+    speedPct: clamp(G.speed / era.phys.refMax, 0, 1.3),
+    surface: surf,
+    boost: !!(G.boostActive && G.state === 'playing'),
+    brake: G.state === 'playing' && isBrk()
   });
 }
 
@@ -7888,6 +8877,10 @@ function renderFrame(t) {
   }
   ctx.save();
   ctx.translate(shx, shy);
+  // v7: camera roll (heavy carriage rocking · cornering lean) around lower-center pivot
+  if (Math.abs(G.camRoll) > 0.0004) { ctx.translate(W / 2, H * 0.62); ctx.rotate(G.camRoll); ctx.translate(-W / 2, -H * 0.62); }
+  // v7: dynamic FOV (2070 hyper speed widens the lens)
+  camDepthCur = 1 / Math.tan((clamp(G.camFov || 100, 90, 130) / 2) * Math.PI / 180);
 
   const baseIdx = Math.floor(G.position / SEG_LEN) % TOTAL_SEG;
   const basePct = G.position / SEG_LEN - Math.floor(G.position / SEG_LEN);
@@ -7912,6 +8905,20 @@ function renderFrame(t) {
     spinAmt: G.spinT, timeS: t, drift: G.drift, steer: G.steer, boost: G.boostActive ? 1 : 0, speed: G.speed,
     curve: playerSeg.curve
   }, eraId);
+  // v7: 2070 high-speed / boost afterimage ghosts
+  if (eraId === '2070' && G.trailGhost > 0.04) {
+    for (let gi = 2; gi >= 1; gi--) {
+      ctx.save();
+      ctx.globalAlpha = 0.16 * G.trailGhost / gi;
+      ctx.translate((-G.steer * 10 - gi * 9) * cp.S, gi * 3 * cp.S);
+      drawPlayerCar(ctx, cp.cx, cp.baseY, cp.S * (1 - gi * 0.02), {
+        tilt: G.steer, slope: G.slopeRot, bounce: G.bounceY, brake: false,
+        spinAmt: 0, timeS: t - gi * 0.03, drift: G.drift, steer: G.steer, boost: 1, speed: G.speed,
+        curve: playerSeg.curve
+      }, eraId);
+      ctx.restore();
+    }
+  }
   drawFx(ctx, G);
   ctx.restore();
 
@@ -8174,7 +9181,7 @@ screenEl.addEventListener('pointerdown', (e) => {
   if (G.state !== 'playing' && G.state !== 'countdown') return;
   if (controlGroupOf(activeEra()) !== 'stick') return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  if (e.target && e.target.closest && e.target.closest('.hud-tools')) return;
+  if (e.target && e.target.closest && e.target.closest('.hud-tools, #sound-panel, button, input')) return;   // v7: UI taps (sound panel etc.) are not steering drags
   if (steerDrag.id !== null) return;
   try { screenEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   steerDrag.id = e.pointerId; steerDrag.src = 'screen';
@@ -8373,14 +9380,8 @@ function toggleCrt() {
   syncUI();
 }
 function toggleSound() {
-  store.soundOn = !store.soundOn;
-  persist();
-  Audio86.setEnabled(store.soundOn);
-  syncUI();
-  if (store.soundOn) {
-    Audio86.unlock();
-    if (G.state !== 'result' && !Audio86.isBgmPlaying()) Audio86.playBgm(store.selectedTrack);
-  }
+  // v7: top speaker button opens the compact sound-mix panel (master / BGM / driving SFX)
+  toggleSoundPanel();
 }
 function toggleAutoGear() {
   if (!activeEra().phys.autoGearOk) return;
@@ -8403,6 +9404,26 @@ function selectTrack(i) {
 
 $('btn-crt').addEventListener('click', toggleCrt);
 $('btn-sound').addEventListener('click', toggleSound);
+// v7 sound panel rows: master / BGM / driving SFX toggled separately
+['sp-master', 'sp-bgm', 'sp-sfx'].forEach((id) => {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    Audio86.unlock();
+    if (id === 'sp-master') toggleMasterSound();
+    else if (id === 'sp-bgm') toggleBgmSound();
+    else toggleSfxSound();
+  });
+});
+$('btn-pause').addEventListener('click', (e) => { e.stopPropagation(); toggleSoundPanel(false); });
+$('screen').addEventListener('pointerdown', (e) => {
+  const p = $('sound-panel');
+  if (!p || p.classList.contains('hidden')) return;
+  if (e.target.closest && e.target.closest('#sound-panel')) return;
+  if (e.target.closest && e.target.closest('#btn-sound')) return;
+  toggleSoundPanel(false);
+}, true);
 document.querySelectorAll('.opt-crt').forEach((b) => b.addEventListener('click', toggleCrt));
 document.querySelectorAll('.opt-sound').forEach((b) => b.addEventListener('click', toggleSound));
 document.querySelectorAll('.opt-gear').forEach((b) => b.addEventListener('click', toggleAutoGear));
@@ -8682,7 +9703,47 @@ window.__sd86 = {
   get timeDiff() { return G.timeDiff; },
   get newSplit() { return G.newSplit; },
   get selectedEraId() { return store.selectedEra; },
-  get storeRaw() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
+  get storeRaw() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } },
+  // ---- v7 debug hooks (sound mix · era speeds · zones · camera · offline audio measure) ----
+  get audioMix() { return Audio86.getMix(); },
+  get audioEnabled() { return store.soundOn; },
+  get bgmEnabled() { return store.bgmOn; },
+  get sfxEnabled() { return store.sfxOn; },
+  get soundPanelOpen() { const p = $('sound-panel'); return !!p && !p.classList.contains('hidden'); },
+  get audioLayerCounts() { return Audio86.isReady() ? { hoof: Audio86.hoofBeats(), breath: Audio86.breathCount(), bov: Audio86.bovCount(), backfire: Audio86.backfireCount() } : { hoof: 0, breath: 0, bov: 0, backfire: 0 }; },
+  get eraSpeeds() { return ERAS.map((e) => ({ id: e.id, refMax: e.phys.refMax, topDisplay: e.topDisplay, display: +e.phys.display.toFixed(4), kmhAtRef: Math.round(e.phys.refMax * e.phys.display), lanes: e.lanes.slice(), laneCount: e.lanes.length, roadScale: e.roadScale, startTime: e.time.start, extendTime: e.time.extend, zones: Object.assign({}, e.zones), gearMax: e.phys.gears.map((g) => g.max), driftFactor: e.phys.driftFactor })); },
+  get zonesSummary() {
+    const out = {};
+    for (let i = 0; i < TOTAL_SEG; i++) {
+      const zs = segments[i].zones || [];
+      for (const z of zs) {
+        if (!out[z.type]) out[z.type] = { segs: 0, ids: 0, maxId: 0, lanes: {} };
+        out[z.type].segs++; out[z.type].maxId = Math.max(out[z.type].maxId, z.id);
+        out[z.type].lanes[String(z.lane)] = 1;
+      }
+    }
+    const ids = {};
+    for (let i = 0; i < TOTAL_SEG; i++) for (const z of (segments[i].zones || [])) ids[z.type] = Math.max(ids[z.type] || 0, z.id);
+    Object.keys(out).forEach((k) => { out[k].ids = new Set(); });
+    for (let i = 0; i < TOTAL_SEG; i++) for (const z of (segments[i].zones || [])) out[z.type].ids.add(z.id);
+    Object.keys(out).forEach((k) => { out[k].idCount = out[k].ids.size; delete out[k].ids; out[k].lanes = Object.keys(out[k].lanes).map(Number); });
+    return { era: curEraId, zones: out, hazards: hazards.length, dividers: CUR_LANE_DIVIDERS.slice(), roadWidth: Math.round(CUR_ROAD_W) };
+  },
+  get zoneState() { return Object.assign({}, G.zoneState); },
+  get zoneSeen() { return Object.assign({}, G.zoneSeen); },
+  get camera() {
+    return {
+      fov: +G.camFov.toFixed(2), fovTarget: +G.camFovT.toFixed(2), fovBase: 100,
+      roll: +G.camRoll.toFixed(4), kick: +G.camKick.toFixed(3), bounceY: +G.bounceY.toFixed(3), bounce: +G.bounceY.toFixed(3),
+      speedLineGain: +(G.speedLineGain || 0).toFixed(2), trailGhost: +G.trailGhost.toFixed(2),
+      rollMin: +G.camFxLog.rollMin.toFixed(4), rollMax: +G.camFxLog.rollMax.toFixed(4),
+      fovMin: +G.camFxLog.fovMin.toFixed(2), fovMax: +G.camFxLog.fovMax.toFixed(2),
+      bounceMin: +G.camFxLog.bounceMin.toFixed(2), bounceMax: +G.camFxLog.bounceMax.toFixed(2), kickMax: +G.camFxLog.kickMax.toFixed(3),
+      camDepth: +camDepthCur.toFixed(4), baseDepth: +CAM_DEPTH.toFixed(4)
+    };
+  },
+  get offlineMeasure() { return (opts) => Audio86.offlineMeasure(opts); },
+  get bgmGainNow() { return Audio86.getMix().bgmGain; }
 };
 
 // ---------------- boot ----------------
@@ -8699,6 +9760,8 @@ function boot() {
   curEraTraffic = TRAFFIC_SPECS[era.id];
   applyEraUI(era);
   Audio86.setEnabled(store.soundOn);
+  Audio86.setBgmEnabled(store.bgmOn);
+  Audio86.setSfxEnabled(store.sfxOn);
   G.autoGear = !!store.autoGear && !!era.phys.autoGearOk;
   goTitle();
   requestAnimationFrame(frame);
