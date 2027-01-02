@@ -1,5 +1,5 @@
 /* 종열 미니앱 허브 Service Worker — 버전을 올리면 이전 캐시는 자동 삭제됩니다. */
-const SW_VERSION = 'pwa-hub-v1.9.14-20270102';
+const SW_VERSION = 'pwa-hub-v1.9.15-20270102';
 const CACHE_PREFIX = 'pwa-hub-';
 const PRECACHE_URLS = [
   "./",
@@ -11,9 +11,7 @@ const PRECACHE_URLS = [
   "./icons/icon-512-maskable.png",
   "./icons/apple-touch-icon-180.png",
   "./apps/recipe-180.html",
-  "./apps/recipe-180-normal.html",
   "./apps/kitchen-2d.html",
-  "./apps/kitchen-2d-normal.html",
   "./apps/galaga-3d.html",
   "./apps/1942-3d.html",
   "./apps/arkanoid-3d.html",
@@ -29,7 +27,9 @@ const PRECACHE_URLS = [
   "./apps/galaga.html",
   "./apps/1942.html",
   "./apps/music-studio.html",
-  "./apps/ai-era-sim.html",
+  "./apps/ai-era-sim/index.html",
+  "./apps/tendency-rpg.html",
+  "./apps/tendency-rpg-2d/index.html",
   "./apps/life-crossroads.html",
   "./apps/tilt-gp.html"
 ];
@@ -61,6 +61,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // MP3(음성·효과음)는 프리캐시·런타임 캐시 없이 네트워크로 바로 처리(대용량·Range 요청 대응)
+  if (/\.mp3$/i.test(url.pathname)) return;
 
   // 페이지 이동(HTML)은 네트워크 우선 → 실패 시 캐시 폴백 (온라인이면 항상 최신, 오프라인도 열림)
   if (req.mode === 'navigate') {

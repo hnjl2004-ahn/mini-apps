@@ -1,0 +1,3319 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성향 던전 2D 탐험 RPG</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg0: #0f172a; --bg1: #1e1b4b; --bg2: #172554;
+    --panel: rgba(15, 23, 42, 0.55);
+    --panel-soft: rgba(255, 255, 255, 0.06);
+    --line: rgba(251, 191, 36, 0.28);
+    --line-soft: rgba(226, 232, 240, 0.16);
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --faint: #a9b7d2;
+    --gold: #fbbf24;
+    --gold-text: #fde68a;
+    --emerald: #34d399;
+    --sky: #7dd3fc;
+    --violet: #c084fc;
+    --rose: #fda4af;
+    --shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+    --font: Pretendard, "Noto Sans KR", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: #0f172a; }
+  html, body { overflow-x: hidden; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(165deg, #0f172a 0%, #1e1b4b 52%, #172554 100%) fixed;
+    background-color: #0f172a;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 0 14px calc(30px + env(safe-area-inset-bottom));
+  }
+  body.mode-play { padding: 0; overflow: hidden; overscroll-behavior: none; height: 100vh; height: 100dvh; }
+  body.mode-ending { padding: 0 14px calc(30px + env(safe-area-inset-bottom)); }
+  button {
+    font: inherit; color: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3, p { margin: 0; }
+  .wrap { max-width: 720px; margin: 0 auto; padding-top: calc(18px + env(safe-area-inset-top)); }
+
+  /* ============ 런처 (캠프 · 던전 선택) ============ */
+  .hero { margin: 0 2px; }
+  .hero h1 {
+    font-size: 26px; font-weight: 900; line-height: 1.22; letter-spacing: -0.4px;
+    color: var(--text); word-break: keep-all;
+  }
+  .hero h1 .emoji { margin-right: 4px; }
+  .hero .sub {
+    margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; word-break: keep-all;
+  }
+  .hub-scene {
+    position: relative; margin-top: 12px; border-radius: 20px; overflow: hidden;
+    border: 1px solid rgba(251, 191, 36, 0.3); box-shadow: var(--shadow);
+    background: #0b1026;
+  }
+  #hub-canvas { display: block; width: 100%; height: 176px; }
+
+  .dungeons { display: grid; gap: 12px; margin-top: 14px; }
+  .dungeon {
+    appearance: none; -webkit-appearance: none;
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; min-height: 92px; margin: 0;
+    padding: 14px 8px 14px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(251, 191, 36, 0.26);
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.85), rgba(15, 23, 42, 0.72));
+    box-shadow: var(--shadow);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .dungeon:active { transform: scale(0.985); border-color: var(--gold); }
+  .dungeon:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .d-icon {
+    flex: 0 0 auto; width: 52px; height: 52px;
+    display: grid; place-items: center;
+    border-radius: 16px;
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.5));
+    font-size: 28px; line-height: 1;
+  }
+  .d-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .d-name { font-size: 18.5px; font-weight: 900; line-height: 1.28; color: var(--gold-text); letter-spacing: -0.2px; word-break: keep-all; }
+  .d-sub { font-size: 13.5px; font-weight: 700; color: var(--sky); word-break: keep-all; }
+  .d-desc { font-size: 13.5px; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+  .d-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .d-chip {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    background: rgba(251, 191, 36, 0.1);
+    color: var(--gold-text); font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .d-arrow { flex: 0 0 auto; width: 28px; min-height: 44px; display: grid; place-items: center; font-size: 30px; font-weight: 700; color: var(--gold); line-height: 1; }
+  .foot {
+    margin: 14px 4px 0; color: var(--faint); font-size: 13px; line-height: 1.5; text-align: center; word-break: keep-all;
+  }
+
+  /* ============ 모험 기록 (칭호 도감) ============ */
+  .records { margin-top: 24px; }
+  .records-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 6px; }
+  .records-head h2 { font-size: 22px; font-weight: 900; letter-spacing: -0.2px; color: var(--text); word-break: keep-all; }
+  .records-sub { display: inline-block; margin-left: 4px; font-size: 14px; font-weight: 700; color: var(--gold); vertical-align: 2px; }
+  .records-clear {
+    appearance: none; -webkit-appearance: none; flex: 0 0 auto;
+    min-height: 44px; padding: 0 14px; border-radius: 12px;
+    border: 1px solid rgba(253, 164, 175, 0.45);
+    background: rgba(190, 18, 60, 0.22);
+    color: var(--rose); font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .records-clear:active { transform: scale(0.97); }
+  .records-clear:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .records-note { margin: 0 2px 10px; color: var(--faint); font-size: 12.5px; line-height: 1.45; word-break: keep-all; }
+  .records-empty {
+    padding: 16px 14px; border-radius: 16px;
+    border: 1px dashed rgba(226, 232, 240, 0.24);
+    background: rgba(15, 23, 42, 0.35);
+    color: var(--muted); font-size: 15px; line-height: 1.5; word-break: keep-all;
+  }
+  .records-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .record {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 14px 10px 14px 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(251, 191, 36, 0.22);
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.8), rgba(15, 23, 42, 0.7));
+    box-shadow: var(--shadow);
+  }
+  .rec-crest {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 23px; line-height: 1;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.28), rgba(15, 23, 42, 0.6));
+  }
+  .rec-main { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .rec-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .rec-dungeon { font-size: 13px; font-weight: 800; color: var(--sky); word-break: keep-all; }
+  .rec-time { font-size: 12.5px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rec-title { margin-top: 3px; font-size: 18px; font-weight: 900; line-height: 1.3; color: var(--gold-text); word-break: keep-all; }
+  .rec-char { font-size: 13.5px; color: var(--muted); line-height: 1.4; word-break: keep-all; }
+  .rec-tier { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tier-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; line-height: 1.45; white-space: nowrap;
+  }
+  .rec-sum { font-size: 13.5px; font-weight: 700; color: var(--text); word-break: keep-all; min-width: 0; }
+  .rec-tier .tier-pill { white-space: normal; max-width: 100%; line-height: 1.35; word-break: keep-all; }
+  .rec-details { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 1px; font-size: 13px; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+  .rec-details li::before { content: "· "; color: var(--gold); }
+  .rec-name { margin-top: 5px; font-size: 12px; color: var(--faint); word-break: keep-all; }
+  .rec-del {
+    flex: 0 0 auto; appearance: none; -webkit-appearance: none;
+    min-width: 44px; min-height: 44px; padding: 0 10px;
+    border-radius: 12px; border: 1px solid var(--line-soft);
+    background: rgba(15, 23, 42, 0.6);
+    color: var(--rose); font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .rec-del:active { transform: scale(0.97); }
+  .rec-del:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  /* ============ 플레이 (2D 던전 탐험) ============ */
+  .screen-play { position: fixed; inset: 0; z-index: 10; background: #070b18; overflow: hidden; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .hud button, .hud .joystick, .hud .minimap-wrap, .hud .sound-panel { pointer-events: auto; }
+
+  .hud-top {
+    position: absolute; top: calc(6px + env(safe-area-inset-top)); left: 6px; right: 6px;
+    display: flex; align-items: center; gap: 4px; justify-content: space-between;
+  }
+  .hud-btn {
+    appearance: none; -webkit-appearance: none; flex: 0 0 auto;
+    min-height: 44px; padding: 0 9px;
+    border-radius: 999px; border: 1px solid rgba(251, 191, 36, 0.4);
+    background: rgba(15, 23, 42, 0.82); color: var(--text);
+    font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .hud-btn:active { transform: scale(0.97); }
+  .hud-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .quick-btn.on { background: rgba(251, 191, 36, 0.92); color: #231600; border-color: #fde68a; }
+  .sound-btn { min-width: 44px; padding: 0 8px; font-size: 17px; }
+  .stage-badge {
+    display: inline-block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    padding: 7px 8px; border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(15, 23, 42, 0.82);
+    color: var(--gold-text);
+    font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-progress {
+    position: absolute; top: calc(56px + env(safe-area-inset-top)); left: 10px; right: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hud-progress-track { flex: 1 1 auto; height: 9px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); overflow: hidden; border: 1px solid rgba(15, 23, 42, 0.6); }
+  .hud-progress-fill { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #fbbf24, #34d399); transition: width 0.35s cubic-bezier(0.22, 0.9, 0.3, 1); }
+  .hud-progress-text { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: var(--gold-text); text-shadow: 0 1px 3px rgba(2, 6, 23, 0.9); font-variant-numeric: tabular-nums; }
+
+  .hero-card {
+    position: absolute; top: calc(74px + env(safe-area-inset-top)); left: 8px;
+    display: flex; align-items: center; gap: 7px;
+    max-width: calc(100% - 128px);
+    padding: 6px 9px 6px 6px; border-radius: 14px;
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    background: rgba(15, 23, 42, 0.78);
+  }
+  .hero-emblem {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 19px; line-height: 1;
+    border: 2px solid var(--gold);
+    background: radial-gradient(circle at 50% 32%, rgba(251, 191, 36, 0.3), rgba(15, 23, 42, 0.7));
+  }
+  .hero-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .hero-class { font-size: 13.5px; font-weight: 900; color: var(--gold-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-title { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-lv { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .xp-track { width: 42px; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.3); overflow: hidden; }
+  .xp-track span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #c084fc); transition: width 0.3s ease; }
+
+  .stats-mini {
+    position: absolute; top: calc(126px + env(safe-area-inset-top)); left: 8px;
+    width: 176px; max-width: 46vw;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px;
+    padding: 6px 8px; border-radius: 12px;
+    border: 1px solid rgba(226, 232, 240, 0.14);
+    background: rgba(15, 23, 42, 0.66);
+  }
+  html:not([data-wide="wide"]) .stats-mini { }
+  .mini-stat { min-width: 0; }
+  .mini-stat-head { display: flex; align-items: center; justify-content: space-between; gap: 3px; font-size: 10.5px; font-weight: 800; color: var(--muted); line-height: 1.2; }
+  .mini-stat-head b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .mini-stat-bar { height: 5px; margin-top: 2px; border-radius: 999px; background: rgba(148, 163, 184, 0.26); overflow: hidden; }
+  .mini-stat-bar span { display: block; height: 100%; width: 50%; border-radius: 999px; transition: width 0.35s ease; }
+  .mini-stat.s0 .mini-stat-bar span { background: #38bdf8; }
+  .mini-stat.s1 .mini-stat-bar span { background: #fbbf24; }
+  .mini-stat.s2 .mini-stat-bar span { background: #c084fc; }
+  .mini-stat.s3 .mini-stat-bar span { background: #34d399; }
+
+  .minimap-wrap {
+    position: absolute; top: calc(74px + env(safe-area-inset-top)); right: 8px;
+    width: 104px; padding: 4px 4px 2px; border-radius: 12px;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    background: rgba(15, 23, 42, 0.8);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  #minimap { display: block; width: 96px; height: 128px; border-radius: 6px; }
+  .mini-label { font-size: 10px; font-weight: 800; color: var(--faint); letter-spacing: 0.3px; }
+
+  .hint-line {
+    position: absolute; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); max-width: 90vw; width: max-content;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(251, 191, 36, 0.3);
+    color: var(--gold-text); font-size: 12.5px; font-weight: 800; text-align: center; word-break: keep-all;
+    opacity: 0; transition: opacity 0.25s ease; pointer-events: none;
+  }
+  .hint-line.show { opacity: 1; }
+
+  .controls {
+    position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+    display: flex; align-items: flex-end; justify-content: space-between; pointer-events: none;
+  }
+  .controls > * { pointer-events: auto; }
+  .screen-play.quick-mode .controls { display: none; }
+  .screen-play.quick-mode .hint-line { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .joystick {
+    position: relative; width: 124px; height: 124px; border-radius: 50%;
+    border: 2px solid rgba(251, 191, 36, 0.42);
+    background: radial-gradient(circle at 50% 45%, rgba(30, 27, 75, 0.5), rgba(15, 23, 42, 0.78));
+    box-shadow: inset 0 0 18px rgba(2, 6, 23, 0.55), 0 6px 18px rgba(2, 6, 23, 0.45);
+    touch-action: none; cursor: grab;
+  }
+  .joystick::before {
+    content: ""; position: absolute; inset: 14px; border-radius: 50%;
+    border: 1px dashed rgba(251, 191, 36, 0.22);
+  }
+  .stick {
+    position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin-left: -27px; margin-top: -27px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #fef3c7, #f59e0b 70%, #b45309);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.55), 0 3px 8px rgba(2, 6, 23, 0.6);
+    pointer-events: none;
+  }
+  .action-btn {
+    appearance: none; -webkit-appearance: none;
+    width: 78px; height: 78px; border-radius: 50%;
+    border: 2px solid rgba(251, 191, 36, 0.6);
+    background: radial-gradient(circle at 50% 40%, rgba(251, 191, 36, 0.28), rgba(15, 23, 42, 0.86));
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    color: var(--gold-text); font-weight: 900; cursor: pointer;
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.3);
+  }
+  .action-btn:active { transform: scale(0.95); }
+  .action-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .act-ico { font-size: 22px; line-height: 1; }
+  .act-txt { font-size: 12.5px; }
+
+  /* ============ 소리 설정 패널 ============ */
+  .sound-panel {
+    position: absolute; top: calc(56px + env(safe-area-inset-top)); right: 8px; z-index: 30;
+    width: 228px; padding: 10px; border-radius: 16px;
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    background: #141b3a; box-shadow: 0 12px 34px rgba(2, 6, 23, 0.6);
+    pointer-events: auto;
+  }
+  .sound-title { font-size: 13px; font-weight: 900; color: var(--gold-text); margin: 0 2px 8px; }
+  .sound-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+  .sound-row span { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .sound-toggle {
+    appearance: none; -webkit-appearance: none; min-width: 72px; min-height: 44px; padding: 0 10px;
+    border-radius: 12px; border: 1px solid var(--line-soft);
+    background: rgba(52, 211, 153, 0.18); color: var(--emerald);
+    font-size: 13.5px; font-weight: 900; cursor: pointer;
+  }
+  .sound-toggle[aria-pressed="false"] { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+  .sound-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .sound-close {
+    appearance: none; -webkit-appearance: none; width: 100%; min-height: 44px; margin-top: 8px;
+    border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.6);
+    color: var(--text); font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+
+  /* ============ 사건 문답 모달 ============ */
+  .modal {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(2, 6, 23, 0.66);
+  }
+  .ev-card {
+    width: 100%; max-width: 560px; max-height: calc(100dvh - 16px - env(safe-area-inset-bottom));
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    padding: 13px 13px 11px; border-radius: 22px;
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    background: linear-gradient(180deg, #221f52 0%, #141b3a 55%, #0f172a 100%);
+    box-shadow: 0 -8px 34px rgba(0, 0, 0, 0.55);
+    animation: evin 0.2s ease;
+  }
+  @keyframes evin { from { opacity: 0.4; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .ev-card.boss { border-color: rgba(248, 113, 113, 0.85); background: linear-gradient(180deg, #3b1030 0%, #1e1338 55%, #120a20 100%); }
+  .ev-head { display: flex; align-items: center; gap: 8px; }
+  .ev-ico {
+    flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 22px; line-height: 1;
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.24), rgba(15, 23, 42, 0.6));
+  }
+  .ev-card.boss .ev-ico { border-color: rgba(248, 113, 113, 0.8); background: radial-gradient(circle at 50% 35%, rgba(248, 113, 113, 0.3), rgba(15, 23, 42, 0.6)); }
+  .ev-headtext { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .ev-kind { font-size: 11.5px; font-weight: 800; color: var(--sky); letter-spacing: 0.2px; }
+  .ev-card.boss .ev-kind { color: #fca5a5; }
+  .ev-name { font-size: 15px; font-weight: 900; color: var(--gold-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-card.boss .ev-name { color: #fecaca; }
+  .ev-count { flex: 0 0 auto; padding: 4px 9px; border-radius: 999px; background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.32); color: var(--gold-text); font-size: 12px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ev-line { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+  .ev-q { margin-top: 6px; font-size: 19px; font-weight: 800; line-height: 1.4; letter-spacing: -0.2px; color: var(--text); word-break: keep-all; }
+  .ev-options { display: grid; gap: 7px; margin-top: 10px; }
+  .ev-opt {
+    appearance: none; -webkit-appearance: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; min-height: 52px; margin: 0; padding: 8px 10px 8px 12px;
+    border-radius: 14px; border: 1px solid rgba(226, 232, 240, 0.22);
+    background: rgba(15, 23, 42, 0.68); color: var(--text); text-align: left; cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .ev-opt:active { transform: scale(0.985); }
+  .ev-opt:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .ev-opt.selected { border-color: var(--emerald); background: rgba(16, 185, 129, 0.24); }
+  .ev-opt-label { flex: 1 1 auto; min-width: 0; font-size: 14.5px; font-weight: 700; line-height: 1.32; word-break: keep-all; }
+  .ev-badge {
+    flex: 0 0 auto; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.13);
+    color: var(--gold-text); font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .ev-badge.bal { border-color: rgba(226, 232, 240, 0.3); background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+  .ev-foot { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--faint); word-break: keep-all; }
+  .ev-quick-exit {
+    appearance: none; -webkit-appearance: none; min-height: 44px; padding: 0 12px;
+    border-radius: 12px; border: 1px solid rgba(226, 232, 240, 0.24);
+    background: rgba(15, 23, 42, 0.6); color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+
+  .boss-flash {
+    position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0.9); z-index: 40;
+    padding: 10px 20px; border-radius: 16px; text-align: center;
+    background: rgba(120, 12, 24, 0.92); border: 2px solid #f87171;
+    color: #fee2e2; font-size: 18px; font-weight: 900; white-space: nowrap;
+    box-shadow: 0 0 34px rgba(248, 113, 113, 0.65);
+    opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none;
+  }
+  .boss-flash.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* ============ 엔딩 (칭호·캐릭터 카드) — 원본 스타일 그대로 ============ */
+  .ending-hero { text-align: center; padding: 4px 0 2px; }
+  .pop { font-size: 40px; line-height: 1; animation: pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  @keyframes pop { 0% { transform: scale(0.2) rotate(-18deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .ending-kicker { margin-top: 6px; font-size: 14px; font-weight: 800; color: var(--sky); word-break: keep-all; }
+  .ending-h1 { margin-top: 4px; font-size: 29px; font-weight: 900; line-height: 1.25; color: var(--gold-text); letter-spacing: -0.3px; word-break: keep-all; }
+  .title-card {
+    margin-top: 14px; padding: 18px 16px 16px; text-align: center;
+    border-radius: 24px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: radial-gradient(110% 80% at 50% 0%, rgba(251, 191, 36, 0.16), transparent 60%), linear-gradient(180deg, rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.82));
+    box-shadow: var(--shadow);
+  }
+  .crest {
+    width: 84px; height: 84px; margin: 0 auto;
+    border-radius: 50%; display: grid; place-items: center;
+    font-size: 42px; line-height: 1;
+    border: 2px solid var(--gold);
+    background: radial-gradient(circle at 50% 30%, rgba(251, 191, 36, 0.35), rgba(15, 23, 42, 0.75));
+    box-shadow: 0 0 26px rgba(251, 191, 36, 0.45);
+    animation: glow 2.4s ease-in-out infinite;
+  }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.35); } 50% { box-shadow: 0 0 32px rgba(251, 191, 36, 0.65); } }
+  .crest-label { margin-top: 8px; font-size: 13px; font-weight: 800; color: var(--gold); letter-spacing: 0.4px; }
+  .char-line { margin-top: 2px; font-size: 16px; font-weight: 800; color: var(--text); word-break: keep-all; }
+  .sub-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+  .sub-chip {
+    display: inline-block; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid rgba(125, 211, 252, 0.4); background: rgba(125, 211, 252, 0.12);
+    color: var(--sky); font-size: 12.5px; font-weight: 700; word-break: keep-all;
+  }
+  .tier-row { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
+  .tier-row .tier-pill { font-size: 16px; padding: 5px 14px; }
+  .score-line { font-size: 15px; font-weight: 800; color: var(--text); word-break: keep-all; }
+  .tier-desc { margin-top: 10px; font-size: 15.5px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+  .detail-card {
+    margin-top: 12px; padding: 16px 14px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(226, 232, 240, 0.16);
+    background: rgba(15, 23, 42, 0.55);
+  }
+  .detail-title { font-size: 16px; font-weight: 900; color: var(--gold); word-break: keep-all; }
+  .detail-title .note { font-size: 12.5px; font-weight: 700; color: var(--faint); margin-left: 4px; }
+  .detail-block + .detail-block { margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(226, 232, 240, 0.18); }
+  .sub-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sub-head h3 { font-size: 16.5px; font-weight: 900; color: var(--text); word-break: keep-all; }
+  .sub-score { font-size: 13.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
+  .ratio-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 14.5px; font-weight: 800; }
+  .ratio-ppp { color: var(--rose); } .ratio-dpk { color: var(--sky); } .ratio-vs { color: var(--faint); font-size: 12.5px; }
+  .block-desc { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+  .section-label { margin: 14px 0 6px; font-size: 13.5px; font-weight: 800; color: var(--gold); }
+  .spectrum { margin-top: 6px; }
+  .spec-ends { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--faint); }
+  .spec-track { position: relative; height: 12px; margin-top: 6px; border-radius: 999px; background: linear-gradient(90deg, #ef4444 0%, #f59e0b 25%, #e2e8f0 50%, #38bdf8 75%, #2563eb 100%); }
+  .spec-ticks { position: absolute; inset: 0; display: flex; justify-content: space-evenly; align-items: center; }
+  .spec-ticks span { width: 1px; height: 12px; background: rgba(15, 23, 42, 0.45); }
+  .spec-marker { position: absolute; top: 50%; width: 18px; height: 18px; margin-left: -9px; transform: translateY(-50%); border-radius: 50%; background: #fff; border: 3px solid #0f172a; box-shadow: 0 0 0 2px #fff; }
+  .spec-labels { display: flex; justify-content: space-between; gap: 2px; margin-top: 6px; font-size: 10.5px; color: var(--faint); font-weight: 700; text-align: center; word-break: keep-all; }
+  .axis-list { display: grid; gap: 12px; margin-top: 8px; }
+  .axis-item { min-width: 0; }
+  .axis-header { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 800; color: var(--text); word-break: keep-all; }
+  .axis-sides { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .axis-sides .lead { color: var(--gold-text); }
+  .axis-bar { display: flex; height: 12px; margin-top: 5px; border-radius: 999px; overflow: hidden; background: rgba(148, 163, 184, 0.2); }
+  .axis-bar > div { height: 100%; }
+  .axis-l { background: linear-gradient(90deg, #fb7185, #f59e0b); }
+  .axis-r { background: linear-gradient(90deg, #38bdf8, #2563eb); }
+  .axis-ppp { background: linear-gradient(90deg, #f87171, #e61e2b); }
+  .axis-dpk { background: linear-gradient(90deg, #60a5fa, #004ea2); }
+  .axis-cons { background: linear-gradient(90deg, #fb7185, #f97316); }
+  .axis-prog { background: linear-gradient(90deg, #38bdf8, #2563eb); }
+  .summary-grid { display: grid; gap: 8px; margin-top: 8px; }
+  .summary-card { padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(30, 27, 75, 0.5); }
+  .cat-label { font-size: 13px; font-weight: 800; color: var(--sky); word-break: keep-all; }
+  .summary-card .tier-pill { margin-top: 5px; }
+  .score-sub { margin-top: 4px; font-size: 13px; color: var(--muted); font-weight: 700; word-break: keep-all; }
+  .compare-row { margin-top: 12px; }
+  .compare-row-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 800; word-break: keep-all; }
+  .reveal { margin-top: 14px; }
+  .reveal summary {
+    min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 0 12px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.5);
+    font-size: 14px; font-weight: 800; color: var(--text); list-style: none; word-break: keep-all;
+  }
+  .reveal summary::-webkit-details-marker { display: none; }
+  .reveal summary::after { content: "▼"; font-size: 11px; color: var(--gold); }
+  .reveal[open] summary::after { content: "▲"; }
+  .reveal-list { display: grid; gap: 8px; margin-top: 8px; }
+  .reveal-item { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(226, 232, 240, 0.14); background: rgba(15, 23, 42, 0.45); font-size: 13.5px; line-height: 1.5; color: var(--text); word-break: keep-all; }
+  .reveal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 4px; }
+  .party-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+  .tag-ppp { background: rgba(230, 30, 43, 0.22); color: var(--rose); border: 1px solid rgba(248, 113, 113, 0.45); }
+  .tag-dpk { background: rgba(0, 78, 162, 0.32); color: var(--sky); border: 1px solid rgba(96, 165, 250, 0.45); }
+  .user-ans { font-size: 12px; color: var(--faint); font-weight: 700; }
+  .saved-note { margin-top: 12px; text-align: center; font-size: 14px; font-weight: 800; color: var(--emerald); word-break: keep-all; }
+  .ending-actions { display: grid; gap: 9px; margin-top: 12px; }
+  .act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .act-btn {
+    appearance: none; -webkit-appearance: none;
+    min-height: 50px; padding: 8px 10px; border-radius: 15px;
+    border: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.6);
+    color: var(--text); font-size: 15px; font-weight: 800; cursor: pointer; word-break: keep-all;
+  }
+  .act-btn:active { transform: scale(0.98); }
+  .act-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .act-gold { border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.14); color: var(--gold-text); }
+
+  /* ============ 결과 요약 배너 · 확인 시트 · 토스트 ============ */
+  .banner {
+    position: fixed; inset: 0; z-index: 90;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+    background: rgba(2, 6, 23, 0.68);
+  }
+  .banner-box {
+    width: 100%; max-width: 560px; max-height: 74vh; overflow-y: auto;
+    padding: 18px 16px 14px; border-radius: 20px;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    background: #101735; color: var(--text);
+    box-shadow: 0 -8px 34px rgba(0, 0, 0, 0.5);
+  }
+  .banner-title { margin: 0 0 8px; font-size: 14.5px; font-weight: 800; color: var(--gold); }
+  .banner-text {
+    margin: 0 0 12px; padding: 0; font-family: inherit; font-size: 14.5px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word; color: var(--text);
+    user-select: text; -webkit-user-select: text;
+  }
+  .banner-close {
+    appearance: none; -webkit-appearance: none;
+    width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; border: none;
+    background: var(--gold); color: #231600; font-size: 16px; font-weight: 900; cursor: pointer;
+  }
+  .banner-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .backdrop {
+    position: fixed; inset: 0; z-index: 95;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+    background: rgba(2, 6, 23, 0.68);
+  }
+  .sheet {
+    width: 100%; max-width: 480px; padding: 20px 16px 16px;
+    border-radius: 20px; border: 1px solid var(--line-soft);
+    background: #141b3a; color: var(--text);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+  .sheet h3 { margin: 0 0 8px; font-size: 18.5px; font-weight: 900; line-height: 1.35; word-break: keep-all; }
+  .sheet p { margin: 0 0 16px; font-size: 15px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+  .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sheet button {
+    appearance: none; -webkit-appearance: none;
+    min-height: 48px; padding: 0 14px; border-radius: 14px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .sheet button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .btn-ghost { border: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.6); color: var(--text); }
+  .btn-danger { border: 1px solid transparent; background: #b91c1c; color: #ffffff; }
+  .btn-danger:active { transform: scale(0.98); }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 8px); z-index: 99;
+    max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: 999px;
+    background: #f8fafc; color: #0f172a; font-size: 14.5px; font-weight: 800; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  body.mode-play .toast { bottom: calc(160px + env(safe-area-inset-bottom)); }
+
+  /* ============ 가로(짧은 화면) 최적화 ============ */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #hub-canvas { height: 132px; }
+    .hud-top { top: calc(4px + env(safe-area-inset-top)); left: 6px; right: 6px; }
+    .hud-progress { top: calc(50px + env(safe-area-inset-top)); left: 8px; right: 8px; }
+    .hero-card { top: calc(64px + env(safe-area-inset-top)); left: 6px; max-width: 190px; padding: 4px 7px 4px 5px; }
+    .hero-emblem { width: 28px; height: 28px; font-size: 16px; }
+    .hero-class { font-size: 12.5px; }
+    .hero-title { font-size: 10.5px; }
+    .stats-mini { top: calc(110px + env(safe-area-inset-top)); left: 6px; width: 168px; padding: 4px 7px; }
+    .minimap-wrap { top: calc(64px + env(safe-area-inset-top)); right: 6px; width: 92px; padding: 3px 3px 1px; }
+    #minimap { width: 84px; height: 100px; }
+    .joystick { width: 100px; height: 100px; }
+    .stick { width: 44px; height: 44px; margin-left: -22px; margin-top: -22px; }
+    .action-btn { width: 68px; height: 68px; }
+    .hint-line { bottom: calc(118px + env(safe-area-inset-bottom)); font-size: 12px; }
+    .controls { bottom: calc(8px + env(safe-area-inset-bottom)); left: 10px; right: 10px; }
+    .modal { align-items: center; padding: 6px 10px; }
+    .ev-card { max-height: calc(100dvh - 12px); padding: 9px 12px 8px; border-radius: 18px; }
+    .ev-head .ev-ico { width: 32px; height: 32px; font-size: 18px; }
+    .ev-line { margin-top: 4px; font-size: 12px; }
+    .ev-q { margin-top: 4px; font-size: 16.5px; line-height: 1.32; }
+    .ev-options { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+    .ev-opt { min-height: 46px; padding: 6px 8px 6px 10px; }
+    .ev-opt-label { font-size: 13px; }
+    .ev-foot { margin-top: 5px; }
+    .sound-panel { top: calc(50px + env(safe-area-inset-top)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pop, .crest, .ev-card { animation: none; }
+    .hud-progress-fill, .xp-track span, .mini-stat-bar span { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 런처 (캠프 · 던전 선택) ==================== -->
+<div id="screen-launcher" class="screen">
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1><span class="emoji" aria-hidden="true">⚔️</span>성향 던전 2D 탐험 RPG</h1>
+        <p class="sub">2D 타일 던전을 직접 걸어 다니며 NPC·표지판·보물상자·수호자의 문답을 풀고, 나의 성향 칭호를 찾는 탐험 RPG</p>
+      </div>
+    </header>
+
+    <div class="hub-scene"><canvas id="hub-canvas" aria-hidden="true"></canvas></div>
+
+    <main class="dungeons" id="dungeons" aria-label="던전 선택"></main>
+
+    <p class="foot">모든 문항·점수 계산은 이 화면 안에서만 이루어지고, 인터넷으로 아무것도 보내지 않아요.</p>
+
+    <section class="records" id="records" aria-labelledby="records-title">
+      <div class="records-head">
+        <h2 id="records-title">🏅 모험 기록<span class="records-sub">칭호 도감</span></h2>
+        <button type="button" class="records-clear" id="records-clear" hidden>전체 삭제</button>
+      </div>
+      <p class="records-note">공유하거나 보기 링크로 열면 기록이 다른 사람에게도 보일 수 있어요.</p>
+      <p class="records-empty" id="records-empty">아직 기록이 없어요. 던전을 끝까지 정복하면 칭호와 캐릭터 카드가 여기에 자동으로 모여요.</p>
+      <ul class="records-list" id="records-list"></ul>
+    </section>
+  </div>
+</div>
+
+<!-- ==================== 플레이 (2D 던전 탐험) ==================== -->
+<div id="screen-play" class="screen-play" hidden>
+  <canvas id="game" aria-label="2D 던전 맵"></canvas>
+  <div class="hud">
+    <div class="hud-top">
+      <button type="button" class="hud-btn" id="btn-back-map">← 지도로</button>
+      <span class="stage-badge" id="stage-badge">⚔️ 1구역 · 0 / 20</span>
+      <button type="button" class="hud-btn quick-btn" id="btn-quick" aria-pressed="false" aria-label="빠른 설문 모드 전환">⚡ 빠른 설문</button>
+      <button type="button" class="hud-btn sound-btn" id="btn-sound" aria-label="소리 설정" aria-expanded="false">🔊</button>
+    </div>
+
+    <div class="hud-progress">
+      <div class="hud-progress-track" role="progressbar" aria-label="탐험 완료율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-progress-bar"><span class="hud-progress-fill" id="hud-progress-fill"></span></div>
+      <span class="hud-progress-text" id="hud-progress-text">탐험 0%</span>
+    </div>
+
+    <div class="hero-card">
+      <span class="hero-emblem" id="hero-emblem" aria-hidden="true">🧭</span>
+      <div class="hero-meta">
+        <span class="hero-class" id="hero-class">견습 모험가</span>
+        <span class="hero-title" id="hero-title">아직 성향을 찾는 중</span>
+      </div>
+      <div class="hero-lv">
+        <span id="hero-level">Lv.1</span>
+        <div class="xp-track"><span id="hero-xp-fill"></span></div>
+        <span id="hero-xp">XP 0</span>
+      </div>
+    </div>
+
+    <div class="stats-mini" id="stats-mini" aria-label="실시간 성향 스탯"></div>
+
+    <div class="minimap-wrap">
+      <canvas id="minimap" width="192" height="256" aria-label="미니맵"></canvas>
+      <span class="mini-label">미니맵</span>
+    </div>
+
+    <p id="hint-line" class="hint-line" role="status" aria-live="polite"></p>
+
+    <div class="controls" id="controls">
+      <div id="joystick" class="joystick" aria-label="이동 조이스틱"><div id="stick" class="stick"></div></div>
+      <button type="button" id="btn-action" class="action-btn" aria-label="조사하기"><span class="act-ico">⚡</span><span class="act-txt">조사</span></button>
+    </div>
+
+    <div id="sound-panel" class="sound-panel" hidden role="dialog" aria-label="소리 설정">
+      <p class="sound-title">🔊 소리 설정</p>
+      <div class="sound-row"><span>🎵 배경음악</span><button type="button" class="sound-toggle" id="toggle-bgm" aria-pressed="true">켜짐</button></div>
+      <div class="sound-row"><span>💥 효과음</span><button type="button" class="sound-toggle" id="toggle-sfx" aria-pressed="true">켜짐</button></div>
+      <button type="button" class="sound-close" id="sound-close">닫기</button>
+    </div>
+
+    <div id="boss-flash" class="boss-flash" role="status" aria-live="assertive"></div>
+  </div>
+
+  <div id="event-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ev-q-text">
+    <div class="ev-card" id="ev-card">
+      <div class="ev-head">
+        <span class="ev-ico" id="ev-ico" aria-hidden="true">🧙</span>
+        <div class="ev-headtext">
+          <span class="ev-kind" id="ev-kind">길잡이 NPC</span>
+          <span class="ev-name" id="ev-name"></span>
+        </div>
+        <span class="ev-count" id="ev-count">사건 1 / 20</span>
+      </div>
+      <p class="ev-line" id="ev-line"></p>
+      <h2 class="ev-q" id="ev-q-text"></h2>
+      <div class="ev-options" id="ev-options"></div>
+      <div class="ev-foot">
+        <span id="ev-foot-text">선택하면 모험에 기록돼요</span>
+        <button type="button" class="ev-quick-exit" id="ev-quick-exit" hidden>⚡ 빠른 설문 끄기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 엔딩 (칭호·캐릭터 카드) ==================== -->
+<div id="screen-ending" class="screen" hidden>
+  <div class="wrap" id="ending-root"></div>
+</div>
+
+<!-- ==================== 결과 요약 배너 ==================== -->
+<div class="banner" id="summary-banner" hidden role="dialog" aria-modal="true" aria-labelledby="banner-title">
+  <div class="banner-box">
+    <p class="banner-title" id="banner-title">결과 요약 · 길게 눌러 복사하세요</p>
+    <pre class="banner-text" id="banner-text"></pre>
+    <button type="button" class="banner-close" id="banner-close">닫기</button>
+  </div>
+</div>
+
+<!-- ==================== 내장 확인 시트 ==================== -->
+<div class="backdrop" id="confirm-backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+    <h3 id="confirm-title">기록을 지울까요?</h3>
+    <p id="confirm-desc"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="confirm-cancel">취소</button>
+      <button type="button" class="btn-danger" id="confirm-ok">삭제</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+   * 0. 원본 데이터 (기존 성향 탐험 RPG 의 4개 테스트 원문 그대로)
+   *    문항 · 척도 · 티어 · 채점 메타데이터는 손대지 않는다.
+   * ============================================================ */
+  var DATA = {"test1":{"AXES":[{"id":"change","label":"안정 · 변화","left":"안정(전통)","right":"변화(혁신)"},{"id":"community","label":"개인 · 공동체","left":"개인(자율)","right":"공동체(연대)"},{"id":"flex","label":"규칙 · 유연","left":"규칙(질서)","right":"유연(수평)"},{"id":"care","label":"성과 · 배려","left":"성과(경쟁)","right":"배려(형평)"}],"QUESTIONS":[{"id":1,"axis":"change","reverse":false,"text":"익숙한 방식이 잘 작동하더라도 더 나은 방법이 있다면 과감히 바꿔보는 편이다."},{"id":2,"axis":"change","reverse":true,"text":"오랜 시간 검증된 전통이나 관습에는 그만한 이유가 있으므로 존중해야 한다."},{"id":3,"axis":"change","reverse":true,"text":"급격한 변화보다는 예측 가능하고 안정적인 환경에서 가장 큰 편안함을 느낀다."},{"id":4,"axis":"change","reverse":false,"text":"기존의 틀을 깨는 파격적인 아이디어는 조직이나 사회에 활력을 불어넣는다."},{"id":5,"axis":"change","reverse":true,"text":"무언가를 바꿀 때는 충분한 시간을 두고 신중하게 점진적으로 진행해야 한다."},{"id":6,"axis":"community","reverse":false,"text":"개인의 이익이 조금 줄어들더라도 내가 속한 공동체 전체가 잘되는 것이 더 중요하다."},{"id":7,"axis":"community","reverse":false,"text":"주변에 어려움을 겪는 사람이 있다면, 나와 직접적인 관련이 없어도 돕는 것이 도리다."},{"id":8,"axis":"community","reverse":true,"text":"성공과 실패의 책임은 결국 환경이 아니라 개인의 선택과 노력에 달려 있다."},{"id":9,"axis":"community","reverse":false,"text":"혼자서 모든 것을 해결하기보다 서로 의지하고 협력할 때 더 큰 시너지가 난다."},{"id":10,"axis":"community","reverse":true,"text":"각자 자신의 일만 철저히 잘 해낸다면 공동체의 문제는 자연스럽게 해결된다."},{"id":11,"axis":"flex","reverse":true,"text":"예외를 두기 시작하면 질서가 무너지므로, 정해진 규칙은 누구에게나 엄격히 적용되어야 한다."},{"id":12,"axis":"flex","reverse":false,"text":"규칙은 사람을 돕기 위해 존재하는 것이므로, 상황에 따라 유연하게 적용할 수 있어야 한다."},{"id":13,"axis":"flex","reverse":false,"text":"상하 관계가 엄격한 곳보다는 자유롭게 의견을 주고받는 수평적인 분위기가 좋다."},{"id":14,"axis":"flex","reverse":true,"text":"리더는 구성원들을 강력하게 이끌고 명확한 방향을 제시할 수 있어야 한다."},{"id":15,"axis":"flex","reverse":false,"text":"통제나 감시가 많을수록 창의성과 자발성이 떨어진다고 생각한다."},{"id":16,"axis":"care","reverse":true,"text":"공정한 경쟁을 통해 더 많은 성과를 낸 사람이 더 큰 보상을 받는 것이 당연하다."},{"id":17,"axis":"care","reverse":false,"text":"출발선이 다른 사람들을 위해 규칙을 조정하거나 추가적인 기회를 주는 것이 진정한 공정이다."},{"id":18,"axis":"care","reverse":true,"text":"팀에서 기여도가 낮은 사람에게 똑같은 보상이 돌아가는 것은 불공평하다."},{"id":19,"axis":"care","reverse":true,"text":"한정된 자원을 나눌 때는 필요에 따라 나누기보다 기여도에 따라 나누는 것이 합리적이다."},{"id":20,"axis":"care","reverse":false,"text":"모두가 함께 웃을 수 있다면, 최고의 성과를 내는 것보다 뒤처지는 사람이 없도록 챙기는 것이 우선이다."}],"SCALE_OPTIONS":[{"value":1,"label":"전혀 그렇지 않다"},{"value":2,"label":"그렇지 않다"},{"value":3,"label":"보통이다"},{"value":4,"label":"그렇다"},{"value":5,"label":"매우 그렇다"}],"RESULT_TIERS":[{"min":20,"max":31,"title":"극보수","badgeClass":"tier-rose","desc":"전통, 질서, 엄격한 규칙과 개인의 책임을 최우선으로 둡니다. 급격한 변화에 매우 신중하며 능력과 성과에 따른 철저한 차등 보상을 지지합니다."},{"min":32,"max":43,"title":"보수","badgeClass":"tier-orange","desc":"검증된 방식과 안정적인 환경을 선호합니다. 명확한 위계와 공정한 경쟁을 중시하며, 개인의 노력과 자율적인 성취를 높이 평가합니다."},{"min":44,"max":54,"title":"중도보수","badgeClass":"tier-amber","desc":"기본적으로 안정과 질서, 성과주의를 바탕으로 두되, 상황에 따라 점진적인 변화나 최소한의 배려를 수용하는 실용적인 태도를 보입니다."},{"min":55,"max":65,"title":"중도","badgeClass":"tier-slate","desc":"어느 한쪽의 가치에 치우치지 않고 사안별로 유연하게 판단합니다. 변화와 안정, 경쟁과 배려 사이의 균형점을 찾는 데 집중합니다."},{"min":66,"max":76,"title":"중도진보","badgeClass":"tier-teal","desc":"수평적인 소통과 유연한 규칙 적용을 선호합니다. 경쟁의 필요성은 인정하되, 약자 배려와 공동체의 연대가 함께 가야 한다고 생각합니다."},{"min":77,"max":88,"title":"진보","badgeClass":"tier-sky","desc":"기존의 틀을 깨는 혁신과 변화를 긍정적으로 봅니다. 결과의 효율보다 과정의 형평성과 사회적 연대, 수평적 자유를 강하게 중시합니다."},{"min":89,"max":100,"title":"극진보","badgeClass":"tier-blue","desc":"기존 질서와 관습의 과감한 변혁을 추구합니다. 개인의 성과보다 공동체 전체의 평등과 약자 보호, 철저한 수평적 구조를 최우선 가치로 삼습니다."}]},"test2":{"CATEGORIES":[{"id":"economy","name":"경제·시장","leftLabel":"시장 자율 (보수)","rightLabel":"정부 개입 (진보)"},{"id":"welfare","name":"복지·노동","leftLabel":"효율·유연 (보수)","rightLabel":"복지·보호 (진보)"},{"id":"society","name":"사회·제도","leftLabel":"전통·질서 (보수)","rightLabel":"개혁·다양성 (진보)"},{"id":"diplomacy","name":"외교·안보","leftLabel":"동맹·억제 (보수)","rightLabel":"대화·협력 (진보)"}],"QUESTION_BANK":[{"category":"economy","dir":-1,"text":"기업 활동에 대한 정부 규제를 대폭 완화해야 경제가 활력을 되찾는다."},{"category":"economy","dir":1,"text":"소득 격차를 줄이기 위해 고소득층과 대기업에 대한 세율을 더 높여야 한다."},{"category":"economy","dir":-1,"text":"법인세 인하는 기업 투자를 유도하고 일자리를 늘리는 데 효과적이다."},{"category":"economy","dir":1,"text":"전기·수도·철도 등 필수 공공서비스는 민영화하지 않고 국가가 직접 운영해야 한다."},{"category":"economy","dir":-1,"text":"부동산 시장은 정부의 인위적 규제보다 시장의 수요와 공급에 맡기는 것이 바람직하다."},{"category":"economy","dir":1,"text":"독과점과 불공정 거래를 막기 위해 정부의 시장 감시와 규제를 강화해야 한다."},{"category":"economy","dir":-1,"text":"정부 재정 건전성을 지키기 위해 복지나 공공 지출을 보수적으로 관리해야 한다."},{"category":"economy","dir":1,"text":"경기 침체기에는 국가 부채가 늘어나더라도 정부가 적극적으로 재정을 투입해야 한다."},{"category":"economy","dir":-1,"text":"상속세와 증여세 부담을 낮춰 자산의 자유로운 이전과 기업 승계를 지원해야 한다."},{"category":"economy","dir":1,"text":"부의 대물림을 완화하기 위해 상속·증여세와 부동산 보유세를 강화해야 한다."},{"category":"welfare","dir":1,"text":"복지는 취약계층 선별 지원보다 모든 국민에게 보편적으로 확대되는 것이 바람직하다."},{"category":"welfare","dir":-1,"text":"과도한 복지 확대는 근로 의욕을 떨어뜨리고 국가 재정에 부담을 준다."},{"category":"welfare","dir":1,"text":"노동자의 삶의 질을 위해 최저임금은 물가 상승률 이상으로 꾸준히 인상되어야 한다."},{"category":"welfare","dir":-1,"text":"기업 경쟁력을 위해 해고와 근로시간 규제를 완화하는 노동 유연화가 필요하다."},{"category":"welfare","dir":1,"text":"비정규직 비율을 줄이고 동일 노동에 대해서는 동일 임금을 법으로 강제해야 한다."},{"category":"welfare","dir":-1,"text":"노동조합의 과도한 파업과 집단행동은 법과 원칙에 따라 엄격히 제한되어야 한다."},{"category":"welfare","dir":1,"text":"의료·돌봄·보육 분야는 민간 시장보다 국가의 공공 책임을 대폭 늘려야 한다."},{"category":"welfare","dir":-1,"text":"복지 혜택은 정말 도움이 필요한 저소득층에 집중하는 선별 복지가 합리적이다."},{"category":"welfare","dir":1,"text":"노동시간 단축(주 4일제 등)을 제도적으로 적극 추진해 일과 삶의 균형을 높여야 한다."},{"category":"welfare","dir":-1,"text":"임금과 근로 조건은 정부 개입보다 노사 간 자율적인 시장 합의에 맡겨야 한다."},{"category":"society","dir":-1,"text":"강력 범죄 예방과 사회 질서 유지를 위해 처벌 수위를 지금보다 훨씬 높여야 한다."},{"category":"society","dir":1,"text":"성소수자·이주민 등 사회적 소수자의 권리를 보호하는 차별금지 제도가 필요하다."},{"category":"society","dir":-1,"text":"전통적인 가족 가치관과 사회 윤리를 유지하는 것이 공동체 안정에 중요하다."},{"category":"society","dir":1,"text":"기후 위기 대응을 위해 경제적 비용이 들더라도 탄소 중립 규제를 강하게 추진해야 한다."},{"category":"society","dir":-1,"text":"표현의 자유보다 공공의 질서와 국가 안보를 해치는 행위에 대한 통제가 우선이다."},{"category":"society","dir":1,"text":"권력 기관(검찰·경찰 등)의 권한은 분산하고 시민 통제를 강화하는 방향으로 개혁해야 한다."},{"category":"society","dir":-1,"text":"대학 입시와 채용에서는 사회적 배려보다 철저한 성적과 능력 중심의 경쟁이 공정하다."},{"category":"society","dir":1,"text":"지역·계층 간 격차를 줄이기 위해 교육과 채용에서 균형 선발 제도를 확대해야 한다."},{"category":"society","dir":-1,"text":"에너지 안보와 산업 경쟁력을 위해 원자력 발전 비중을 적극적으로 확대해야 한다."},{"category":"society","dir":1,"text":"안전과 환경 보호를 위해 원전 의존도를 낮추고 재생에너지 중심으로 전환해야 한다."},{"category":"diplomacy","dir":-1,"text":"한미 동맹을 최우선 축으로 삼고 군사 협력을 더욱 공고히 해야 한다."},{"category":"diplomacy","dir":1,"text":"특정 강대국에 치우치기보다 주변국 모두와 균형 잡힌 실리 외교를 펼쳐야 한다."},{"category":"diplomacy","dir":-1,"text":"대북 정책은 유화적 지원보다 강력한 제재와 군사적 억제력을 우선해야 한다."},{"category":"diplomacy","dir":1,"text":"한반도 평화를 위해 남북 간 대화 채널을 복원하고 인도적·경제적 교류를 확대해야 한다."},{"category":"diplomacy","dir":-1,"text":"국가 안보를 위해 국방 예산을 대폭 증액하고 첨단 무기 체계를 강화해야 한다."},{"category":"diplomacy","dir":1,"text":"군비 경쟁을 완화하고 국제기구 및 다자 외교를 통해 평화적 해결을 모색해야 한다."},{"category":"diplomacy","dir":-1,"text":"과거사 문제와 별개로 안보·경제 협력을 위해 한일 관계를 적극적으로 개선해야 한다."},{"category":"diplomacy","dir":1,"text":"외교 관계 개선에 앞서 역사적 책임과 주권 문제에 대해 원칙적이고 당당한 입장을 지켜야 한다."},{"category":"diplomacy","dir":-1,"text":"안보 위협에 대비해 국제 정세 변화에 맞춘 강력한 동맹 중심의 억지 전략이 필수적이다."},{"category":"diplomacy","dir":1,"text":"전시 작전통제권 환수 등 자주국방 역량을 키워 외교·안보의 자율성을 높여야 한다."}],"SCALE_OPTIONS":[{"value":1,"label":"전혀 동의하지 않는다"},{"value":2,"label":"동의하지 않는다"},{"value":3,"label":"보통이다 / 중립"},{"value":4,"label":"동의한다"},{"value":5,"label":"매우 동의한다"}],"RESULT_TIERS":[{"min":20,"max":31,"name":"극보수","bg":"#fef2f2","color":"#b91c1c","desc":"시장의 완전한 자율성과 작은 정부, 엄격한 법질서와 강력한 동맹 안보를 최우선으로 여깁니다. 규제 완화와 능력 중심의 경쟁 체제를 강하게 지지하는 성향입니다."},{"min":32,"max":43,"name":"보수","bg":"#fff1f2","color":"#dc2626","desc":"자유시장 경제와 재정 건전성, 선별적 복지 및 전통적 사회 질서를 중시합니다. 급격한 제도 변화보다 검증된 체계와 안보 억제력을 선호합니다."},{"min":44,"max":54,"name":"중도보수","bg":"#fff7ed","color":"#ea580c","desc":"기본적으로 시장 원리와 안보·질서를 바탕으로 두되, 필요한 영역에서는 합리적인 보완 정책과 점진적 개선을 수용하는 실용적 보수 성향입니다."},{"min":55,"max":65,"name":"중도","bg":"#ecfdf5","color":"#059669","desc":"이념이나 진영보다 사안별 현실성과 균형을 중시합니다. 성장과 분배, 안보와 대화, 질서와 자유 사이에서 상황에 맞는 실용적 해법을 찾습니다."},{"min":66,"max":76,"name":"중도진보","bg":"#f0f9ff","color":"#0284c7","desc":"시장 경제의 틀을 인정하면서도 공정한 분배, 사회 안전망 확충, 권력 견제와 다자 외교의 균형을 중시하는 온건한 개혁 성향입니다."},{"min":77,"max":88,"name":"진보","bg":"#eff6ff","color":"#2563eb","desc":"적극적인 정부 역할을 통한 불평등 해소, 보편적 복지, 노동권 보호, 사회적 다양성과 평화 중심 외교를 강하게 지지하는 성향입니다."},{"min":89,"max":100,"name":"극진보","bg":"#eef2ff","color":"#1e3a8a","desc":"구조적 불평등 해소를 위한 강력한 재분배와 공공성 확대, 과감한 사회·제도 개혁, 자주적 평화 외교를 최우선 가치로 삼는 성향입니다."}]},"test3":{"CATEGORIES":[{"id":"economy","name":"경제·조세·부동산"},{"id":"welfare","name":"복지·노동·민생"},{"id":"politics","name":"정치·사법·사회"},{"id":"diplomacy","name":"외교·안보·통일"}],"QUESTION_BANK":[{"category":"economy","party":"ppp","text":"기업 투자 유도와 글로벌 경쟁력 강화를 위해 법인세 최고세율을 인하해야 한다."},{"category":"economy","party":"ppp","text":"이중과세 논란이 있는 종합부동산세는 폐지하거나 대폭 완화하는 것이 바람직하다."},{"category":"economy","party":"ppp","text":"국내 주식시장 침체를 막고 개인 투자자를 보호하기 위해 금융투자소득세(금투세)는 폐지해야 한다."},{"category":"economy","party":"ppp","text":"과도한 상속세 최고세율을 낮추고 기업 승계 부담을 덜어주는 방향으로 세제를 개편해야 한다."},{"category":"economy","party":"ppp","text":"주택 공급을 늘리기 위해 재건축·재개발 안전진단 등 정비사업 규제를 대폭 완화해야 한다."},{"category":"economy","party":"ppp","text":"부동산 시장 안정은 공공 주도보다 민간 건설사의 자율적인 공급 확대를 통해 이뤄야 한다."},{"category":"economy","party":"ppp","text":"미래 세대의 빚 부담을 줄이기 위해 국가 채무 비율을 제한하는 재정준칙을 법제화해야 한다."},{"category":"economy","party":"ppp","text":"에너지 안보와 반도체 등 첨단산업 전력 확보를 위해 원자력 발전소 건설과 원전 생태계를 적극 확대해야 한다."},{"category":"economy","party":"ppp","text":"가상자산(암호화폐) 시장의 위축을 막기 위해 과세 시행을 유예하거나 공제 한도를 높여야 한다."},{"category":"economy","party":"ppp","text":"소비자 편익과 유통 산업 발전을 위해 대형마트 의무휴업 규제를 평일로 전환하거나 완화해야 한다."},{"category":"economy","party":"dpk","text":"고물가와 내수 침체 극복을 위해 전 국민 민생회복지원금 등 보편적 현금성 지원을 확대해야 한다."},{"category":"economy","party":"dpk","text":"골목상권과 지역 경제를 살리기 위해 지역화폐(지역사랑상품권) 발행에 대한 국비 지원을 대폭 늘려야 한다."},{"category":"economy","party":"dpk","text":"대기업과 초부자 중심의 감세 정책을 철회하고, 소득과 자산에 비례한 조세 형평성을 강화해야 한다."},{"category":"economy","party":"dpk","text":"주거 안정을 위해 민간 분양보다 공공임대주택과 장기거주 가능한 기본주택 공급을 대폭 늘려야 한다."},{"category":"economy","party":"dpk","text":"전세사기 피해자들의 신속한 일상 회복을 위해 국가가 먼저 보증금을 구제하고 추후 회수하는 방안을 도입해야 한다."},{"category":"economy","party":"dpk","text":"고금리·고유가 상황에서 막대한 초과 이익을 얻은 은행과 정유사 등에 사회적 기여(횡재세 등)를 요구해야 한다."},{"category":"economy","party":"dpk","text":"수출 기업의 RE100 대응과 기후 위기 극복을 위해 원전보다 태양광·풍력 등 재생에너지 비중을 빠르게 높여야 한다."},{"category":"economy","party":"dpk","text":"경기 침체기에는 긴축보다 국가가 적극적으로 재정을 투입하는 확장 재정으로 내수를 살려야 한다."},{"category":"economy","party":"dpk","text":"전통시장과 소상공인 보호를 위해 대형마트 의무휴업일 지정 등 유통 규제는 유지·보완되어야 한다."},{"category":"economy","party":"dpk","text":"자영업자와 서민의 가계부채 위기를 해결하기 위해 저금리 대환대출과 채무 조정·탕감 정책을 적극 추진해야 한다."},{"category":"welfare","party":"ppp","text":"산업 현장 특성에 맞춰 주 52시간 근로시간 제도를 유연하게 적용하고 노사 선택권을 넓혀야 한다."},{"category":"welfare","party":"ppp","text":"노동조합의 회계 투명성을 법으로 강제하고, 불법 파업과 채용 비리에 대해 엄정하게 대응해야 한다."},{"category":"welfare","party":"ppp","text":"영세 중소기업의 경영 부담을 고려해 중대재해처벌법의 적용 유예나 처벌 조항 보완이 필요하다."},{"category":"welfare","party":"ppp","text":"기업의 파업 피해와 경영 위축을 초래할 수 있는 노조법 개정(이른바 노란봉투법)에는 반대한다."},{"category":"welfare","party":"ppp","text":"한정된 예산을 효율적으로 쓰기 위해 전 국민 보편 복지보다 취약계층에 집중하는 선별적 약자 복지가 옳다."},{"category":"welfare","party":"ppp","text":"국민연금 개혁은 당장의 수령액 인상보다 기금 고갈 방지와 미래 세대 부담 완화를 위한 구조개혁이 우선이다."},{"category":"welfare","party":"ppp","text":"필수의료와 지역의료 붕괴를 막기 위해 의과대학 입학 정원을 과감하게 확대하는 의료개혁을 추진해야 한다."},{"category":"welfare","party":"ppp","text":"맞벌이 가정의 돌봄 공백을 줄이기 위해 초등학교 방과 후 통합 돌봄(늘봄학교)을 전면 확대해야 한다."},{"category":"welfare","party":"ppp","text":"교육의 다양성과 학생 선택권을 보장하기 위해 자율형사립고(자사고)와 외국어고 등을 유지해야 한다."},{"category":"welfare","party":"ppp","text":"농업 분야는 쌀 의무 매입 같은 직접 개입보다 스마트팜 육성과 전략작물 직불제 등 시장 친화적 지원이 바람직하다."},{"category":"welfare","party":"dpk","text":"하청노동자의 원청 교섭권을 보장하고 파업에 대한 과도한 손해배상 청구를 제한하는 노란봉투법을 도입해야 한다."},{"category":"welfare","party":"dpk","text":"노동자의 삶의 질 향상과 저출생 해결을 위해 주 4.5일제와 주 4일제 도입을 제도적으로 추진해야 한다."},{"category":"welfare","party":"dpk","text":"플랫폼 종사자와 특수고용직, 5인 미만 사업장 노동자까지 근로기준법 보호 범위를 전면 확대해야 한다."},{"category":"welfare","party":"dpk","text":"가계 부담이 큰 요양병원 등의 간병비에 건강보험을 적용해 국가의 돌봄 책임을 대폭 높여야 한다."},{"category":"welfare","party":"dpk","text":"국민연금 개혁은 노인 빈곤 해소를 위해 보험료율 인상과 함께 소득대체율(받는 돈)도 함께 높여야 한다."},{"category":"welfare","party":"dpk","text":"지역 의료 공백을 근본적으로 해소하기 위해 공공의대 설립과 일정 기간 지역 근무를 의무화하는 지역의사제를 도입해야 한다."},{"category":"welfare","party":"dpk","text":"저출생 극복을 위해 아동수당 지급 대상을 만 18세까지 확대하고 보편적인 출생기본소득 개념을 도입해야 한다."},{"category":"welfare","party":"dpk","text":"정규직과 비정규직 간의 임금 격차를 줄이기 위해 동일 가치 노동·동일 임금 원칙을 법제화해야 한다."},{"category":"welfare","party":"dpk","text":"농가 소득 안정과 식량 안보를 위해 쌀값이 일정 수준 이하로 떨어지면 정부가 초과 생산량을 매입하는 양곡관리법 개정이 필요하다."},{"category":"welfare","party":"dpk","text":"청년과 서민의 생활비 부담을 덜기 위해 대중교통 통합 정기권 지원과 통신비 세액공제 등 보편적 민생 지원을 늘려야 한다."},{"category":"politics","party":"ppp","text":"정치 개혁을 위해 국회의원의 불체포특권을 포기하고 세비 삭감 등 특권 내려놓기를 실천해야 한다."},{"category":"politics","party":"ppp","text":"부패·경제 범죄 등 중대 범죄 대응 역량이 약화되지 않도록 검찰의 직접 수사 기능은 유지·보완되어야 한다."},{"category":"politics","party":"ppp","text":"공영방송의 정치적 편향성을 바로잡기 위해 특정 단체의 이사 추천 비중을 늘리는 방송법 개정에는 신중해야 한다."},{"category":"politics","party":"ppp","text":"흉악해지는 소년범죄를 예방하고 피해자를 보호하기 위해 촉법소년 연령을 하향하고 강력범죄 처벌을 강화해야 한다."},{"category":"politics","party":"ppp","text":"시대 변화에 맞춰 여성가족부를 폐지하고 가족·청소년·인구 정책을 통합 관리하는 방향으로 정부 조직을 개편해야 한다."},{"category":"politics","party":"ppp","text":"포괄적 차별금지법은 종교·표현의 자유 침해 등 사회적 갈등 우려가 크므로 충분한 국민적 합의가 선행되어야 한다."},{"category":"politics","party":"ppp","text":"고위공직자범죄수사처(공수처)는 수사 역량과 실효성에 한계가 드러난 만큼 전면 재검토하거나 개편해야 한다."},{"category":"politics","party":"ppp","text":"간첩 및 국가안보 위해 세력에 대한 전문적 대응을 위해 국가정보원의 대공수사권을 유지하거나 보완해야 한다."},{"category":"politics","party":"ppp","text":"특정 정당에 유리한 정치적 특검 남발은 사법 시스템의 신뢰를 흔들므로 엄격한 합의와 요건 아래 추진되어야 한다."},{"category":"politics","party":"ppp","text":"사법부 판단과 수사 절차에 대한 정치권의 압박을 중단하고, 법치주의 원칙을 엄격히 존중해야 한다."},{"category":"politics","party":"dpk","text":"검찰 권력의 남용을 막기 위해 수사권과 기소권을 완전히 분리하는 검찰개혁(중대범죄수사청 설치 등)을 완수해야 한다."},{"category":"politics","party":"dpk","text":"정권이 바뀔 때마다 공영방송이 장악되는 문제를 막기 위해 이사 추천 권한을 분산하는 방송3법 개정이 필요하다."},{"category":"politics","party":"dpk","text":"권력 핵심부가 연루된 의혹에 대해서는 기존 수사기관에 맡기지 않고 독립적인 특별검사(특검)를 적극 도입해야 한다."},{"category":"politics","party":"dpk","text":"대통령의 법률안 거부권(재의요구권) 남용을 견제하고 입법부인 국회의 감시·통제 권한을 강화해야 한다."},{"category":"politics","party":"dpk","text":"사법 신뢰를 높이고 재판 지연을 해소하기 위해 대법관 증원 등 사법부 개혁과 민주적 통제 논의가 필요하다."},{"category":"politics","party":"dpk","text":"구조적 성차별 해소와 젠더 폭력 대응을 위해 여성·성평등 전담 부처의 기능과 위상을 오히려 강화해야 한다."},{"category":"politics","party":"dpk","text":"기후 위기에 적극 대응하기 위해 탄소 감축 목표를 대폭 상향하고 친환경 산업 전환을 법적으로 강하게 추진해야 한다."},{"category":"politics","party":"dpk","text":"권력 기관의 언론 통제와 비판 보도에 대한 과도한 제재를 막고 언론의 자유와 독립성을 철저히 보장해야 한다."},{"category":"politics","party":"dpk","text":"수도권 일극 체제를 해소하기 위해 공공기관 2차 지방 이전과 지방자치단체의 재정·입법 권한을 대폭 확대해야 한다."},{"category":"politics","party":"dpk","text":"행정부의 독주를 막기 위해 국회의 국정조사, 청문회, 예산 심의 권한을 지금보다 더 실질적으로 강화해야 한다."},{"category":"diplomacy","party":"ppp","text":"북핵 위협에 맞서 한미동맹을 최우선 축으로 삼고 핵협의그룹(NCG) 등 미국의 확장억제력을 공고히 해야 한다."},{"category":"diplomacy","party":"ppp","text":"인도·태평양 지역의 안보와 공급망 안정을 위해 한미일 3국 간 군사·경제 협력을 대폭 확대해야 한다."},{"category":"diplomacy","party":"ppp","text":"대북 정책은 일방적 유화책보다 강력한 억지력을 바탕으로 한 '힘에 의한 평화'와 비핵화 원칙을 지켜야 한다."},{"category":"diplomacy","party":"ppp","text":"북한의 지속적인 군사 도발과 합의 위반이 이어진다면 9·19 남북군사합의 효력 정지 등 단호한 상응 조치를 취해야 한다."},{"category":"diplomacy","party":"ppp","text":"안보와 경제 협력을 위해 과거사 문제에 매몰되기보다 미래지향적인 한일관계 개선과 셔틀외교 복원이 필요하다."},{"category":"diplomacy","party":"ppp","text":"북한의 미사일 위협을 압도하기 위해 한국형 3축 체계 조기 구축과 첨단 국방력 강화를 최우선으로 추진해야 한다."},{"category":"diplomacy","party":"ppp","text":"북한 주민의 인권 개선과 납북자·국군포로 문제 해결을 위해 국제사회와 적극적인 공조를 펼쳐야 한다."},{"category":"diplomacy","party":"ppp","text":"자유·민주주의·인권 등 보편적 가치를 공유하는 국가들과의 연대를 중심으로 글로벌 중추국가 외교를 전개해야 한다."},{"category":"diplomacy","party":"ppp","text":"안보 태세 확립을 위해 축소되었던 한미 연합군사훈련을 정상화하고 실전적인 야외 기동훈련을 확대해야 한다."},{"category":"diplomacy","party":"ppp","text":"중국의 반발에 흔들리지 않고 사드(THAAD) 등 자국 안보를 위한 미사일 방어체계는 주권적 차원에서 정상 운용해야 한다."},{"category":"diplomacy","party":"dpk","text":"특정 강대국에 편중된 이념 외교보다 경제와 국익을 최우선으로 하는 실용·균형 외교를 펼쳐야 한다."},{"category":"diplomacy","party":"dpk","text":"한반도 전쟁 위기를 막기 위해 강경 대응 일변도에서 벗어나 남북 간 대화 채널을 조속히 복원해야 한다."},{"category":"diplomacy","party":"dpk","text":"접경지역 주민의 안전과 우발적 군사 충돌 방지를 위해 대북 전단 살포를 규제하고 긴장 완화 조치를 취해야 한다."},{"category":"diplomacy","party":"dpk","text":"한반도의 군사적 충돌을 막는 안전핀 역할을 했던 9·19 남북군사합의의 정신을 존중하고 복원을 모색해야 한다."},{"category":"diplomacy","party":"dpk","text":"한일관계 개선은 일본의 강제동원 배상, 독도 영유권, 후쿠시마 오염수 문제 등 역사적·주권적 원칙을 지키는 선에서 이뤄져야 한다."},{"category":"diplomacy","party":"dpk","text":"최대 교역국 중 하나인 중국 및 러시아와의 외교 갈등을 최소화하고 안정적인 경제·외교 관계를 관리해야 한다."},{"category":"diplomacy","party":"dpk","text":"군사 주권 확립과 자주국방 역량 강화를 위해 전시작전통제권(전작권)의 조속한 환수를 추진해야 한다."},{"category":"diplomacy","party":"dpk","text":"동북아 신냉전 구도에 휘말리지 않도록 한미일 안보 협력이 사실상의 군사동맹화로 흐르는 것은 신중히 경계해야 한다."},{"category":"diplomacy","party":"dpk","text":"제재와 압박만으로는 비핵화에 한계가 있으므로 인도적 지원과 남북 교류 협력을 병행하는 평화 프로세스를 재개해야 한다."},{"category":"diplomacy","party":"dpk","text":"군비 경쟁을 부추기는 강대강 대치보다 주변국을 포함한 다자 외교와 평화 협상을 통해 한반도 안보를 관리해야 한다."}],"SCALE_OPTIONS":[{"value":1,"label":"전혀 동의하지 않는다"},{"value":2,"label":"동의하지 않는다"},{"value":3,"label":"보통이다 / 중립"},{"value":4,"label":"동의한다"},{"value":5,"label":"매우 동의한다"}],"RESULT_TIERS":[{"min":20,"max":31,"name":"강한 국민의힘 성향","bg":"#fef2f2","color":"#b91c1c","desc":"시장 자율과 감세, 선별 복지, 법치·질서, 한미동맹 중심의 강력한 안보 등 국민의힘의 핵심 정책 기조와 매우 높은 일치도를 보입니다."},{"min":32,"max":43,"name":"국민의힘 성향","bg":"#fff1f2","color":"#e61e2b","desc":"전반적으로 민간 주도 성장, 재정 건전성, 노동 유연화 및 동맹 중심 외교 등 국민의힘이 추진해 온 정책 방향에 더 공감하는 편입니다."},{"min":44,"max":54,"name":"중도 (국민의힘 근소 우세)","bg":"#fff7ed","color":"#ea580c","desc":"양당의 정책을 실용적으로 선택하는 중도 성향이나, 경제·안보·제도 등의 영역에서 국민의힘 쪽 주장에 조금 더 무게를 두었습니다."},{"min":55,"max":65,"name":"균형 중도","bg":"#ecfdf5","color":"#059669","desc":"특정 정당의 기조에 치우치지 않고 사안별로 국민의힘과 더불어민주당의 주장을 고르게 선택했습니다. 진영보다 정책 자체를 중시하는 성향입니다."},{"min":66,"max":76,"name":"중도 (더불어민주당 근소 우세)","bg":"#f0f9ff","color":"#0284c7","desc":"양당의 정책을 유연하게 바라보는 중도 성향이나, 복지·민생·개혁·실용 외교 등의 영역에서 더불어민주당 쪽 주장에 조금 더 공감했습니다."},{"min":77,"max":88,"name":"더불어민주당 성향","bg":"#eff6ff","color":"#004ea2","desc":"전반적으로 보편적 민생 지원, 노동권 강화, 권력기관 개혁, 균형·평화 외교 등 더불어민주당이 강조해 온 정책 방향과 높은 일치도를 보입니다."},{"min":89,"max":100,"name":"강한 더불어민주당 성향","bg":"#eef2ff","color":"#1e3a8a","desc":"적극적 재정과 공공성 확대, 노동·복지 보호, 검찰·언론 개혁, 남북 대화와 실용 외교 등 더불어민주당의 핵심 정책 기조에 강하게 공감합니다."}]},"test0":{"SCALE_OPTIONS":[{"value":1,"label":"전혀 동의하지 않는다"},{"value":2,"label":"동의하지 않는다"},{"value":3,"label":"보통이다 / 중립"},{"value":4,"label":"동의한다"},{"value":5,"label":"매우 동의한다"}],"IDEOLOGY_TIERS":[{"min":20,"max":31,"name":"극보수","bg":"#fef2f2","color":"#b91c1c","desc":"전통·질서·시장 자율과 개인의 책임을 최우선 가치로 두며, 급격한 변화보다 검증된 체계와 명확한 기준을 강하게 지지합니다."},{"min":32,"max":43,"name":"보수","bg":"#fff1f2","color":"#dc2626","desc":"안정적인 환경, 공정한 경쟁, 재정 건전성과 법질서를 중시하며 점진적이고 신중한 변화를 선호합니다."},{"min":44,"max":54,"name":"중도보수","bg":"#fff7ed","color":"#ea580c","desc":"기본적으로 안정·질서·시장 원리를 바탕으로 두되, 필요한 영역에서는 합리적인 보완과 배려를 수용하는 실용 성향입니다."},{"min":55,"max":65,"name":"중도","bg":"#ecfdf5","color":"#059669","desc":"한쪽 진영이나 가치에 치우치지 않고 사안별 현실성과 균형점을 찾는 유연한 실용주의 성향입니다."},{"min":66,"max":76,"name":"중도진보","bg":"#f0f9ff","color":"#0284c7","desc":"기존 틀의 장점을 인정하면서도 수평적 소통, 공정한 분배, 사회 안전망 확충과 유연한 개선을 중시합니다."},{"min":77,"max":88,"name":"진보","bg":"#eff6ff","color":"#2563eb","desc":"혁신과 변화, 공동체적 연대, 사회적 약자 보호와 공공성 확대를 강하게 지지하는 개혁 성향입니다."},{"min":89,"max":100,"name":"극진보","bg":"#eef2ff","color":"#1e3a8a","desc":"기존 관습과 구조의 과감한 변혁, 철저한 형평성과 평등, 강력한 공공 책임과 수평적 가치를 최우선으로 삼습니다."}],"PARTY_TIERS":[{"min":20,"max":31,"name":"강한 국민의힘 성향","bg":"#fef2f2","color":"#b91c1c","desc":"감세·규제 완화, 선별 복지, 법치·질서, 한미동맹 중심의 강력한 안보 등 국민의힘의 핵심 정책 기조와 매우 높은 일치도를 보입니다."},{"min":32,"max":43,"name":"국민의힘 성향","bg":"#fff1f2","color":"#e61e2b","desc":"민간 주도 성장, 재정 건전성, 노동 유연화 및 동맹 중심 외교 등 국민의힘이 추진해 온 정책 방향에 더 공감하는 편입니다."},{"min":44,"max":54,"name":"중도 (국민의힘 근소 우세)","bg":"#fff7ed","color":"#ea580c","desc":"양당의 정책을 실용적으로 선택하는 중도 성향이나, 주요 현안에서 국민의힘 쪽 주장에 조금 더 무게를 두었습니다."},{"min":55,"max":65,"name":"균형 중도","bg":"#ecfdf5","color":"#059669","desc":"특정 정당의 기조에 치우치지 않고 사안별로 국민의힘과 더불어민주당의 주장을 고르게 선택했습니다."},{"min":66,"max":76,"name":"중도 (더불어민주당 근소 우세)","bg":"#f0f9ff","color":"#0284c7","desc":"양당의 정책을 유연하게 바라보는 중도 성향이나, 민생·개혁·실용 외교 등의 영역에서 더불어민주당 쪽 주장에 조금 더 공감했습니다."},{"min":77,"max":88,"name":"더불어민주당 성향","bg":"#eff6ff","color":"#004ea2","desc":"보편적 민생 지원, 노동권 강화, 권력기관 개혁, 균형·평화 외교 등 더불어민주당이 강조해 온 정책 방향과 높은 일치도를 보입니다."},{"min":89,"max":100,"name":"강한 더불어민주당 성향","bg":"#eef2ff","color":"#1e3a8a","desc":"적극적 재정과 공공성 확대, 노동·복지 보호, 검찰·언론 개혁, 남북 대화 등 더불어민주당의 핵심 정책 기조에 강하게 공감합니다."}],"TEST_META":{"values":{"title":"1. 일상 가치관 성향 (비정치)","categories":[{"id":"change","name":"변화 vs 안정","left":"안정·전통 (보수)","right":"변화·혁신 (진보)"},{"id":"community","name":"개인 vs 공동체","left":"개인·자율 (보수)","right":"공동체·연대 (진보)"},{"id":"flex","name":"규칙 vs 유연","left":"규칙·질서 (보수)","right":"유연·수평 (진보)"},{"id":"care","name":"성과 vs 배려","left":"성과·경쟁 (보수)","right":"배려·형평 (진보)"}]},"politics":{"title":"2. 일반 정치 성향 (4대 정책)","categories":[{"id":"economy","name":"경제·시장","left":"시장 자율 (보수)","right":"정부 개입 (진보)"},{"id":"welfare","name":"복지·노동","left":"효율·유연 (보수)","right":"복지·보호 (진보)"},{"id":"society","name":"사회·제도","left":"전통·질서 (보수)","right":"개혁·다양성 (진보)"},{"id":"diplomacy","name":"외교·안보","left":"동맹·억제 (보수)","right":"대화·협력 (진보)"}]},"party":{"title":"3. 정당 정책 적합도 (블라인드)","categories":[{"id":"economy","name":"경제·조세·부동산","left":"국민의힘","right":"더불어민주당"},{"id":"welfare","name":"복지·노동·민생","left":"국민의힘","right":"더불어민주당"},{"id":"politics","name":"정치·사법·사회","left":"국민의힘","right":"더불어민주당"},{"id":"diplomacy","name":"외교·안보·통일","left":"국민의힘","right":"더불어민주당"}]}},"VALUES_BANK":[{"test":"values","category":"change","dir":1,"text":"익숙한 방식이 잘 작동하더라도 더 나은 방법이 있다면 과감히 바꿔보는 편이다."},{"test":"values","category":"change","dir":-1,"text":"오랜 시간 검증된 전통이나 관습에는 그만한 이유가 있으므로 존중해야 한다."},{"test":"values","category":"change","dir":1,"text":"여행을 갈 때 미리 계획된 유명한 코스보다 즉흥적으로 새로운 곳을 탐험하는 것이 좋다."},{"test":"values","category":"change","dir":-1,"text":"급격한 변화보다는 예측 가능하고 안정적인 환경에서 가장 큰 편안함을 느낀다."},{"test":"values","category":"change","dir":1,"text":"낯선 문화나 새로운 유행을 접할 때 거부감보다 호기심이 먼저 든다."},{"test":"values","category":"change","dir":-1,"text":"물건을 살 때 최신 기능이 탑재된 신제품보다 오랫동안 검증된 스테디셀러를 선호한다."},{"test":"values","category":"change","dir":1,"text":"기존의 틀을 깨는 파격적인 아이디어는 조직이나 사회에 활력을 불어넣는다."},{"test":"values","category":"change","dir":-1,"text":"세상이 너무 빠르게 변하는 것 같아 때로는 과거의 방식이 그립다."},{"test":"values","category":"change","dir":1,"text":"실패할 위험이 있더라도 해보지 않은 일에 도전하는 것이 의미 있다고 생각한다."},{"test":"values","category":"change","dir":-1,"text":"무언가를 바꿀 때는 충분한 시간을 두고 신중하게 점진적으로 진행해야 한다."},{"test":"values","category":"community","dir":-1,"text":"팀 프로젝트에서 전체의 의견과 다르더라도 내 소신이 맞다면 끝까지 주장하는 편이다."},{"test":"values","category":"community","dir":1,"text":"개인의 이익이 조금 줄어들더라도 내가 속한 공동체 전체가 잘되는 것이 더 중요하다."},{"test":"values","category":"community","dir":-1,"text":"타인의 삶에 간섭하지 않는 대신, 나 역시 남의 시선을 신경 쓰지 않고 살고 싶다."},{"test":"values","category":"community","dir":1,"text":"주변에 어려움을 겪는 사람이 있다면, 나와 직접적인 관련이 없어도 돕는 것이 도리다."},{"test":"values","category":"community","dir":-1,"text":"성공과 실패의 책임은 결국 환경이 아니라 개인의 선택과 노력에 달려 있다."},{"test":"values","category":"community","dir":1,"text":"혼자서 모든 것을 해결하기보다 서로 의지하고 협력할 때 더 큰 시너지가 난다."},{"test":"values","category":"community","dir":-1,"text":"단체 활동에서 다수의 결정이라도 내 취향이나 원칙에 맞지 않으면 따르기 어렵다."},{"test":"values","category":"community","dir":1,"text":"소속감을 느끼고 주변 사람들과 조화롭게 지내는 것이 인생에서 매우 중요하다."},{"test":"values","category":"community","dir":-1,"text":"각자 자신의 일만 철저히 잘 해낸다면 공동체의 문제는 자연스럽게 해결된다."},{"test":"values","category":"community","dir":1,"text":"나만의 개성을 드러내기보다 상황에 맞게 주변 분위기에 맞추는 편이 편하다."},{"test":"values","category":"flex","dir":-1,"text":"예외를 두기 시작하면 질서가 무너지므로, 정해진 규칙은 누구에게나 엄격히 적용되어야 한다."},{"test":"values","category":"flex","dir":1,"text":"규칙은 사람을 돕기 위해 존재하는 것이므로, 상황에 따라 유연하게 적용할 수 있어야 한다."},{"test":"values","category":"flex","dir":-1,"text":"명확한 매뉴얼과 위계질서가 잡혀 있는 환경에서 업무 효율이 가장 높다."},{"test":"values","category":"flex","dir":1,"text":"상하 관계가 엄격한 곳보다는 자유롭게 의견을 주고받는 수평적인 분위기가 좋다."},{"test":"values","category":"flex","dir":-1,"text":"약속 시간이나 마감 기한을 어기는 것은 어떤 사정이 있더라도 용납하기 어렵다."},{"test":"values","category":"flex","dir":1,"text":"과정이 조금 자유롭거나 변칙적이더라도 결과만 좋다면 크게 문제 삼지 않는다."},{"test":"values","category":"flex","dir":-1,"text":"리더는 구성원들을 강력하게 이끌고 명확한 방향을 제시할 수 있어야 한다."},{"test":"values","category":"flex","dir":1,"text":"통제나 감시가 많을수록 창의성과 자발성이 떨어진다고 생각한다."},{"test":"values","category":"flex","dir":-1,"text":"공공장소에서 기본적인 예절과 질서를 지키지 않는 사람을 보면 크게 불쾌하다."},{"test":"values","category":"flex","dir":1,"text":"정해진 정답을 따르기보다 스스로 판단하고 해결책을 찾는 과정을 즐긴다."},{"test":"values","category":"care","dir":-1,"text":"공정한 경쟁을 통해 더 많은 성과를 낸 사람이 더 큰 보상을 받는 것이 당연하다."},{"test":"values","category":"care","dir":1,"text":"출발선이 다른 사람들을 위해 규칙을 조정하거나 추가적인 기회를 주는 것이 진정한 공정이다."},{"test":"values","category":"care","dir":-1,"text":"선의의 경쟁이 있어야 개인도 발전하고 전체의 수준도 높아진다."},{"test":"values","category":"care","dir":1,"text":"과도한 경쟁은 서로를 지치게 만들고 관계를 해치므로 지양해야 한다."},{"test":"values","category":"care","dir":-1,"text":"팀에서 기여도가 낮은 사람에게 똑같은 보상이 돌아가는 것은 불공평하다."},{"test":"values","category":"care","dir":1,"text":"실력이 다소 부족하더라도 노력하는 사람이나 어려운 처지의 사람을 배려해야 한다."},{"test":"values","category":"care","dir":-1,"text":"냉정하고 객관적인 평가가 결국 당사자의 성장에 더 도움이 된다."},{"test":"values","category":"care","dir":1,"text":"누군가 상처받을 수 있다면, 객관적인 사실이라도 부드럽게 돌려 말하는 것이 낫다."},{"test":"values","category":"care","dir":-1,"text":"한정된 자원을 나눌 때는 필요에 따라 나누기보다 기여도에 따라 나누는 것이 합리적이다."},{"test":"values","category":"care","dir":1,"text":"모두가 함께 웃을 수 있다면, 최고의 성과를 내는 것보다 뒤처지는 사람이 없도록 챙기는 것이 우선이다."}],"POLITICS_BANK":[{"test":"politics","category":"economy","dir":-1,"text":"기업 활동에 대한 정부 규제를 대폭 완화해야 경제가 활력을 되찾는다."},{"test":"politics","category":"economy","dir":1,"text":"소득 격차를 줄이기 위해 고소득층과 대기업에 대한 세율을 더 높여야 한다."},{"test":"politics","category":"economy","dir":-1,"text":"법인세 인하는 기업 투자를 유도하고 일자리를 늘리는 데 효과적이다."},{"test":"politics","category":"economy","dir":1,"text":"전기·수도·철도 등 필수 공공서비스는 민영화하지 않고 국가가 직접 운영해야 한다."},{"test":"politics","category":"economy","dir":-1,"text":"부동산 시장은 정부의 인위적 규제보다 시장의 수요와 공급에 맡기는 것이 바람직하다."},{"test":"politics","category":"economy","dir":1,"text":"독과점과 불공정 거래를 막기 위해 정부의 시장 감시와 규제를 강화해야 한다."},{"test":"politics","category":"economy","dir":-1,"text":"정부 재정 건전성을 지키기 위해 복지나 공공 지출을 보수적으로 관리해야 한다."},{"test":"politics","category":"economy","dir":1,"text":"경기 침체기에는 국가 부채가 늘어나더라도 정부가 적극적으로 재정을 투입해야 한다."},{"test":"politics","category":"economy","dir":-1,"text":"상속세와 증여세 부담을 낮춰 자산의 자유로운 이전과 기업 승계를 지원해야 한다."},{"test":"politics","category":"economy","dir":1,"text":"부의 대물림을 완화하기 위해 상속·증여세와 부동산 보유세를 강화해야 한다."},{"test":"politics","category":"welfare","dir":1,"text":"복지는 취약계층 선별 지원보다 모든 국민에게 보편적으로 확대되는 것이 바람직하다."},{"test":"politics","category":"welfare","dir":-1,"text":"과도한 복지 확대는 근로 의욕을 떨어뜨리고 국가 재정에 부담을 준다."},{"test":"politics","category":"welfare","dir":1,"text":"노동자의 삶의 질을 위해 최저임금은 물가 상승률 이상으로 꾸준히 인상되어야 한다."},{"test":"politics","category":"welfare","dir":-1,"text":"기업 경쟁력을 위해 해고와 근로시간 규제를 완화하는 노동 유연화가 필요하다."},{"test":"politics","category":"welfare","dir":1,"text":"비정규직 비율을 줄이고 동일 노동에 대해서는 동일 임금을 법으로 강제해야 한다."},{"test":"politics","category":"welfare","dir":-1,"text":"노동조합의 과도한 파업과 집단행동은 법과 원칙에 따라 엄격히 제한되어야 한다."},{"test":"politics","category":"welfare","dir":1,"text":"의료·돌봄·보육 분야는 민간 시장보다 국가의 공공 책임을 대폭 늘려야 한다."},{"test":"politics","category":"welfare","dir":-1,"text":"복지 혜택은 정말 도움이 필요한 저소득층에 집중하는 선별 복지가 합리적이다."},{"test":"politics","category":"welfare","dir":1,"text":"노동시간 단축(주 4일제 등)을 제도적으로 적극 추진해 일과 삶의 균형을 높여야 한다."},{"test":"politics","category":"welfare","dir":-1,"text":"임금과 근로 조건은 정부 개입보다 노사 간 자율적인 시장 합의에 맡겨야 한다."},{"test":"politics","category":"society","dir":-1,"text":"강력 범죄 예방과 사회 질서 유지를 위해 처벌 수위를 지금보다 훨씬 높여야 한다."},{"test":"politics","category":"society","dir":1,"text":"성소수자·이주민 등 사회적 소수자의 권리를 보호하는 차별금지 제도가 필요하다."},{"test":"politics","category":"society","dir":-1,"text":"전통적인 가족 가치관과 사회 윤리를 유지하는 것이 공동체 안정에 중요하다."},{"test":"politics","category":"society","dir":1,"text":"기후 위기 대응을 위해 경제적 비용이 들더라도 탄소 중립 규제를 강하게 추진해야 한다."},{"test":"politics","category":"society","dir":-1,"text":"표현의 자유보다 공공의 질서와 국가 안보를 해치는 행위에 대한 통제가 우선이다."},{"test":"politics","category":"society","dir":1,"text":"권력 기관(검찰·경찰 등)의 권한은 분산하고 시민 통제를 강화하는 방향으로 개혁해야 한다."},{"test":"politics","category":"society","dir":-1,"text":"대학 입시와 채용에서는 사회적 배려보다 철저한 성적과 능력 중심의 경쟁이 공정하다."},{"test":"politics","category":"society","dir":1,"text":"지역·계층 간 격차를 줄이기 위해 교육과 채용에서 균형 선발 제도를 확대해야 한다."},{"test":"politics","category":"society","dir":-1,"text":"에너지 안보와 산업 경쟁력을 위해 원자력 발전 비중을 적극적으로 확대해야 한다."},{"test":"politics","category":"society","dir":1,"text":"안전과 환경 보호를 위해 원전 의존도를 낮추고 재생에너지 중심으로 전환해야 한다."},{"test":"politics","category":"diplomacy","dir":-1,"text":"한미 동맹을 최우선 축으로 삼고 군사 협력을 더욱 공고히 해야 한다."},{"test":"politics","category":"diplomacy","dir":1,"text":"특정 강대국에 치우치기보다 주변국 모두와 균형 잡힌 실리 외교를 펼쳐야 한다."},{"test":"politics","category":"diplomacy","dir":-1,"text":"대북 정책은 유화적 지원보다 강력한 제재와 군사적 억제력을 우선해야 한다."},{"test":"politics","category":"diplomacy","dir":1,"text":"한반도 평화를 위해 남북 간 대화 채널을 복원하고 인도적·경제적 교류를 확대해야 한다."},{"test":"politics","category":"diplomacy","dir":-1,"text":"국가 안보를 위해 국방 예산을 대폭 증액하고 첨단 무기 체계를 강화해야 한다."},{"test":"politics","category":"diplomacy","dir":1,"text":"군비 경쟁을 완화하고 국제기구 및 다자 외교를 통해 평화적 해결을 모색해야 한다."},{"test":"politics","category":"diplomacy","dir":-1,"text":"과거사 문제와 별개로 안보·경제 협력을 위해 한일 관계를 적극적으로 개선해야 한다."},{"test":"politics","category":"diplomacy","dir":1,"text":"외교 관계 개선에 앞서 역사적 책임과 주권 문제에 대해 원칙적이고 당당한 입장을 지켜야 한다."},{"test":"politics","category":"diplomacy","dir":-1,"text":"안보 위협에 대비해 국제 정세 변화에 맞춘 강력한 동맹 중심의 억지 전략이 필수적이다."},{"test":"politics","category":"diplomacy","dir":1,"text":"전시 작전통제권 환수 등 자주국방 역량을 키워 외교·안보의 자율성을 높여야 한다."}],"PARTY_BANK":[{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"기업 투자 유도와 글로벌 경쟁력 강화를 위해 법인세 최고세율을 인하해야 한다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"이중과세 논란이 있는 종합부동산세는 폐지하거나 대폭 완화하는 것이 바람직하다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"국내 주식시장 침체를 막고 개인 투자자를 보호하기 위해 금융투자소득세(금투세)는 폐지해야 한다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"과도한 상속세 최고세율을 낮추고 기업 승계 부담을 덜어주는 방향으로 세제를 개편해야 한다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"주택 공급을 늘리기 위해 재건축·재개발 안전진단 등 정비사업 규제를 대폭 완화해야 한다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"부동산 시장 안정은 공공 주도보다 민간 건설사의 자율적인 공급 확대를 통해 이뤄야 한다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"미래 세대의 빚 부담을 줄이기 위해 국가 채무 비율을 제한하는 재정준칙을 법제화해야 한다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"에너지 안보와 반도체 등 첨단산업 전력 확보를 위해 원자력 발전소 건설과 원전 생태계를 적극 확대해야 한다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"가상자산(암호화폐) 시장의 위축을 막기 위해 과세 시행을 유예하거나 공제 한도를 높여야 한다."},{"test":"party","category":"economy","party":"ppp","dir":-1,"text":"소비자 편익과 유통 산업 발전을 위해 대형마트 의무휴업 규제를 평일로 전환하거나 완화해야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"고물가와 내수 침체 극복을 위해 전 국민 민생회복지원금 등 보편적 현금성 지원을 확대해야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"골목상권과 지역 경제를 살리기 위해 지역화폐(지역사랑상품권) 발행에 대한 국비 지원을 대폭 늘려야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"대기업과 초부자 중심의 감세 정책을 철회하고, 소득과 자산에 비례한 조세 형평성을 강화해야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"주거 안정을 위해 민간 분양보다 공공임대주택과 장기거주 가능한 기본주택 공급을 대폭 늘려야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"전세사기 피해자들의 신속한 일상 회복을 위해 국가가 먼저 보증금을 구제하고 추후 회수하는 방안을 도입해야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"고금리·고유가 상황에서 막대한 초과 이익을 얻은 은행과 정유사 등에 사회적 기여(횡재세 등)를 요구해야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"수출 기업의 RE100 대응과 기후 위기 극복을 위해 원전보다 태양광·풍력 등 재생에너지 비중을 빠르게 높여야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"경기 침체기에는 긴축보다 국가가 적극적으로 재정을 투입하는 확장 재정으로 내수를 살려야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"전통시장과 소상공인 보호를 위해 대형마트 의무휴업일 지정 등 유통 규제는 유지·보완되어야 한다."},{"test":"party","category":"economy","party":"dpk","dir":1,"text":"자영업자와 서민의 가계부채 위기를 해결하기 위해 저금리 대환대출과 채무 조정·탕감 정책을 적극 추진해야 한다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"산업 현장 특성에 맞춰 주 52시간 근로시간 제도를 유연하게 적용하고 노사 선택권을 넓혀야 한다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"노동조합의 회계 투명성을 법으로 강제하고, 불법 파업과 채용 비리에 대해 엄정하게 대응해야 한다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"영세 중소기업의 경영 부담을 고려해 중대재해처벌법의 적용 유예나 처벌 조항 보완이 필요하다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"기업의 파업 피해와 경영 위축을 초래할 수 있는 노조법 개정(이른바 노란봉투법)에는 반대한다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"한정된 예산을 효율적으로 쓰기 위해 전 국민 보편 복지보다 취약계층에 집중하는 선별적 약자 복지가 옳다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"국민연금 개혁은 당장의 수령액 인상보다 기금 고갈 방지와 미래 세대 부담 완화를 위한 구조개혁이 우선이다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"필수의료와 지역의료 붕괴를 막기 위해 의과대학 입학 정원을 과감하게 확대하는 의료개혁을 추진해야 한다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"맞벌이 가정의 돌봄 공백을 줄이기 위해 초등학교 방과 후 통합 돌봄(늘봄학교)을 전면 확대해야 한다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"교육의 다양성과 학생 선택권을 보장하기 위해 자율형사립고(자사고)와 외국어고 등을 유지해야 한다."},{"test":"party","category":"welfare","party":"ppp","dir":-1,"text":"농업 분야는 쌀 의무 매입 같은 직접 개입보다 스마트팜 육성과 전략작물 직불제 등 시장 친화적 지원이 바람직하다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"하청노동자의 원청 교섭권을 보장하고 파업에 대한 과도한 손해배상 청구를 제한하는 노란봉투법을 도입해야 한다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"노동자의 삶의 질 향상과 저출생 해결을 위해 주 4.5일제와 주 4일제 도입을 제도적으로 추진해야 한다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"플랫폼 종사자와 특수고용직, 5인 미만 사업장 노동자까지 근로기준법 보호 범위를 전면 확대해야 한다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"가계 부담이 큰 요양병원 등의 간병비에 건강보험을 적용해 국가의 돌봄 책임을 대폭 높여야 한다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"국민연금 개혁은 노인 빈곤 해소를 위해 보험료율 인상과 함께 소득대체율(받는 돈)도 함께 높여야 한다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"지역 의료 공백을 근본적으로 해소하기 위해 공공의대 설립과 일정 기간 지역 근무를 의무화하는 지역의사제를 도입해야 한다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"저출생 극복을 위해 아동수당 지급 대상을 만 18세까지 확대하고 보편적인 출생기본소득 개념을 도입해야 한다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"정규직과 비정규직 간의 임금 격차를 줄이기 위해 동일 가치 노동·동일 임금 원칙을 법제화해야 한다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"농가 소득 안정과 식량 안보를 위해 쌀값이 일정 수준 이하로 떨어지면 정부가 초과 생산량을 매입하는 양곡관리법 개정이 필요하다."},{"test":"party","category":"welfare","party":"dpk","dir":1,"text":"청년과 서민의 생활비 부담을 덜기 위해 대중교통 통합 정기권 지원과 통신비 세액공제 등 보편적 민생 지원을 늘려야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"정치 개혁을 위해 국회의원의 불체포특권을 포기하고 세비 삭감 등 특권 내려놓기를 실천해야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"부패·경제 범죄 등 중대 범죄 대응 역량이 약화되지 않도록 검찰의 직접 수사 기능은 유지·보완되어야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"공영방송의 정치적 편향성을 바로잡기 위해 특정 단체의 이사 추천 비중을 늘리는 방송법 개정에는 신중해야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"흉악해지는 소년범죄를 예방하고 피해자를 보호하기 위해 촉법소년 연령을 하향하고 강력범죄 처벌을 강화해야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"시대 변화에 맞춰 여성가족부를 폐지하고 가족·청소년·인구 정책을 통합 관리하는 방향으로 정부 조직을 개편해야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"포괄적 차별금지법은 종교·표현의 자유 침해 등 사회적 갈등 우려가 크므로 충분한 국민적 합의가 선행되어야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"고위공직자범죄수사처(공수처)는 수사 역량과 실효성에 한계가 드러난 만큼 전면 재검토하거나 개편해야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"간첩 및 국가안보 위해 세력에 대한 전문적 대응을 위해 국가정보원의 대공수사권을 유지하거나 보완해야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"특정 정당에 유리한 정치적 특검 남발은 사법 시스템의 신뢰를 흔들므로 엄격한 합의와 요건 아래 추진되어야 한다."},{"test":"party","category":"politics","party":"ppp","dir":-1,"text":"사법부 판단과 수사 절차에 대한 정치권의 압박을 중단하고, 법치주의 원칙을 엄격히 존중해야 한다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"검찰 권력의 남용을 막기 위해 수사권과 기소권을 완전히 분리하는 검찰개혁(중대범죄수사청 설치 등)을 완수해야 한다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"정권이 바뀔 때마다 공영방송이 장악되는 문제를 막기 위해 이사 추천 권한을 분산하는 방송3법 개정이 필요하다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"권력 핵심부가 연루된 의혹에 대해서는 기존 수사기관에 맡기지 않고 독립적인 특별검사(특검)를 적극 도입해야 한다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"대통령의 법률안 거부권(재의요구권) 남용을 견제하고 입법부인 국회의 감시·통제 권한을 강화해야 한다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"사법 신뢰를 높이고 재판 지연을 해소하기 위해 대법관 증원 등 사법부 개혁과 민주적 통제 논의가 필요하다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"구조적 성차별 해소와 젠더 폭력 대응을 위해 여성·성평등 전담 부처의 기능과 위상을 오히려 강화해야 한다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"기후 위기에 적극 대응하기 위해 탄소 감축 목표를 대폭 상향하고 친환경 산업 전환을 법적으로 강하게 추진해야 한다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"권력 기관의 언론 통제와 비판 보도에 대한 과도한 제재를 막고 언론의 자유와 독립성을 철저히 보장해야 한다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"수도권 일극 체제를 해소하기 위해 공공기관 2차 지방 이전과 지방자치단체의 재정·입법 권한을 대폭 확대해야 한다."},{"test":"party","category":"politics","party":"dpk","dir":1,"text":"행정부의 독주를 막기 위해 국회의 국정조사, 청문회, 예산 심의 권한을 지금보다 더 실질적으로 강화해야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"북핵 위협에 맞서 한미동맹을 최우선 축으로 삼고 핵협의그룹(NCG) 등 미국의 확장억제력을 공고히 해야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"인도·태평양 지역의 안보와 공급망 안정을 위해 한미일 3국 간 군사·경제 협력을 대폭 확대해야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"대북 정책은 일방적 유화책보다 강력한 억지력을 바탕으로 한 '힘에 의한 평화'와 비핵화 원칙을 지켜야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"북한의 지속적인 군사 도발과 합의 위반이 이어진다면 9·19 남북군사합의 효력 정지 등 단호한 상응 조치를 취해야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"안보와 경제 협력을 위해 과거사 문제에 매몰되기보다 미래지향적인 한일관계 개선과 셔틀외교 복원이 필요하다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"북한의 미사일 위협을 압도하기 위해 한국형 3축 체계 조기 구축과 첨단 국방력 강화를 최우선으로 추진해야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"북한 주민의 인권 개선과 납북자·국군포로 문제 해결을 위해 국제사회와 적극적인 공조를 펼쳐야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"자유·민주주의·인권 등 보편적 가치를 공유하는 국가들과의 연대를 중심으로 글로벌 중추국가 외교를 전개해야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"안보 태세 확립을 위해 축소되었던 한미 연합군사훈련을 정상화하고 실전적인 야외 기동훈련을 확대해야 한다."},{"test":"party","category":"diplomacy","party":"ppp","dir":-1,"text":"중국의 반발에 흔들리지 않고 사드(THAAD) 등 자국 안보를 위한 미사일 방어체계는 주권적 차원에서 정상 운용해야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"특정 강대국에 편중된 이념 외교보다 경제와 국익을 최우선으로 하는 실용·균형 외교를 펼쳐야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"한반도 전쟁 위기를 막기 위해 강경 대응 일변도에서 벗어나 남북 간 대화 채널을 조속히 복원해야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"접경지역 주민의 안전과 우발적 군사 충돌 방지를 위해 대북 전단 살포를 규제하고 긴장 완화 조치를 취해야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"한반도의 군사적 충돌을 막는 안전핀 역할을 했던 9·19 남북군사합의의 정신을 존중하고 복원을 모색해야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"한일관계 개선은 일본의 강제동원 배상, 독도 영유권, 후쿠시마 오염수 문제 등 역사적·주권적 원칙을 지키는 선에서 이뤄져야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"최대 교역국 중 하나인 중국 및 러시아와의 외교 갈등을 최소화하고 안정적인 경제·외교 관계를 관리해야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"군사 주권 확립과 자주국방 역량 강화를 위해 전시작전통제권(전작권)의 조속한 환수를 추진해야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"동북아 신냉전 구도에 휘말리지 않도록 한미일 안보 협력이 사실상의 군사동맹화로 흐르는 것은 신중히 경계해야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"제재와 압박만으로는 비핵화에 한계가 있으므로 인도적 지원과 남북 교류 협력을 병행하는 평화 프로세스를 재개해야 한다."},{"test":"party","category":"diplomacy","party":"dpk","dir":1,"text":"군비 경쟁을 부추기는 강대강 대치보다 주변국을 포함한 다자 외교와 평화 협상을 통해 한반도 안보를 관리해야 한다."}]}};
+
+  /* ============================================================
+
+   * [원본 그대로 추출] build/tendency-rpg-2d/source-snapshot/template.html
+
+   *  DUNGEONS · RPG · 스탯 정의 · 랜덤 추출 · 채점 공식 · 엔딩 해석 함수
+
+   *  한 글자도 바꾸지 않고 원문 그대로 포함한다.
+
+   * ============================================================ */
+
+  var RPG = {
+    test0: {
+      titles: ['전통의 수호자', '질서의 기사', '실용의 탐험가', '균형의 현자', '변화의 술사', '혁신의 개척자', '평등의 대현자'],
+      characters: ['세 성향을 품은 고대의 파수꾼', '세 성향을 잇는 맹세의 기사', '세 성향을 가로지르는 길잡이', '세 성향을 읽는 대모험가', '세 성향을 흔드는 바람술사', '세 성향을 여는 개척자', '세 성향을 꿰뚫는 대현자'],
+      emblems: ['🛡️', '⚔️', '🧭', '🗺️', '🌪️', '🔥', '✨']
+    },
+    test1: [
+      { title: '전통의 성채 수호자', character: '고대 성벽의 파수꾼', emblem: '🛡️' },
+      { title: '질서의 성기사', character: '철의 맹세 기사', emblem: '⚔️' },
+      { title: '실용의 길잡이', character: '온화한 지혜의 탐험가', emblem: '🧭' },
+      { title: '균형의 현자', character: '두 갈래 길의 중재자', emblem: '⚖️' },
+      { title: '변화의 바람술사', character: '새싹을 부르는 마법사', emblem: '🌪️' },
+      { title: '혁신의 개척자', character: '미지의 길을 여는 모험가', emblem: '🔥' },
+      { title: '평등의 대마법사', character: '새 시대를 여는 현자', emblem: '✨' }
+    ],
+    test2: [
+      { title: '철벽의 파수대장', character: '자유시장의 성주', emblem: '🏯' },
+      { title: '질서의 성기사단장', character: '재정 요새의 기사', emblem: '🛡️' },
+      { title: '실용의 성문지기', character: '균형 잡힌 전략가', emblem: '🗝️' },
+      { title: '균형의 정책 현자', character: '성 밖의 중재자', emblem: '⚖️' },
+      { title: '개혁의 성채 설계자', character: '온건한 개혁가', emblem: '🏗️' },
+      { title: '변혁의 대장장이', character: '새 시대의 건축가', emblem: '🔥' },
+      { title: '평등의 대현자', character: '구조를 바꾸는 마법사', emblem: '✨' }
+    ],
+    test3: [
+      { title: '붉은 탑의 대공', character: '강철의 지휘관', emblem: '🏰' },
+      { title: '붉은 탑의 기사', character: '한결같은 수호자', emblem: '🗡️' },
+      { title: '붉은빛의 여행자', character: '실용의 방랑기사', emblem: '🧭' },
+      { title: '균형의 탑지기', character: '두 탑을 오가는 사자', emblem: '⚖️' },
+      { title: '푸른빛의 여행자', character: '유연한 탐구자', emblem: '🧭' },
+      { title: '푸른 탑의 기사', character: '변화의 수호자', emblem: '🌊' },
+      { title: '푸른 탑의 대마법사', character: '새 시대의 현자', emblem: '✨' }
+    ]
+  };
+
+  var SHORT_VALUES = { change: ['안정', '변화'], community: ['개인', '공동체'], flex: ['규칙', '유연'], care: ['성과', '배려'] };
+
+  var GAUGE_DEFS = {
+    test0: [
+      { id: 'values', label: '가치관', icon: '🧭' },
+      { id: 'politics', label: '정치', icon: '🏛️' },
+      { id: 'ppp', label: '국민의힘', icon: '🔴' },
+      { id: 'dpk', label: '민주당', icon: '🔵' }
+    ],
+    test1: [
+      { id: 'change', label: '변화', icon: '🔄' },
+      { id: 'community', label: '공동체', icon: '🤝' },
+      { id: 'flex', label: '유연', icon: '🕊️' },
+      { id: 'care', label: '배려', icon: '💗' }
+    ],
+    test2: [
+      { id: 'economy', label: '경제·시장', icon: '💰' },
+      { id: 'welfare', label: '복지·노동', icon: '🤝' },
+      { id: 'society', label: '사회·제도', icon: '⚖️' },
+      { id: 'diplomacy', label: '외교·안보', icon: '🌍' }
+    ],
+    test3: [
+      { id: 'economy', label: '경제', icon: '💰' },
+      { id: 'welfare', label: '복지', icon: '🤝' },
+      { id: 'politics', label: '정치', icon: '⚖️' },
+      { id: 'diplomacy', label: '외교', icon: '🌍' }
+    ]
+  };
+
+  var GAUGE_NOTES = {
+    test0: '스탯은 가치관·정치의 진보 쪽 비율(%), 정당 문항의 국민의힘·더불어민주당 적합도를 나타내요.',
+    test1: '스탯은 각 가치 축에서 오른쪽 성향(변화·공동체·유연·배려) 쪽 비율이에요.',
+    test2: '스탯은 각 정책 영역에서 진보 쪽 비율이에요.',
+    test3: '스탯은 각 정책 영역에서 더불어민주당 쪽 적합도예요.'
+  };
+
+  var DUNGEONS = [
+    {
+      id: 'test0', emoji: '🗺️', name: '통합 60문항 대모험',
+      sub: '통합 정치·가치관·정당 성향 테스트',
+      desc: '일상 가치관·정치 성향·정당 적합도를 60문항 무작위 혼합으로 한 번에 정복하는 최종 던전',
+      chips: ['60문항', '약 8분', '3가지 성향']
+    },
+    {
+      id: 'test1', emoji: '🌲', name: '일상 가치관의 숲',
+      sub: '일상 가치관으로 알아보는 성향 테스트',
+      desc: '정치 용어 없이 20문항으로 7단계 성향과 4대 가치 축을 밝히는 숲속 탐험',
+      chips: ['20문항', '약 3분', '4대 가치 축']
+    },
+    {
+      id: 'test2', emoji: '🏰', name: '정치 정책의 성',
+      sub: '정치 성향 테스트',
+      desc: '40문항 중 랜덤 20문항 · 경제·복지·사회·외교 4대 정책 이슈를 가로지르는 성',
+      chips: ['40→20문항', '약 3분', '4대 정책']
+    },
+    {
+      id: 'test3', emoji: '🗼', name: '정당 블라인드의 탑',
+      sub: '정당 성향 블라인드 테스트',
+      desc: '80문항 중 랜덤 20문항 · 국민의힘 vs 더불어민주당 정책 적합도를 가리는 탑',
+      chips: ['80→20문항', '약 3분', '블라인드']
+    }
+  ];
+  var DUNGEON_MAP = {};
+  DUNGEONS.forEach(function (d) { DUNGEON_MAP[d.id] = d; });
+
+  var TIER7_LABELS = '<span>극보수</span><span>보수</span><span>중도보수</span><span>중도</span><span>중도진보</span><span>진보</span><span>극진보</span>';
+
+  var TIER7_ENDS = '<span>극보수 (20)</span><span>중도 (60)</span><span>극진보 (100)</span>';
+
+  var PARTY_ENDS = '<span>국민의힘 강세</span><span>중도</span><span>더불어민주당 강세</span>';
+
+  function shuffle(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+    }
+    return copy;
+  }
+
+  function sampleBalanced20(bank, categories) {
+    var patterns = shuffle([
+      { pos: 3, neg: 2 },
+      { pos: 3, neg: 2 },
+      { pos: 2, neg: 3 },
+      { pos: 2, neg: 3 }
+    ]);
+    var picked = [];
+    categories.forEach(function (cat, idx) {
+      var posPool = shuffle(bank.filter(function (q) { return q.category === cat.id && q.dir === 1; }));
+      var negPool = shuffle(bank.filter(function (q) { return q.category === cat.id && q.dir === -1; }));
+      picked.push.apply(picked, posPool.slice(0, patterns[idx].pos));
+      picked.push.apply(picked, negPool.slice(0, patterns[idx].neg));
+    });
+    return shuffle(picked);
+  }
+
+  function interleaveRandomly(set1, set2, set3) {
+    var combined = set1.concat(set2, set3);
+
+    for (var attempt = 0; attempt < 300; attempt++) {
+      var candidate = shuffle(combined);
+      var hasConsecutive = false;
+      for (var i = 1; i < candidate.length; i++) {
+        if (candidate[i].test === candidate[i - 1].test) {
+          hasConsecutive = true;
+          break;
+        }
+      }
+      if (!hasConsecutive) return candidate;
+    }
+
+    var p1 = shuffle(set1);
+    var p2 = shuffle(set2);
+    var p3 = shuffle(set3);
+    var result = [];
+    var lastTest = null;
+
+    for (var k = 0; k < 20; k++) {
+      var triad = shuffle([p1[k], p2[k], p3[k]]);
+      if (triad[0].test === lastTest) {
+        var swapIdx = Math.random() < 0.5 ? 1 : 2;
+        var tmp = triad[0]; triad[0] = triad[swapIdx]; triad[swapIdx] = tmp;
+      }
+      result.push(triad[0], triad[1], triad[2]);
+      lastTest = triad[2].test;
+    }
+    return result;
+  }
+
+  function buildBalancedQuiz2() {
+    var patterns = shuffle([
+      { prog: 3, cons: 2 },
+      { prog: 3, cons: 2 },
+      { prog: 2, cons: 3 },
+      { prog: 2, cons: 3 }
+    ]);
+    var picked = [];
+    DATA.test2.CATEGORIES.forEach(function (cat, idx) {
+      var progPool = shuffle(DATA.test2.QUESTION_BANK.filter(function (q) { return q.category === cat.id && q.dir === 1; }));
+      var consPool = shuffle(DATA.test2.QUESTION_BANK.filter(function (q) { return q.category === cat.id && q.dir === -1; }));
+      picked.push.apply(picked, progPool.slice(0, patterns[idx].prog));
+      picked.push.apply(picked, consPool.slice(0, patterns[idx].cons));
+    });
+    return shuffle(picked);
+  }
+
+  function buildBalancedQuiz3() {
+    var patterns = shuffle([
+      { ppp: 3, dpk: 2 },
+      { ppp: 3, dpk: 2 },
+      { ppp: 2, dpk: 3 },
+      { ppp: 2, dpk: 3 }
+    ]);
+    var picked = [];
+    DATA.test3.CATEGORIES.forEach(function (cat, idx) {
+      var pppPool = shuffle(DATA.test3.QUESTION_BANK.filter(function (q) { return q.category === cat.id && q.party === 'ppp'; }));
+      var dpkPool = shuffle(DATA.test3.QUESTION_BANK.filter(function (q) { return q.category === cat.id && q.party === 'dpk'; }));
+      picked.push.apply(picked, pppPool.slice(0, patterns[idx].ppp));
+      picked.push.apply(picked, dpkPool.slice(0, patterns[idx].dpk));
+    });
+    return shuffle(picked);
+  }
+
+  function buildQuest(testId) {
+    if (testId === 'test0') {
+      var set1 = sampleBalanced20(DATA.test0.VALUES_BANK, DATA.test0.TEST_META.values.categories);
+      var set2 = sampleBalanced20(DATA.test0.POLITICS_BANK, DATA.test0.TEST_META.politics.categories);
+      var set3 = sampleBalanced20(DATA.test0.PARTY_BANK, DATA.test0.TEST_META.party.categories);
+      return { testId: 'test0', questions: interleaveRandomly(set1, set2, set3), scale: DATA.test0.SCALE_OPTIONS };
+    }
+    if (testId === 'test1') {
+      return { testId: 'test1', questions: DATA.test1.QUESTIONS, scale: DATA.test1.SCALE_OPTIONS };
+    }
+    if (testId === 'test2') {
+      return { testId: 'test2', questions: buildBalancedQuiz2(), scale: DATA.test2.SCALE_OPTIONS };
+    }
+    return { testId: 'test3', questions: buildBalancedQuiz3(), scale: DATA.test3.SCALE_OPTIONS };
+  }
+
+  function findById(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function qMeta(testId, q) {
+    var m = { sub: null, subShort: '', label: '', left: '', right: '', isRight: true, gaugeId: null };
+    if (testId === 'test1') {
+      var ax = findById(DATA.test1.AXES, q.axis);
+      m.label = ax ? ax.label : '';
+      var sh = SHORT_VALUES[q.axis];
+      m.left = sh[0]; m.right = sh[1];
+      m.isRight = !q.reverse;
+      m.gaugeId = q.axis;
+      return m;
+    }
+    if (testId === 'test2') {
+      var cat = findById(DATA.test2.CATEGORIES, q.category);
+      m.label = cat ? cat.name : '';
+      m.left = '보수'; m.right = '진보';
+      m.isRight = q.dir === 1;
+      m.gaugeId = q.category;
+      return m;
+    }
+    if (testId === 'test3') {
+      var cat3 = findById(DATA.test3.CATEGORIES, q.category);
+      m.label = cat3 ? cat3.name : '';
+      m.left = '국힘'; m.right = '민주';
+      m.isRight = q.party === 'dpk';
+      m.gaugeId = q.category;
+      return m;
+    }
+    /* test0: 통합 */
+    if (q.test === 'values') {
+      var c0 = findById(DATA.test0.TEST_META.values.categories, q.category);
+      m.sub = 'values'; m.subShort = '일상 가치관';
+      m.label = c0 ? c0.name : '';
+      var sh0 = SHORT_VALUES[q.category];
+      m.left = sh0[0]; m.right = sh0[1];
+      m.isRight = q.dir === 1; m.gaugeId = 'values';
+    } else if (q.test === 'politics') {
+      var c1 = findById(DATA.test0.TEST_META.politics.categories, q.category);
+      m.sub = 'politics'; m.subShort = '일반 정치';
+      m.label = c1 ? c1.name : '';
+      m.left = '보수'; m.right = '진보';
+      m.isRight = q.dir === 1; m.gaugeId = 'politics';
+    } else {
+      var c2 = findById(DATA.test0.TEST_META.party.categories, q.category);
+      m.sub = 'party'; m.subShort = '정당 적합도';
+      m.label = c2 ? c2.name : '';
+      m.left = '국힘'; m.right = '민주';
+      m.isRight = q.dir === 1; m.gaugeId = 'party';
+    }
+    return m;
+  }
+
+  function optionBadge(m, value) {
+    if (value === 3) return { text: '균형', bal: true };
+    var side = ((value > 3) === m.isRight) ? m.right : m.left;
+    var strength = (value === 1 || value === 5) ? ' ++' : ' +';
+    return { text: side + strength, bal: false };
+  }
+
+  function computeGauges(testId, questions, answers) {
+    var defs = GAUGE_DEFS[testId];
+    var acc = {};
+    defs.forEach(function (d) { acc[d.id] = { sum: 0, cnt: 0 }; });
+    function add(id, converted) {
+      if (!acc[id]) return;
+      acc[id].sum += converted;
+      acc[id].cnt += 1;
+    }
+    for (var i = 0; i < questions.length; i++) {
+      var raw = answers[i];
+      if (raw == null) continue;
+      var q = questions[i];
+      if (testId === 'test0') {
+        if (q.test === 'values') add('values', q.dir === 1 ? raw : 6 - raw);
+        else if (q.test === 'politics') add('politics', q.dir === 1 ? raw : 6 - raw);
+        else {
+          var dpk = q.dir === 1 ? raw : 6 - raw;
+          add('dpk', dpk);
+          add('ppp', 6 - dpk);
+        }
+      } else if (testId === 'test1') {
+        add(q.axis, q.reverse ? 6 - raw : raw);
+      } else if (testId === 'test2') {
+        add(q.category, q.dir === 1 ? raw : 6 - raw);
+      } else {
+        add(q.category, q.party === 'dpk' ? raw : 6 - raw);
+      }
+    }
+    return defs.map(function (d) {
+      var a = acc[d.id];
+      var v = a.cnt ? Math.round((a.sum / (5 * a.cnt)) * 100) : 50;
+      return { id: d.id, label: d.label, value: v, count: a.cnt };
+    });
+  }
+
+  function tierFor(tiers, score) {
+    for (var i = 0; i < tiers.length; i++) {
+      if (score >= tiers[i].min && score <= tiers[i].max) return { tier: tiers[i], idx: i };
+    }
+    return { tier: tiers[3], idx: 3 };
+  }
+
+  function calcTest1(questions, answers) {
+    var totalScore = 0;
+    var axisScores = { change: 0, community: 0, flex: 0, care: 0 };
+    questions.forEach(function (q, idx) {
+      var raw = answers[idx] || 3;
+      var converted = q.reverse ? 6 - raw : raw;
+      totalScore += converted;
+      axisScores[q.axis] += converted;
+    });
+    var tf = tierFor(DATA.test1.RESULT_TIERS, totalScore);
+    var markerPct = Math.max(0, Math.min(100, ((totalScore - 20) / 80) * 100));
+    var axes = DATA.test1.AXES.map(function (axis) {
+      var score = axisScores[axis.id];
+      var rightPct = Math.round(((score - 5) / 20) * 100);
+      return { axis: axis, score: score, leftPct: 100 - rightPct, rightPct: rightPct };
+    });
+    return { tier: tf.tier, tierIdx: tf.idx, totalScore: totalScore, markerPct: markerPct, axes: axes };
+  }
+
+  function calcTest2(questions, answers) {
+    var totalScore = 0;
+    var categoryScores = {};
+    DATA.test2.CATEGORIES.forEach(function (c) { categoryScores[c.id] = 0; });
+    questions.forEach(function (q, idx) {
+      var raw = answers[idx];
+      var converted = q.dir === 1 ? raw : 6 - raw;
+      totalScore += converted;
+      categoryScores[q.category] += converted;
+    });
+    var tf = tierFor(DATA.test2.RESULT_TIERS, totalScore);
+    var markerPct = ((totalScore - 20) / 80) * 100;
+    var axes = DATA.test2.CATEGORIES.map(function (cat) {
+      var score = categoryScores[cat.id];
+      var progPct = Math.round(((score - 5) / 20) * 100);
+      return { cat: cat, score: score, progPct: progPct, consPct: 100 - progPct };
+    });
+    return { tier: tf.tier, tierIdx: tf.idx, totalScore: totalScore, markerPct: markerPct, axes: axes };
+  }
+
+  function calcTest3(questions, answers) {
+    var totalDpkScore = 0;
+    var categoryScores = {};
+    DATA.test3.CATEGORIES.forEach(function (c) { categoryScores[c.id] = 0; });
+    questions.forEach(function (q, idx) {
+      var raw = answers[idx];
+      var converted = q.party === 'dpk' ? raw : 6 - raw;
+      totalDpkScore += converted;
+      categoryScores[q.category] += converted;
+    });
+    var dpkPct = Math.round(((totalDpkScore - 20) / 80) * 100);
+    var pppPct = 100 - dpkPct;
+    var tf = tierFor(DATA.test3.RESULT_TIERS, totalDpkScore);
+    var axes = DATA.test3.CATEGORIES.map(function (cat) {
+      var score = categoryScores[cat.id];
+      var catDpkPct = Math.round(((score - 5) / 20) * 100);
+      return { cat: cat, score: score, catDpkPct: catDpkPct, catPppPct: 100 - catDpkPct };
+    });
+    var reveal = questions.map(function (q, idx) {
+      var userChoice = null;
+      for (var i = 0; i < DATA.test3.SCALE_OPTIONS.length; i++) {
+        if (DATA.test3.SCALE_OPTIONS[i].value === answers[idx]) userChoice = DATA.test3.SCALE_OPTIONS[i];
+      }
+      return { q: q, idx: idx, userChoice: userChoice };
+    });
+    return { tier: tf.tier, tierIdx: tf.idx, totalDpkScore: totalDpkScore, dpkPct: dpkPct, pppPct: pppPct, axes: axes, reveal: reveal };
+  }
+
+  function computeTestStats0(testKey, tiers, selectedQuestions, answers) {
+    var meta = DATA.test0.TEST_META[testKey];
+    var catScores = {};
+    meta.categories.forEach(function (c) { catScores[c.id] = 0; });
+    var totalScore = 0;
+    var items = [];
+    selectedQuestions.forEach(function (q, idx) {
+      if (q.test !== testKey) return;
+      var raw = answers[idx];
+      var converted = q.dir === 1 ? raw : 6 - raw;
+      totalScore += converted;
+      catScores[q.category] += converted;
+      items.push({ q: q, raw: raw, converted: converted, order: idx + 1 });
+    });
+    var rightPct = Math.round(((totalScore - 20) / 80) * 100);
+    var leftPct = 100 - rightPct;
+    var tf = tierFor(tiers, totalScore);
+    var axes = meta.categories.map(function (cat) {
+      var s = catScores[cat.id];
+      var rPct = Math.round(((s - 5) / 20) * 100);
+      return { id: cat.id, name: cat.name, left: cat.left, right: cat.right, leftPct: 100 - rPct, rightPct: rPct };
+    });
+    return { testKey: testKey, meta: meta, totalScore: totalScore, leftPct: leftPct, rightPct: rightPct, tier: tf.tier, tierIdx: tf.idx, axes: axes, items: items };
+  }
+
+  function calcTest0(questions, answers) {
+    var sValues = computeTestStats0('values', DATA.test0.IDEOLOGY_TIERS, questions, answers);
+    var sPolitics = computeTestStats0('politics', DATA.test0.IDEOLOGY_TIERS, questions, answers);
+    var sParty = computeTestStats0('party', DATA.test0.PARTY_TIERS, questions, answers);
+    var scores = [sValues.totalScore, sPolitics.totalScore, sParty.totalScore];
+    var spread = Math.max.apply(null, scores) - Math.min.apply(null, scores);
+    var consistencyText = '';
+    if (spread <= 12) {
+      consistencyText = '일상 가치관(' + sValues.totalScore + '점), 일반 정치 성향(' + sPolitics.totalScore + '점), 실제 정당 정책 적합도(' + sParty.totalScore + '점) 간의 편차가 ' + spread + '점으로 매우 일관된 성향을 보이고 있습니다.';
+    } else if (spread <= 25) {
+      consistencyText = '3가지 영역 간 점수 차이가 최대 ' + spread + '점입니다. 기본적인 가치관과 실제 정책·정당 현안을 바라보는 기준이 사안에 따라 유연하게 달라지는 편입니다.';
+    } else {
+      consistencyText = '3가지 영역 간 점수 차이가 최대 ' + spread + '점으로 뚜렷합니다. 일상적 가치관(' + sValues.tier.name + ')과 정치 이념(' + sPolitics.tier.name + '), 실제 정당 공약(' + sParty.tier.name + ')을 별개의 기준으로 판단하는 복합 성향입니다.';
+    }
+    return { sValues: sValues, sPolitics: sPolitics, sParty: sParty, consistencyText: consistencyText };
+  }
+
+  function spectrumHTML(markerPct, ends, labels) {
+    return '<div class="spectrum">' +
+      '<div class="spec-ends">' + ends + '</div>' +
+      '<div class="spec-track"><div class="spec-ticks"><span></span><span></span><span></span><span></span><span></span></div>' +
+      '<div class="spec-marker" style="left:' + markerPct + '%"></div></div>' +
+      '<div class="spec-labels">' + labels + '</div>' +
+    '</div>';
+  }
+
+  function axisRowHTML(o) {
+    // o: {title, headRight, left, right, leftPct, rightPct, lClass, rClass}
+    var head = '';
+    if (o.title || o.headRight) {
+      head = '<div class="axis-header"><span>' + esc(o.title || '') + '</span>' + (o.headRight ? '<span>' + esc(o.headRight) + '</span>' : '') + '</div>';
+    }
+    var lp = o.leftPct, rp = o.rightPct;
+    return '<div class="axis-item">' + head +
+      '<div class="axis-sides">' +
+        '<span class="' + (lp >= rp ? 'lead' : '') + '">' + esc(o.left) + ' ' + lp + '%</span>' +
+        '<span class="' + (rp > lp ? 'lead' : '') + '">' + rp + '% ' + esc(o.right) + '</span>' +
+      '</div>' +
+      '<div class="axis-bar">' +
+        '<div class="' + (o.lClass || 'axis-l') + '" style="width:' + lp + '%"></div>' +
+        '<div class="' + (o.rClass || 'axis-r') + '" style="width:' + rp + '%"></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function revealHTML(items, withOrderPrefix) {
+    var list = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var q = it.q;
+      var isPpp = q.party === 'ppp';
+      var ansTxt = it.raw != null ? ('내 응답: ' + it.label + ' (' + it.raw + '점)') : ('내 응답: ' + it.label);
+      list += '<div class="reveal-item">' +
+        '<div class="reveal-meta">' +
+          '<span class="party-tag ' + (isPpp ? 'tag-ppp' : 'tag-dpk') + '">' + (isPpp ? '국민의힘 주장' : '더불어민주당 주장') + '</span>' +
+          '<span class="user-ans">' + (withOrderPrefix ? ('Q' + it.order + ' · ') : '') + esc(ansTxt) + '</span>' +
+        '</div>' +
+        '<div>' + (withOrderPrefix ? '' : (i + 1) + '. ') + esc(q.text) + '</div>' +
+      '</div>';
+    }
+    return '<details class="reveal"><summary><span>내가 응답한 정당 문항 20개 출처 확인하기</span></summary><div class="reveal-list">' + list + '</div></details>';
+  }
+
+  function endingShell(o) {
+    var chips = '';
+    if (o.subChips && o.subChips.length) {
+      chips = '<div class="sub-chips">' + o.subChips.map(function (c) { return '<span class="sub-chip">' + esc(c) + '</span>'; }).join('') + '</div>';
+    }
+    return '<section class="ending" aria-labelledby="ending-title">' +
+      '<div class="ending-hero">' +
+        '<div class="pop" aria-hidden="true">🎉</div>' +
+        '<p class="ending-kicker">모험 완료! · ' + esc(o.dungeon.emoji + ' ' + o.dungeon.name) + '</p>' +
+        '<h1 id="ending-title" class="ending-h1">' + esc(o.rpg.title) + '</h1>' +
+      '</div>' +
+      '<div class="title-card">' +
+        '<div class="crest" aria-hidden="true">' + o.rpg.emblem + '</div>' +
+        '<p class="crest-label">칭호 · 캐릭터 획득</p>' +
+        '<p class="char-line">캐릭터 · ' + esc(o.rpg.character) + '</p>' +
+        chips +
+        '<div class="tier-row">' +
+          '<span class="tier-pill" style="background:' + esc(o.tierBg) + ';color:#0f172a">' + esc(o.tierName) + '</span>' +
+          '<span class="score-line">' + esc(o.scoreLine) + '</span>' +
+        '</div>' +
+        '<p class="tier-desc">' + esc(o.tierDesc) + '</p>' +
+      '</div>' +
+      o.bodyHTML +
+      '<p class="saved-note" id="saved-note">✅ 모험 기록에 자동 저장됨</p>' +
+      '<div class="ending-actions">' +
+        '<button type="button" class="act-btn act-gold" id="btn-summary">📋 결과 요약 펼치기 (길게 눌러 복사)</button>' +
+        '<div class="act-row">' +
+          '<button type="button" class="act-btn" id="btn-other-dungeon">🗺️ 다른 던전 가기</button>' +
+          '<button type="button" class="act-btn" id="btn-retry">🔄 다시 도전</button>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function endingTest1(r) {
+    var dungeon = DUNGEON_MAP.test1;
+    var rpg = RPG.test1[r.tierIdx] || RPG.test1[3];
+    var axesHtml = r.axes.map(function (a) {
+      return axisRowHTML({ title: a.axis.label, left: a.axis.left, right: a.axis.right, leftPct: a.leftPct, rightPct: a.rightPct, lClass: 'axis-l', rClass: 'axis-r' });
+    }).join('');
+    var body =
+      '<div class="detail-card">' +
+        '<div class="detail-title">7단계 스펙트럼</div>' +
+        spectrumHTML(r.markerPct, TIER7_ENDS, TIER7_LABELS) +
+      '</div>' +
+      '<div class="detail-card">' +
+        '<div class="detail-title">4대 가치 축 세부 분석<span class="note">(영역별 5~25점 환산)</span></div>' +
+        '<div class="axis-list">' + axesHtml + '</div>' +
+      '</div>';
+
+    var axisTextLines = r.axes.map(function (a) {
+      return '- ' + a.axis.left + ' ' + a.leftPct + '% : ' + a.rightPct + '% ' + a.axis.right + ' (' + a.score + '/25점)';
+    });
+    var axisDetails = r.axes.map(function (a) {
+      return a.axis.label + ': ' + a.axis.left + ' ' + a.leftPct + '% : ' + a.rightPct + '% ' + a.axis.right;
+    });
+    var summaryText = [
+      '[일상 가치관 성향 테스트 결과]',
+      '최종 성향: ' + r.tier.title + ' (총점 ' + r.totalScore + ' / 100점)',
+      '요약: ' + r.tier.desc,
+      '',
+      '[4대 가치 축 세부 분석]'
+    ].concat(axisTextLines).join('\n');
+
+    var record = {
+      v: 1, testId: 'test1', testName: '일상 가치관 성향 테스트', dungeonName: dungeon.name,
+      tierName: r.tier.title, tierBg: r.tier.bg || '#e2e8f0', tierColor: r.tier.color || '#0f172a',
+      title: rpg.title, character: rpg.character, emblem: rpg.emblem,
+      summary: '총점 ' + r.totalScore + '점 / 100점',
+      details: axisDetails,
+      completedAt: new Date().toISOString(), savedAt: Date.now()
+    };
+
+    return {
+      html: endingShell({
+        dungeon: dungeon, rpg: rpg, tierName: r.tier.title, tierBg: r.tier.bg || '#e2e8f0',
+        tierDesc: r.tier.desc, scoreLine: '총점 ' + r.totalScore + ' / 100점', bodyHTML: body
+      }),
+      summaryText: summaryText, record: record
+    };
+  }
+
+  function endingTest2(r) {
+    var dungeon = DUNGEON_MAP.test2;
+    var rpg = RPG.test2[r.tierIdx] || RPG.test2[3];
+    var axesHtml = r.axes.map(function (a) {
+      return axisRowHTML({
+        title: a.cat.name, headRight: '보수 ' + a.consPct + '% : 진보 ' + a.progPct + '%',
+        left: a.cat.leftLabel, right: a.cat.rightLabel, leftPct: a.consPct, rightPct: a.progPct,
+        lClass: 'axis-cons', rClass: 'axis-prog'
+      });
+    }).join('');
+    var body =
+      '<div class="detail-card">' +
+        '<div class="detail-title">스펙트럼 위치</div>' +
+        spectrumHTML(r.markerPct, TIER7_ENDS, TIER7_LABELS) +
+      '</div>' +
+      '<div class="detail-card">' +
+        '<div class="detail-title">4대 정책 영역 분석</div>' +
+        '<div class="axis-list">' + axesHtml + '</div>' +
+      '</div>';
+
+    var overallProg = Math.round(((r.totalScore - 20) / 80) * 100);
+    var summaryLines = [
+      '[정치 성향 테스트 결과]',
+      '유형: ' + r.tier.name + ' (' + r.totalScore + '점 / 100점)',
+      '--- 영역별 성향 ---'
+    ];
+    r.axes.forEach(function (a) {
+      summaryLines.push(a.cat.name + ': 보수 ' + a.consPct + '% / 진보 ' + a.progPct + '%');
+    });
+
+    var record = {
+      v: 1, testId: 'test2', testName: '정치 성향 테스트', dungeonName: dungeon.name,
+      tierName: r.tier.name, tierBg: r.tier.bg || '#e2e8f0', tierColor: r.tier.color || '#0f172a',
+      title: rpg.title, character: rpg.character, emblem: rpg.emblem,
+      summary: r.totalScore + '점 / 100점 (보수 ' + (100 - overallProg) + '% : 진보 ' + overallProg + '%)',
+      details: summaryLines.slice(3),
+      completedAt: new Date().toISOString(), savedAt: Date.now()
+    };
+
+    return {
+      html: endingShell({
+        dungeon: dungeon, rpg: rpg, tierName: r.tier.name, tierBg: r.tier.bg || '#e2e8f0',
+        tierDesc: r.tier.desc,
+        scoreLine: '환산 점수: ' + r.totalScore + '점 / 100점 (20점 극보수 ~ 100점 극진보)',
+        bodyHTML: body
+      }),
+      summaryText: summaryLines.join('\n'), record: record
+    };
+  }
+
+  function endingTest3(r) {
+    var dungeon = DUNGEON_MAP.test3;
+    var rpg = RPG.test3[r.tierIdx] || RPG.test3[3];
+    var axesHtml = r.axes.map(function (a) {
+      return axisRowHTML({
+        title: a.cat.name, headRight: '국민의힘 ' + a.catPppPct + '% : 더불어민주당 ' + a.catDpkPct + '%',
+        left: '국민의힘', right: '더불어민주당', leftPct: a.catPppPct, rightPct: a.catDpkPct,
+        lClass: 'axis-ppp', rClass: 'axis-dpk'
+      });
+    }).join('');
+
+    var revealItems = r.reveal.map(function (x) {
+      var isPpp = x.q.party === 'ppp';
+      return {
+        q: x.q, raw: x.userChoice ? x.userChoice.value : null,
+        label: x.userChoice ? x.userChoice.label : '미응답', order: x.idx + 1, isPpp: isPpp
+      };
+    });
+    var revealListHtml = '';
+    for (var i = 0; i < revealItems.length; i++) {
+      var it = revealItems[i];
+      revealListHtml += '<div class="reveal-item">' +
+        '<div class="reveal-meta">' +
+          '<span class="party-tag ' + (it.isPpp ? 'tag-ppp' : 'tag-dpk') + '">' + (it.isPpp ? '국민의힘 주장' : '더불어민주당 주장') + '</span>' +
+          '<span class="user-ans">내 응답: ' + esc(it.label) + ' (' + it.raw + '점)</span>' +
+        '</div>' +
+        '<div>' + (i + 1) + '. ' + esc(it.q.text) + '</div>' +
+      '</div>';
+    }
+    var revealHtml = '<details class="reveal"><summary><span>내가 응답한 정당 문항 20개 출처 확인하기</span></summary><div class="reveal-list">' + revealListHtml + '</div></details>';
+
+    var body =
+      '<div class="detail-card">' +
+        '<div class="detail-title">양당 적합도</div>' +
+        '<div class="ratio-box"><span class="ratio-ppp">국민의힘 적합도 ' + r.pppPct + '%</span><span class="ratio-vs">VS</span><span class="ratio-dpk">더불어민주당 적합도 ' + r.dpkPct + '%</span></div>' +
+        spectrumHTML(r.dpkPct, PARTY_ENDS, '<span>국민의힘</span><span>중도</span><span>더불어민주당</span>') +
+      '</div>' +
+      '<div class="detail-card">' +
+        '<div class="detail-title">4대 정책 영역별 분석</div>' +
+        '<div class="axis-list">' + axesHtml + '</div>' +
+        revealHtml +
+      '</div>';
+
+    var summaryLines = [
+      '[정당 성향 블라인드 테스트 결과]',
+      '판정: ' + r.tier.name,
+      '적합도: 국민의힘 ' + r.pppPct + '% vs 더불어민주당 ' + r.dpkPct + '%',
+      '--- 4대 정책 영역별 ---'
+    ];
+    r.axes.forEach(function (a) {
+      summaryLines.push(a.cat.name + ': 국민의힘 ' + a.catPppPct + '% / 더불어민주당 ' + a.catDpkPct + '%');
+    });
+
+    var record = {
+      v: 1, testId: 'test3', testName: '정당 성향 블라인드 테스트', dungeonName: dungeon.name,
+      tierName: r.tier.name, tierBg: r.tier.bg || '#e2e8f0', tierColor: r.tier.color || '#0f172a',
+      title: rpg.title, character: rpg.character, emblem: rpg.emblem,
+      summary: '국민의힘 ' + r.pppPct + '% vs 더불어민주당 ' + r.dpkPct + '%',
+      details: summaryLines.slice(4),
+      completedAt: new Date().toISOString(), savedAt: Date.now()
+    };
+
+    return {
+      html: endingShell({
+        dungeon: dungeon, rpg: rpg, tierName: r.tier.name, tierBg: r.tier.bg || '#e2e8f0',
+        tierDesc: r.tier.desc, scoreLine: '국민의힘 ' + r.pppPct + '% vs 더불어민주당 ' + r.dpkPct + '%',
+        bodyHTML: body
+      }),
+      summaryText: summaryLines.join('\n'), record: record
+    };
+  }
+
+  function detailPanelHTML0(stat, isParty) {
+    var leftName = isParty ? '국민의힘' : '보수';
+    var rightName = isParty ? '더불어민주당' : '진보';
+    var lClass = isParty ? 'axis-ppp' : 'axis-l';
+    var rClass = isParty ? 'axis-dpk' : 'axis-r';
+
+    var ratioHtml = isParty
+      ? '<div class="ratio-box"><span class="ratio-ppp">국민의힘 적합도 ' + stat.leftPct + '%</span><span class="ratio-vs">VS</span><span class="ratio-dpk">더불어민주당 적합도 ' + stat.rightPct + '%</span></div>'
+      : '';
+    var labelsHtml = isParty
+      ? '<span>국민의힘 강세</span><span>중도</span><span>더불어민주당 강세</span>'
+      : TIER7_LABELS;
+
+    var axesHtml = stat.axes.map(function (ax) {
+      return axisRowHTML({
+        title: ax.name, headRight: leftName + ' ' + ax.leftPct + '% : ' + rightName + ' ' + ax.rightPct + '%',
+        left: ax.left, right: ax.right, leftPct: ax.leftPct, rightPct: ax.rightPct,
+        lClass: lClass, rClass: rClass
+      });
+    }).join('');
+
+    var revealHtml = '';
+    if (isParty) {
+      var items = stat.items.map(function (item) {
+        var isPpp = item.q.party === 'ppp';
+        var ansObj = null;
+        for (var i = 0; i < DATA.test0.SCALE_OPTIONS.length; i++) if (DATA.test0.SCALE_OPTIONS[i].value === item.raw) ansObj = DATA.test0.SCALE_OPTIONS[i];
+        return { q: item.q, raw: item.raw, label: ansObj ? ansObj.label : '', order: item.order, isPpp: isPpp };
+      });
+      var listHtml = items.map(function (it) {
+        return '<div class="reveal-item">' +
+          '<div class="reveal-meta">' +
+            '<span class="party-tag ' + (it.isPpp ? 'tag-ppp' : 'tag-dpk') + '">' + (it.isPpp ? '국민의힘 주장' : '더불어민주당 주장') + '</span>' +
+            '<span class="user-ans">Q' + it.order + ' · 내 응답: ' + esc(it.label) + ' (' + it.raw + '점)</span>' +
+          '</div>' +
+          '<div>' + esc(it.q.text) + '</div>' +
+        '</div>';
+      }).join('');
+      revealHtml = '<details class="reveal"><summary><span>내가 응답한 정당 문항 20개 출처 확인하기</span></summary><div class="reveal-list">' + listHtml + '</div></details>';
+    }
+
+    return '<div class="detail-block">' +
+      '<div class="sub-head">' +
+        '<span class="tier-pill" style="background:' + esc(stat.tier.bg || '#e2e8f0') + ';color:#0f172a">' + esc(stat.tier.name) + '</span>' +
+        '<span class="sub-score">' + esc(stat.meta.title) + ' · 환산 점수 ' + stat.totalScore + '점 / 100점</span>' +
+      '</div>' +
+      ratioHtml +
+      '<p class="block-desc">' + esc(stat.tier.desc) + '</p>' +
+      '<div class="section-label">스펙트럼 위치</div>' +
+      spectrumHTML(stat.rightPct, isParty ? PARTY_ENDS : TIER7_ENDS, labelsHtml) +
+      '<div class="section-label">4대 세부 영역 분석</div>' +
+      '<div class="axis-list">' + axesHtml + '</div>' +
+      revealHtml +
+    '</div>';
+  }
+
+  function endingTest0(r) {
+    var dungeon = DUNGEON_MAP.test0;
+    var sV = r.sValues, sP = r.sPolitics, sQ = r.sParty;
+    var avgIdx = Math.max(0, Math.min(6, Math.round((sV.tierIdx + sP.tierIdx + sQ.tierIdx) / 3)));
+    var rpg = {
+      title: RPG.test0.titles[avgIdx],
+      character: RPG.test0.characters[avgIdx],
+      emblem: RPG.test0.emblems[avgIdx]
+    };
+    var subChips = [
+      '가치관 · ' + (RPG.test1[sV.tierIdx] || RPG.test1[3]).title,
+      '정치 · ' + (RPG.test2[sP.tierIdx] || RPG.test2[3]).title,
+      '정당 · ' + (RPG.test3[sQ.tierIdx] || RPG.test3[3]).title
+    ];
+
+    var allStats = [sV, sP, sQ];
+    var summaryGrid = allStats.map(function (s) {
+      var subText = s.testKey === 'party'
+        ? ('국힘 ' + s.leftPct + '% vs 민주 ' + s.rightPct + '%')
+        : ('환산 ' + s.totalScore + '점 (보수 ' + s.leftPct + '% / 진보 ' + s.rightPct + '%)');
+      return '<div class="summary-card">' +
+        '<div class="cat-label">' + esc(s.meta.title) + '</div>' +
+        '<span class="tier-pill" style="background:' + esc(s.tier.bg || '#e2e8f0') + ';color:#0f172a">' + esc(s.tier.name) + '</span>' +
+        '<div class="score-sub">' + esc(subText) + '</div>' +
+      '</div>';
+    }).join('');
+
+    var compareBars = allStats.map(function (s) {
+      var labelL = s.testKey === 'party' ? '국민의힘' : '극보수';
+      var labelR = s.testKey === 'party' ? '더불어민주당' : '극진보';
+      return '<div class="compare-row">' +
+        '<div class="compare-row-head"><span>' + esc(s.meta.title) + '</span><span>' + esc(s.tier.name) + ' (' + s.totalScore + '점)</span></div>' +
+        spectrumHTML(s.rightPct, '<span>' + labelL + '</span><span>중도</span><span>' + labelR + '</span>', '<span>' + labelL + '</span><span>중도</span><span>' + labelR + '</span>') +
+      '</div>';
+    }).join('');
+
+    var body =
+      '<div class="detail-card">' +
+        '<div class="detail-title">통합 요약</div>' +
+        '<p class="block-desc">' + esc(r.consistencyText) + '</p>' +
+        '<div class="summary-grid">' + summaryGrid + '</div>' +
+        '<div class="section-label">3가지 영역 비교</div>' + compareBars +
+      '</div>' +
+      '<div class="detail-card">' +
+        '<div class="detail-title">영역별 상세 분석</div>' +
+        detailPanelHTML0(sV, false) + detailPanelHTML0(sP, false) + detailPanelHTML0(sQ, true) +
+      '</div>';
+
+    var summaryText = [
+      '[통합 정치·가치관·정당 성향 테스트 결과]',
+      '1. 일상 가치관: ' + sV.tier.name + ' (' + sV.totalScore + '점 / 보수 ' + sV.leftPct + '% : 진보 ' + sV.rightPct + '%)',
+      '2. 일반 정치 성향: ' + sP.tier.name + ' (' + sP.totalScore + '점 / 보수 ' + sP.leftPct + '% : 진보 ' + sP.rightPct + '%)',
+      '3. 정당 적합도: ' + sQ.tier.name + ' (국민의힘 ' + sQ.leftPct + '% vs 더불어민주당 ' + sQ.rightPct + '%)'
+    ].join('\n');
+
+    var record = {
+      v: 1, testId: 'test0', testName: '통합 정치·가치관·정당 성향 테스트', dungeonName: dungeon.name,
+      tierName: sV.tier.name + ' · ' + sP.tier.name + ' · ' + sQ.tier.name,
+      tierBg: sV.tier.bg || '#e2e8f0', tierColor: sV.tier.color || '#0f172a',
+      title: rpg.title, character: rpg.character, emblem: rpg.emblem,
+      summary: '가치관 ' + sV.totalScore + '점 · 정치 ' + sP.totalScore + '점 · 정당 국민의힘 ' + sQ.leftPct + '% : 더불어민주당 ' + sQ.rightPct + '%',
+      details: [
+        '일상 가치관: ' + sV.tier.name + ' (' + sV.totalScore + '점 · 보수 ' + sV.leftPct + '% : 진보 ' + sV.rightPct + '%)',
+        '일반 정치: ' + sP.tier.name + ' (' + sP.totalScore + '점 · 보수 ' + sP.leftPct + '% : 진보 ' + sP.rightPct + '%)',
+        '정당 적합도: ' + sQ.tier.name + ' (국민의힘 ' + sQ.leftPct + '% : 더불어민주당 ' + sQ.rightPct + '%)'
+      ],
+      completedAt: new Date().toISOString(), savedAt: Date.now()
+    };
+
+    return {
+      html: endingShell({
+        dungeon: dungeon, rpg: rpg, subChips: subChips,
+        tierName: sV.tier.name + ' · ' + sP.tier.name + ' · ' + sQ.tier.name,
+        tierBg: sV.tier.bg || '#e2e8f0',
+        tierDesc: '가치관 ' + sV.tier.name + ' · 정치 ' + sP.tier.name + ' · 정당 ' + sQ.tier.name + ' — 세 가지 성향을 한 번에 정복한 대모험의 결과입니다.',
+        scoreLine: '가치관 ' + sV.totalScore + '점 · 정치 ' + sP.totalScore + '점 · 국민의힘 ' + sQ.leftPct + '% : 더불어민주당 ' + sQ.rightPct + '%',
+        bodyHTML: body
+      }),
+      summaryText: summaryText, record: record
+    };
+  }
+
+  /* ============================================================
+   * A. 공용 유틸
+   *  - 내장 난수는 위 원본 함수(buildQuest 계열) 안에서만 사용한다(RNG 소비 순서 원본과 동일).
+   *  - 시각 효과·기록 id 용 난수는 아래 vrand() 전용 PRNG 를 쓴다.
+   * ============================================================ */
+  var STORE_PREFIX = 'tendency.dungeon2d.v1.rec.';
+  var MAX_RECORDS = 40;
+  var SOUND_KEY = 'tendency.dungeon2d.v1.sound';
+
+  var TILE = 32, FOOT_W = 9, FOOT_H = 7, MAP_COLS = 4;
+  var PLAYER_SPEED = 170, PLAYER_HALF = 8;
+
+  var vSeed = 0x2f6e2b1;
+  function vrand() { vSeed = (vSeed * 1664525 + 1013904223) >>> 0; return vSeed / 4294967296; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function thash(x, y) {
+    var n = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    n = (n ^ (n >>> 16)) >>> 0;
+    return n;
+  }
+  function hexToRgb(hex) {
+    var h = String(hex || '#ffffff').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16) || 0;
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+  function rgba(hex, a) { var c = hexToRgb(hex); return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')'; }
+  function shade(hex, f) {
+    var c = hexToRgb(hex);
+    var mix = f >= 0 ? function (v) { return Math.round(v + (255 - v) * f); } : function (v) { return Math.round(v * (1 + f)); };
+    return 'rgb(' + mix(c.r) + ',' + mix(c.g) + ',' + mix(c.b) + ')';
+  }
+  function roundRectPath(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  /* ============================================================
+   * B. 사운드 (BGM MP3 1곡 + Web Audio 합성 효과음 · localStorage 저장)
+   * ============================================================ */
+  var bgmEl = $('bgm');
+  var Sound = {
+    bgmOn: true, sfxOn: true, ac: null, master: null, _nb: null,
+    load: function () {
+      try {
+        var raw = localStorage.getItem(SOUND_KEY);
+        if (raw) {
+          var o = JSON.parse(raw);
+          if (o && typeof o === 'object') {
+            if (typeof o.bgm === 'boolean') this.bgmOn = o.bgm;
+            if (typeof o.sfx === 'boolean') this.sfxOn = o.sfx;
+          }
+        }
+      } catch (e) {}
+    },
+    save: function () {
+      try { localStorage.setItem(SOUND_KEY, JSON.stringify({ bgm: this.bgmOn, sfx: this.sfxOn })); } catch (e) {}
+    },
+    ensure: function () {
+      if (this.ac) return this.ac;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ac = new AC();
+        this.master = this.ac.createGain();
+        this.master.gain.value = 0.5;
+        this.master.connect(this.ac.destination);
+      } catch (e) { this.ac = null; }
+      return this.ac;
+    },
+    resume: function () { try { if (this.ac && this.ac.state === 'suspended') this.ac.resume(); } catch (e) {} },
+    noiseBuf: function () {
+      if (this._nb) return this._nb;
+      var ac = this.ensure(); if (!ac) return null;
+      try {
+        var len = Math.floor(ac.sampleRate * 0.6);
+        var b = ac.createBuffer(1, len, ac.sampleRate);
+        var d = b.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = vrand() * 2 - 1;
+        this._nb = b;
+      } catch (e) { this._nb = null; }
+      return this._nb;
+    },
+    tone: function (freq, delay, dur, type, vol, slideTo) {
+      var ac = this.ensure(); if (!ac) return;
+      this.resume();
+      try {
+        var t0 = ac.currentTime + (delay || 0);
+        var osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t0); osc.stop(t0 + dur + 0.04);
+      } catch (e) {}
+    },
+    noise: function (delay, dur, vol, cutoff) {
+      var ac = this.ensure(); if (!ac) return;
+      var buf = this.noiseBuf(); if (!buf) return;
+      this.resume();
+      try {
+        var t0 = ac.currentTime + (delay || 0);
+        var src = ac.createBufferSource(); src.buffer = buf;
+        var f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff || 800;
+        var g = ac.createGain();
+        g.gain.setValueAtTime(Math.max(0.0002, vol), t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(f); f.connect(g); g.connect(this.master);
+        src.start(t0); src.stop(t0 + dur + 0.02);
+      } catch (e) {}
+    },
+    sfx: function (name) {
+      if (!this.sfxOn) return;
+      if (!this.ensure()) return;
+      this.resume();
+      var i, notes;
+      if (name === 'step') {
+        this.noise(0, 0.045, 0.04, 420);
+        this.tone(92, 0, 0.04, 'sine', 0.03);
+      } else if (name === 'talk') {
+        this.tone(540, 0, 0.08, 'triangle', 0.12);
+        this.tone(720, 0.08, 0.11, 'triangle', 0.12);
+      } else if (name === 'chest') {
+        notes = [392, 523, 659, 784];
+        for (i = 0; i < notes.length; i++) this.tone(notes[i], i * 0.065, 0.12, 'square', 0.09);
+      } else if (name === 'confirm') {
+        this.tone(660, 0, 0.09, 'sine', 0.14);
+        this.tone(990, 0.07, 0.13, 'sine', 0.14);
+      } else if (name === 'levelup') {
+        notes = [523, 659, 784, 1046, 1318];
+        for (i = 0; i < notes.length; i++) this.tone(notes[i], i * 0.07, 0.16, 'triangle', 0.13);
+      } else if (name === 'boss') {
+        this.tone(110, 0, 0.9, 'sawtooth', 0.17, 55);
+        this.tone(82, 0.05, 0.9, 'square', 0.08, 41);
+        this.noise(0, 0.55, 0.12, 320);
+      } else if (name === 'gate') {
+        this.tone(160, 0, 0.32, 'sawtooth', 0.12, 240);
+        this.noise(0.08, 0.22, 0.06, 700);
+        this.tone(523, 0.3, 0.16, 'triangle', 0.11);
+      } else if (name === 'clear') {
+        notes = [523, 659, 784, 1046, 1318, 1568];
+        var dly = [0, 0.12, 0.24, 0.36, 0.54, 0.66];
+        for (i = 0; i < notes.length; i++) this.tone(notes[i], dly[i], 0.22, 'square', 0.11);
+        this.tone(262, 0, 0.9, 'triangle', 0.1);
+        this.tone(392, 0.36, 0.6, 'triangle', 0.09);
+      } else if (name === 'deny') {
+        this.tone(190, 0, 0.13, 'square', 0.09, 140);
+      }
+    }
+  };
+
+  function playBgm() {
+    if (!Sound.bgmOn) return;
+    try {
+      bgmEl.volume = 0.55;
+      var p = bgmEl.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function applyBgm() {
+    if (Sound.bgmOn) playBgm();
+    else { try { bgmEl.pause(); } catch (e) {} }
+  }
+  function updateSoundUI() {
+    var tb = $('toggle-bgm'), ts = $('toggle-sfx');
+    tb.setAttribute('aria-pressed', Sound.bgmOn ? 'true' : 'false');
+    tb.textContent = Sound.bgmOn ? '켜짐' : '꺼짐';
+    ts.setAttribute('aria-pressed', Sound.sfxOn ? 'true' : 'false');
+    ts.textContent = Sound.sfxOn ? '켜짐' : '꺼짐';
+    $('btn-sound').textContent = (Sound.bgmOn && Sound.sfxOn) ? '🔊' : ((Sound.bgmOn || Sound.sfxOn) ? '🔉' : '🔇');
+  }
+  function closeSoundPanel() {
+    $('sound-panel').hidden = true;
+    $('btn-sound').setAttribute('aria-expanded', 'false');
+  }
+
+  /* ============================================================
+   * C. 던전별 2D 비주얼 테마 · 성향 외형(직업) 정의
+   * ============================================================ */
+  var DVIS = {
+    test0: { void: '#0b0720', floorA: '#3a2d66', floorB: '#332759', floorC: '#463676', wall: '#1e1640', wallEdge: '#120c2b', wallTop: '#7a66c9', accent: '#fbbf24', npc: '#7c3aed', boss1: '#4c1d95', boss2: '#b91c1c', bossHorn: '#fde68a', gate: '#f59e0b', miniFloor: '#4c3d86' },
+    test1: { void: '#07120b', floorA: '#274d33', floorB: '#21442c', floorC: '#30603f', wall: '#16301f', wallEdge: '#0c1d12', wallTop: '#58995f', accent: '#86efac', npc: '#16a34a', boss1: '#0f5132', boss2: '#0f766e', bossHorn: '#d9f99d', gate: '#f59e0b', miniFloor: '#37693f' },
+    test2: { void: '#06101f', floorA: '#2b4664', floorB: '#253e59', floorC: '#345573', wall: '#13253c', wallEdge: '#0a1728', wallTop: '#6a95c4', accent: '#7dd3fc', npc: '#0284c7', boss1: '#312e81', boss2: '#4338ca', bossHorn: '#bae6fd', gate: '#38bdf8', miniFloor: '#3c5e82' },
+    test3: { void: '#14060f', floorA: '#4a2740', floorB: '#412136', floorC: '#5c314d', wall: '#25101f', wallEdge: '#160913', wallTop: '#b06a8c', accent: '#fda4af', npc: '#be123c', boss1: '#7f1d1d', boss2: '#1d4ed8', bossHorn: '#fecdd3', gate: '#f87171', miniFloor: '#663552' }
+  };
+  var EV_THEME = {
+    test0: {
+      npc: ['고대 사제', '신전 지기', '유물 학자', '별을 읽는 자'],
+      sign: ['고대 비석', '룬 이정표', '예언의 석판'],
+      chest: ['유물 상자', '황금 궤', '봉인된 보관함'],
+      boss: '대신전의 수호신',
+      lines: {
+        npc: ['낡은 로브의 현자가 다가온다. “한 가지 물음에 답해 보게.”', '신전을 지키던 자가 고개를 든다. “그대의 생각을 듣고 싶군.”', '사제가 촛불을 밝히며 묻는다. “이 길을 고른 이유는 무엇인가?”', '별을 읽는 자가 수정구를 내민다. “별이 그대의 대답을 기다린다.”'],
+        sign: ['비석에 빛나는 룬이 떠오른다. “답을 새겨야 길이 열린다.”', '고대 석판의 문장이 눈앞에 아른거린다.', '이정표의 룬이 반짝이며 물음을 던진다.'],
+        chest: ['봉인된 유물 상자에서 목소리가 흘러나온다. “열쇠 대신 답을 내놓아라.”', '황금 궤의 자물쇠가 빛난다. “문답을 통과해야 열린다.”', '고대 보관함이 낮게 울린다. “그대의 선택을 증표로 삼겠다.”'],
+        boss: ['대신전의 수호신이 깨어난다! “마지막 문답으로 그대를 시험하겠다.”']
+      }
+    },
+    test1: {
+      npc: ['숲의 안내자', '이끼 낀 현자', '나무지기', '숲의 마녀'],
+      sign: ['이끼 낀 이정표', '고목 표지판', '숲의 나뭇결 표지'],
+      chest: ['뿌리 보물상자', '이끼 상자', '숲의 꿀단지 궤'],
+      boss: '숲의 고대 수호자',
+      lines: {
+        npc: ['잎사귀 망토를 두른 안내자가 손을 든다. “숲이 네 생각을 묻는다.”', '고목 아래 현자가 미소 짓는다. “천천히, 네 마음대로 답해 보게.”', '나무지기가 도토리를 굴리며 묻는다. “요즘 어떤 길이 편한가?”', '숲의 마녀가 수프를 젓다 말고 묻는다. “정말 그렇게 생각하니?”'],
+        sign: ['이끼 낀 이정표에 글씨가 보인다. “길은 생각을 따라 갈라진다.”', '나뭇결에 새겨진 물음이 바람에 흔들린다.', '숲의 표지가 달빛에 번쩍이며 묻는다.'],
+        chest: ['뿌리에 감긴 상자가 살며시 열릴 듯 흔들린다. “답을 보여 다오.”', '이끼 상자의 자물쇠가 초록빛으로 빛난다.', '숲의 궤에서 달콤한 향과 함께 물음이 흘러나온다.'],
+        boss: ['숲의 고대 수호자가 거대한 가지를 들어 올린다! “마지막 물음이다.”']
+      }
+    },
+    test2: {
+      npc: ['성문지기', '정책 서기관', '성의 연금술사', '회의록 지기'],
+      sign: ['성벽 게시판', '현상금 표지판', '왕의 칙령 비석'],
+      chest: ['세금 궤', '금고 상자', '정책 보물상자'],
+      boss: '성채의 철벽 수호자',
+      lines: {
+        npc: ['성문지기가 창을 기대고 묻는다. “성에 들려면 답부터 내놔야지.”', '서기관이 깃펜을 들며 말한다. “이 안건에 대한 의견을 적어 두겠습니다.”', '연금술사가 플라스크를 흔들며 묻는다. “어느 쪽이 더 나은 정책일까?”', '회의록 지기가 두루마리를 펼친다. “한 줄로 말해 주시오.”'],
+        sign: ['성벽 게시판에 최신 안건이 붙어 있다. “시민의 의견을 구합니다.”', '칙령 비석이 묵직한 소리로 묻는다.', '현상금 표지판 뒤쪽에 작은 물음이 적혀 있다.'],
+        chest: ['세금 궤의 뚜껑이 들썩인다. “답을 내면 열어 주지.”', '금고 상자의 자물쇠가 파란 빛을 낸다.', '보물상자 안에서 서류가 쏟아질 듯 물음이 나온다.'],
+        boss: ['성채의 철벽 수호자가 방패를 두드린다! “마지막 안건이다.”']
+      }
+    },
+    test3: {
+      npc: ['탑의 문지기', '두 얼굴의 사자', '붉은 사자', '푸른 사자'],
+      sign: ['탑의 안내판', '봉인 표지', '두 탑의 이정표'],
+      chest: ['붉은 궤', '푸른 궤', '블라인드 상자'],
+      boss: '블라인드 탑의 수호자',
+      lines: {
+        npc: ['탑의 문지기가 가면을 고쳐 쓰며 묻는다. “어느 쪽 주장이 옳다고 보는가?”', '두 얼굴의 사자가 빙긋 웃는다. “어느 탑이든 정직하게만 답하라.”', '붉은 사자가 깃발을 흔들며 묻는다.', '푸른 사자가 두루마리를 내밀며 묻는다.'],
+        sign: ['탑의 안내판에 정체를 감춘 문장이 떠 있다. “정당 이름은 잊고, 주장만 보라.”', '봉인 표지의 문양이 빛나며 묻는다.', '두 탑의 이정표가 반반씩 빛난다.'],
+        chest: ['붉은 궤에서 낮은 목소리가 들린다. “내용을 보고 판단하라.”', '푸른 궤의 자물쇠가 반짝인다.', '블라인드 상자가 흔들리며 물음을 던진다. “어느 쪽에 더 가까운가?”'],
+        boss: ['블라인드 탑의 수호자가 가면을 벗는다! “마지막 문답이다.”']
+      }
+    }
+  };
+  var PALETTES = {
+    test0: ['#b91c1c', '#f97316', '#eab308', '#22d3ee', '#38bdf8', '#818cf8', '#d946ef'],
+    test1: ['#b91c1c', '#f97316', '#eab308', '#22d3ee', '#38bdf8', '#818cf8', '#d946ef'],
+    test2: ['#ef4444', '#f59e0b', '#84cc16', '#14b8a6', '#0ea5e9', '#6366f1', '#a855f7'],
+    test3: ['#dc2626', '#f87171', '#fb923c', '#e2e8f0', '#60a5fa', '#3b82f6', '#1d4ed8']
+  };
+  function dvisFor(id) { return DVIS[id] || DVIS.test0; }
+  function lookInfo(testId, idx) {
+    var pal = PALETTES[testId] || PALETTES.test1;
+    var base;
+    if (testId === 'test0') base = { title: RPG.test0.titles[idx], charm: RPG.test0.characters[idx], emblem: RPG.test0.emblems[idx] };
+    else {
+      var r = (RPG[testId] && RPG[testId][idx]) || { title: '', character: '', emblem: '🧭' };
+      base = { title: r.title, charm: r.character, emblem: r.emblem };
+    }
+    return { tierIdx: idx, cls: base.title, character: base.charm, emblem: base.emblem, color: pal[idx] };
+  }
+
+  /* ============================================================
+   * D. 모험 기록 저장소 (localStorage 전용 · 실패해도 앱은 계속)
+   * ============================================================ */
+  var elDungeons = $('dungeons');
+  var elRecordsList = $('records-list');
+  var elRecordsEmpty = $('records-empty');
+  var elRecordsClear = $('records-clear');
+  var elBanner = $('summary-banner');
+  var elBannerText = $('banner-text');
+  var elBannerClose = $('banner-close');
+  var elBackdrop = $('confirm-backdrop');
+  var elConfirmTitle = $('confirm-title');
+  var elConfirmDesc = $('confirm-desc');
+  var elConfirmOk = $('confirm-ok');
+  var elConfirmCancel = $('confirm-cancel');
+  var elToast = $('toast');
+  var toastTimer = null;
+  var pendingConfirm = null;
+
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2200);
+  }
+  function storeKeys() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(STORE_PREFIX) === 0) out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function loadRecords() {
+    var list = [];
+    var keys = storeKeys();
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var rec = JSON.parse(localStorage.getItem(keys[i]));
+        if (!rec || typeof rec !== 'object') continue;
+        rec._key = keys[i];
+        rec._id = keys[i].slice(STORE_PREFIX.length);
+        list.push(rec);
+      } catch (e) {}
+    }
+    list.sort(function (a, b) {
+      var ta = Number(a.savedAt) || Date.parse(a.completedAt) || 0;
+      var tb = Number(b.savedAt) || Date.parse(b.completedAt) || 0;
+      return tb - ta;
+    });
+    return list;
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function formatTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function pruneRecords() {
+    var list = loadRecords();
+    if (list.length <= MAX_RECORDS) return;
+    for (var i = MAX_RECORDS; i < list.length; i++) {
+      try { localStorage.removeItem(list[i]._key); } catch (e) {}
+    }
+  }
+  function saveResult(rec) {
+    if (!rec || typeof rec !== 'object') return false;
+    var id = Date.now().toString(36) + '-' + Math.floor(vrand() * 1e9).toString(36);
+    try {
+      localStorage.setItem(STORE_PREFIX + id, JSON.stringify(rec));
+    } catch (e) {
+      showToast('모험 기록을 저장하지 못했어요.');
+      return false;
+    }
+    pruneRecords();
+    renderRecords();
+    return true;
+  }
+  function deleteRecord(id) {
+    try { localStorage.removeItem(STORE_PREFIX + id); } catch (e) {}
+    renderRecords();
+    showToast('기록을 삭제했어요');
+  }
+  function clearRecords() {
+    var keys = storeKeys();
+    for (var i = 0; i < keys.length; i++) {
+      try { localStorage.removeItem(keys[i]); } catch (e) {}
+    }
+    renderRecords();
+    showToast('모든 모험 기록을 삭제했어요');
+  }
+  function renderRecords() {
+    var list = loadRecords();
+    elRecordsList.innerHTML = '';
+    elRecordsEmpty.hidden = list.length > 0;
+    elRecordsClear.hidden = list.length === 0;
+    for (var i = 0; i < list.length; i++) {
+      (function (rec) {
+        var li = document.createElement('li');
+        li.className = 'record';
+        li.setAttribute('data-id', rec._id);
+        var crest = document.createElement('span');
+        crest.className = 'rec-crest';
+        crest.setAttribute('aria-hidden', 'true');
+        crest.textContent = rec.emblem || '🏅';
+        var main = document.createElement('div');
+        main.className = 'rec-main';
+        var top = document.createElement('div');
+        top.className = 'rec-top';
+        var dun = document.createElement('span');
+        dun.className = 'rec-dungeon';
+        var dInfo = DUNGEON_MAP[rec.testId];
+        dun.textContent = (dInfo ? dInfo.emoji + ' ' : '') + (rec.dungeonName || '모험');
+        var timeEl = document.createElement('time');
+        timeEl.className = 'rec-time';
+        timeEl.setAttribute('datetime', rec.completedAt || '');
+        timeEl.textContent = formatTime(rec.completedAt);
+        top.appendChild(dun); top.appendChild(timeEl); main.appendChild(top);
+        var title = document.createElement('div');
+        title.className = 'rec-title';
+        title.textContent = rec.title || '칭호';
+        main.appendChild(title);
+        if (rec.character) {
+          var ch = document.createElement('div');
+          ch.className = 'rec-char';
+          ch.textContent = '캐릭터 · ' + rec.character;
+          main.appendChild(ch);
+        }
+        var tierRow = document.createElement('div');
+        tierRow.className = 'rec-tier';
+        if (rec.tierName) {
+          var pill = document.createElement('span');
+          pill.className = 'tier-pill';
+          pill.style.background = rec.tierBg || '#e2e8f0';
+          pill.style.color = '#0f172a';
+          pill.textContent = rec.tierName;
+          tierRow.appendChild(pill);
+        }
+        if (rec.summary) {
+          var sum = document.createElement('span');
+          sum.className = 'rec-sum';
+          sum.textContent = rec.summary;
+          tierRow.appendChild(sum);
+        }
+        main.appendChild(tierRow);
+        if (rec.details && rec.details.length) {
+          var ul = document.createElement('ul');
+          ul.className = 'rec-details';
+          for (var j = 0; j < rec.details.length; j++) {
+            var dli = document.createElement('li');
+            dli.textContent = rec.details[j];
+            ul.appendChild(dli);
+          }
+          main.appendChild(ul);
+        }
+        if (rec.testName) {
+          var nm = document.createElement('div');
+          nm.className = 'rec-name';
+          nm.textContent = rec.testName;
+          main.appendChild(nm);
+        }
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'rec-del';
+        del.setAttribute('aria-label', (rec.title || '모험 기록') + ' 삭제');
+        del.textContent = '삭제';
+        del.addEventListener('click', function () {
+          openConfirm({
+            title: '이 모험 기록을 지울까요?',
+            desc: '삭제한 기록은 되돌릴 수 없어요.',
+            okLabel: '삭제',
+            onOk: function () { deleteRecord(rec._id); }
+          });
+        });
+        li.appendChild(crest); li.appendChild(main); li.appendChild(del);
+        elRecordsList.appendChild(li);
+      })(list[i]);
+    }
+  }
+  function openConfirm(opts) {
+    pendingConfirm = opts.onOk || null;
+    elConfirmTitle.textContent = opts.title || '계속할까요?';
+    elConfirmDesc.textContent = opts.desc || '';
+    elConfirmOk.textContent = opts.okLabel || '확인';
+    elBackdrop.hidden = false;
+    try { elConfirmCancel.focus(); } catch (e) {}
+  }
+  function closeConfirm() { elBackdrop.hidden = true; pendingConfirm = null; }
+  function openBanner(text) {
+    elBannerText.textContent = String(text || '');
+    elBanner.hidden = false;
+    try {
+      var sel = window.getSelection();
+      var range = document.createRange();
+      range.selectNodeContents(elBannerText);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+    try { elBannerClose.focus(); } catch (e) {}
+  }
+
+  /* ============================================================
+   * E. 상태 · 던전 맵 생성 (결정적 배치 · 내장 난수 미사용)
+   * ============================================================ */
+  var S = {
+    screen: 'launcher', dungeonId: null, quest: null, total: 0, answers: [], idx: 0,
+    lvStep: 2, xp: 0, level: 1, look: null, map: null,
+    player: { x: 0, y: 0, dir: 'up', moving: false, stepT: 0, trailT: 0 },
+    cam: { x: 0, y: 0 }, camInit: false,
+    path: [], quick: false, modalOpen: false, modalIndex: -1, answering: false,
+    ending: false, bossSeen: false, fx: [], frames: 0, hintTimer: null, bossFlashTimer: null
+  };
+
+  function buildMap(testId, total) {
+    var qz = total / 4;
+    var rows = Math.ceil(total / MAP_COLS);
+    var w = MAP_COLS * FOOT_W, h = rows * FOOT_H;
+    var tiles = new Uint8Array(w * h);
+    function set(x, y, v) { if (x >= 0 && y >= 0 && x < w && y < h) tiles[y * w + x] = v; }
+    var rooms = [];
+    var r, yy, xx, ri;
+    for (r = 0; r < total; r++) {
+      var row = Math.floor(r / MAP_COLS);
+      var rawCol = r % MAP_COLS;
+      var col = (row % 2 === 0) ? rawCol : (MAP_COLS - 1 - rawCol);
+      var ox = col * FOOT_W, oy = row * FOOT_H;
+      rooms.push({ idx: r, row: row, col: col, ox: ox, oy: oy, cx: ox + 4, cy: oy + 3 });
+      for (yy = 0; yy < FOOT_H; yy++) {
+        for (xx = 0; xx < FOOT_W; xx++) {
+          var inner = (xx >= 1 && xx <= 7 && yy >= 1 && yy <= 5);
+          set(ox + xx, oy + yy, inner ? 1 : 2);
+        }
+      }
+    }
+    var gates = [];
+    for (ri = 0; ri < total - 1; ri++) {
+      var a = rooms[ri], b = rooms[ri + 1];
+      var isGate = ((ri + 1) % qz === 0);
+      var tv = isGate ? 4 : 3;
+      var t1, t2;
+      if (a.row === b.row) {
+        var y = a.oy + 3;
+        var xa = (b.col > a.col) ? a.ox + 8 : a.ox;
+        var xb = (b.col > a.col) ? a.ox + 9 : a.ox - 1;
+        t1 = { x: xa, y: y }; t2 = { x: xb, y: y };
+      } else {
+        var x = a.ox + 4;
+        t1 = { x: x, y: a.oy + 6 }; t2 = { x: x, y: a.oy + 7 };
+      }
+      set(t1.x, t1.y, tv); set(t2.x, t2.y, tv);
+      if (isGate) gates.push({ z: Math.round((ri + 1) / qz), t1: t1, t2: t2, roomAfter: ri, open: false });
+    }
+    var torches = [];
+    for (ri = 0; ri < total; ri++) {
+      var rm = rooms[ri];
+      torches.push({ x: (rm.ox + 2) * TILE + 16, y: (rm.oy + 1) * TILE - 5, phase: (ri * 1.7) % 6.28 });
+      torches.push({ x: (rm.ox + 6) * TILE + 16, y: (rm.oy + 1) * TILE - 5, phase: (ri * 2.3 + 1.1) % 6.28 });
+    }
+    var th = EV_THEME[testId] || EV_THEME.test0;
+    var events = [];
+    for (ri = 0; ri < total; ri++) {
+      var rm2 = rooms[ri];
+      var kind = (ri === total - 1) ? 'boss' : (ri % 3 === 0 ? 'npc' : (ri % 3 === 1 ? 'sign' : 'chest'));
+      var names = kind === 'boss' ? [th.boss] : th[kind];
+      var lines = kind === 'boss' ? th.lines.boss : th.lines[kind];
+      events.push({
+        idx: ri, kind: kind, name: names[ri % names.length], line: lines[ri % lines.length],
+        x: rm2.cx * TILE + 16, y: rm2.cy * TILE + 16, tileX: rm2.cx, tileY: rm2.cy
+      });
+    }
+    return {
+      w: w, h: h, tiles: tiles, rooms: rooms, gates: gates, torches: torches, events: events,
+      spawn: { x: rooms[0].cx * TILE + 16, y: (rooms[0].cy + 1) * TILE + 16 }
+    };
+  }
+
+  function walkable(tx, ty) {
+    if (!S.map || tx < 0 || ty < 0 || tx >= S.map.w || ty >= S.map.h) return false;
+    var t = S.map.tiles[ty * S.map.w + tx];
+    return t === 1 || t === 3;
+  }
+  function roomOfPlayer() {
+    var map = S.map;
+    var col = clamp(Math.floor(S.player.x / (FOOT_W * TILE)), 0, MAP_COLS - 1);
+    var row = Math.floor(S.player.y / (FOOT_H * TILE));
+    var r = (row % 2 === 0) ? (row * MAP_COLS + col) : (row * MAP_COLS + (MAP_COLS - 1 - col));
+    return clamp(r, 0, S.total - 1);
+  }
+  function zoneOf(idx, total) {
+    var qz = total / 4;
+    return Math.min(4, Math.floor(Math.min(idx, total - 1) / qz) + 1);
+  }
+
+  /* ============================================================
+   * F. 성향 외형 계산 · HUD · 게이트
+   * ============================================================ */
+  function computeLook() {
+    var testId = S.quest.testId, qs = S.quest.questions, ans = S.answers;
+    var pct = 50, cnt = 0, i, raw, q, sum;
+    if (testId === 'test1') {
+      sum = 0; cnt = 0;
+      for (i = 0; i < qs.length; i++) { raw = ans[i]; if (raw == null) continue; q = qs[i]; sum += q.reverse ? 6 - raw : raw; cnt++; }
+      if (cnt) pct = (sum - cnt) / (4 * cnt) * 100;
+    } else if (testId === 'test2') {
+      sum = 0; cnt = 0;
+      for (i = 0; i < qs.length; i++) { raw = ans[i]; if (raw == null) continue; q = qs[i]; sum += q.dir === 1 ? raw : 6 - raw; cnt++; }
+      if (cnt) pct = (sum - cnt) / (4 * cnt) * 100;
+    } else if (testId === 'test3') {
+      sum = 0; cnt = 0;
+      for (i = 0; i < qs.length; i++) { raw = ans[i]; if (raw == null) continue; q = qs[i]; sum += q.party === 'dpk' ? raw : 6 - raw; cnt++; }
+      if (cnt) pct = (sum - cnt) / (4 * cnt) * 100;
+    } else {
+      var acc = { values: { s: 0, c: 0 }, politics: { s: 0, c: 0 }, party: { s: 0, c: 0 } };
+      for (i = 0; i < qs.length; i++) {
+        raw = ans[i]; if (raw == null) continue; q = qs[i];
+        var conv = q.dir === 1 ? raw : 6 - raw;
+        if (acc[q.test]) { acc[q.test].s += conv; acc[q.test].c++; }
+      }
+      var tot = 0, sub = 0, keys = ['values', 'politics', 'party'];
+      for (i = 0; i < keys.length; i++) {
+        var a = acc[keys[i]];
+        if (a.c) { sub += (a.s - a.c) / (4 * a.c) * 100; tot++; }
+      }
+      cnt = tot;
+      if (tot) pct = sub / tot;
+    }
+    pct = clamp(pct, 0, 100);
+    var idx = cnt ? clamp(Math.round(pct / 100 * 6), 0, 6) : 3;
+    return lookInfo(testId, idx);
+  }
+
+  function renderStatsMini() {
+    if (!S.quest) return;
+    var testId = S.quest.testId;
+    var defs = GAUGE_DEFS[testId] || [];
+    var vals = computeGauges(testId, S.quest.questions, S.answers);
+    var html = '';
+    for (var i = 0; i < vals.length; i++) {
+      var d = defs[i] || { icon: '' };
+      html += '<div class="mini-stat s' + i + '">' +
+        '<div class="mini-stat-head"><span>' + d.icon + ' ' + esc(vals[i].label) + '</span><b>' + vals[i].value + '</b></div>' +
+        '<div class="mini-stat-bar"><span style="width:' + vals[i].value + '%"></span></div>' +
+      '</div>';
+    }
+    $('stats-mini').innerHTML = html;
+  }
+
+  function updateHud() {
+    if (!S.quest) return;
+    var pct = S.total ? Math.round(S.idx / S.total * 100) : 0;
+    var zone = zoneOf(S.idx, S.total);
+    $('stage-badge').textContent = '⚔️ ' + zone + '구역 · ' + S.idx + ' / ' + S.total;
+    $('hud-progress-fill').style.width = pct + '%';
+    $('hud-progress-text').textContent = '탐험 ' + pct + '%';
+    $('hud-progress-bar').setAttribute('aria-valuenow', String(pct));
+    var look = S.look;
+    $('hero-emblem').textContent = look.emblem;
+    $('hero-emblem').style.borderColor = look.color;
+    $('hero-class').textContent = look.cls;
+    $('hero-title').textContent = look.character;
+    $('hero-level').textContent = 'Lv.' + S.level;
+    $('hero-xp').textContent = 'XP ' + S.xp;
+    $('hero-xp-fill').style.width = Math.round((S.idx % S.lvStep) / S.lvStep * 100) + '%';
+    renderStatsMini();
+  }
+
+  function openGates(withFx) {
+    var map = S.map;
+    if (!map) return;
+    for (var i = 0; i < map.gates.length; i++) {
+      var g = map.gates[i];
+      if (g.open || S.idx <= g.roomAfter) continue;
+      g.open = true;
+      map.tiles[g.t1.y * map.w + g.t1.x] = 3;
+      map.tiles[g.t2.y * map.w + g.t2.x] = 3;
+      if (withFx) {
+        Sound.sfx('gate');
+        var gx = (g.t1.x + 0.5) * TILE, gy = (g.t1.y + 0.5) * TILE;
+        addFx({ x: gx, y: gy, vx: 0, vy: 0, life: 0, max: 0.6, color: '#fde047', ring: true });
+        floatText(gx, gy - 14, '🚪 ' + g.z + '구역 문 열림!', '#fde68a');
+        showHint('🚪 ' + g.z + '구역으로 가는 문이 열렸어요!', 2600);
+      }
+    }
+  }
+
+  /* ============================================================
+   * G. 이펙트 (파티클 · 떠오르는 글자)
+   * ============================================================ */
+  function addFx(p) { if (S.fx.length < 260) S.fx.push(p); }
+  function burst(x, y, n, color, speed) {
+    for (var i = 0; i < n; i++) {
+      var a = vrand() * Math.PI * 2;
+      var sp = (0.35 + vrand() * 0.9) * (speed || 1) * 62;
+      addFx({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 34, life: 0, max: 0.45 + vrand() * 0.5, color: color || '#fde047', size: 1.6 + vrand() * 2.8, text: null });
+    }
+  }
+  function floatText(x, y, text, color, big) {
+    addFx({ x: x, y: y, vx: 0, vy: -30, life: 0, max: big ? 1.5 : 0.95, color: color || '#fde68a', text: text, size: big ? 15 : 12 });
+  }
+  function updateFx(dt) {
+    for (var i = S.fx.length - 1; i >= 0; i--) {
+      var f = S.fx[i];
+      f.life += dt;
+      if (f.life >= f.max) { S.fx.splice(i, 1); continue; }
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      if (!f.text && !f.ring) f.vy += 150 * dt;
+    }
+  }
+
+  /* ============================================================
+   * H. 모험 시작 · 문답 모달 · 퀵 모드 · 완료
+   * ============================================================ */
+  function startQuest(testId) {
+    var dungeon = DUNGEON_MAP[testId];
+    if (!dungeon) return;
+    S.dungeonId = testId;
+    S.quest = buildQuest(testId);           /* ← 원본 랜덤 추출 함수 그대로(내장 난수를 쓰는 유일한 지점) */
+    S.total = S.quest.questions.length;
+    S.answers = new Array(S.total).fill(null);
+    S.idx = 0; S.xp = 0; S.level = 1;
+    S.lvStep = Math.max(1, Math.ceil(S.total / 10));
+    S.quick = false; S.modalOpen = false; S.modalIndex = -1; S.answering = false;
+    S.ending = false; S.bossSeen = false; S.fx = [];
+    S.path = []; S.camInit = false; S.frames = 0;
+    resetStick();
+    for (var k in keys) if (Object.prototype.hasOwnProperty.call(keys, k)) keys[k] = false;
+    S.map = buildMap(testId, S.total);
+    S.player = { x: S.map.spawn.x, y: S.map.spawn.y, dir: 'up', moving: false, stepT: 0, trailT: 0 };
+    S.look = computeLook();
+    $('event-modal').hidden = true;
+    $('screen-play').classList.remove('quick-mode');
+    var qb = $('btn-quick'); qb.classList.remove('on'); qb.setAttribute('aria-pressed', 'false');
+    closeSoundPanel();
+    updateSoundUI();
+    updateHud();
+    showScreen('play');
+    resizeGame();
+    try {
+      if (window.history && history.state && history.state.tdDungeon2d) history.replaceState({ tdDungeon2d: testId }, '');
+      else if (window.history && history.pushState) history.pushState({ tdDungeon2d: testId }, '');
+    } catch (e) {}
+    playBgm();
+    showHint('던전에 들어섰다! 빛나는 사건에 다가가 조사하세요', 3800);
+  }
+
+  function renderEventModal(idx) {
+    var q = S.quest.questions[idx];
+    var m = qMeta(S.quest.testId, q);
+    var ev = S.map.events[idx];
+    var kindLabel = { npc: '길잡이 NPC', sign: '이정표', chest: '보물상자', boss: '수호자' }[ev.kind];
+    var kindIcon = { npc: '🧙', sign: '🪧', chest: '🎁', boss: '👹' }[ev.kind];
+    $('ev-card').classList.toggle('boss', ev.kind === 'boss');
+    $('ev-ico').textContent = kindIcon;
+    $('ev-kind').textContent = kindLabel;
+    $('ev-name').textContent = ev.name;
+    $('ev-count').textContent = '사건 ' + (idx + 1) + ' / ' + S.total;
+    $('ev-line').textContent = ev.line;
+    $('ev-q-text').textContent = q.text;
+    var opts = S.quest.scale, html = '';
+    for (var i = 0; i < opts.length; i++) {
+      var o = opts[i];
+      var badge = optionBadge(m, o.value);
+      html += '<button type="button" class="ev-opt" data-oi="' + i + '" data-val="' + o.value + '">' +
+        '<span class="ev-opt-label">' + esc(o.label) + '</span>' +
+        '<span class="ev-badge' + (badge.bal ? ' bal' : '') + '">' + esc(badge.text) + '</span>' +
+      '</button>';
+    }
+    var box = $('ev-options');
+    box.innerHTML = html;
+    var btns = box.querySelectorAll('.ev-opt');
+    for (var k = 0; k < btns.length; k++) {
+      (function (b) { b.addEventListener('click', function () { answerEvent(Number(b.getAttribute('data-oi'))); }); })(btns[k]);
+    }
+  }
+
+  function openEvent(idx, viaQuick) {
+    if (S.screen !== 'play' || S.modalOpen || S.ending || S.answering) return;
+    if (idx !== S.idx || idx >= S.total) return;
+    S.modalOpen = true; S.modalIndex = idx; S.answering = false; S.path = [];
+    S.player.moving = false;
+    renderEventModal(idx);
+    $('ev-quick-exit').hidden = false;
+    $('ev-quick-exit').textContent = S.quick ? '⚡ 빠른 설문 끄기' : '⚡ 빠른 설문 켜기';
+    $('ev-foot-text').textContent = S.quick ? '빠른 설문 모드 · 답하면 다음 문항으로' : '선택하면 모험에 기록돼요';
+    $('event-modal').hidden = false;
+    var ev = S.map.events[idx];
+    Sound.sfx(ev.kind === 'boss' ? 'boss' : (ev.kind === 'chest' ? 'chest' : 'talk'));
+  }
+
+  function applyAnswer(value) {
+    var prevLevel = S.level, prevLook = S.look.tierIdx;
+    S.answers[S.idx] = value;
+    S.idx += 1;
+    S.xp = S.idx * 10;
+    S.level = 1 + Math.floor(S.idx / S.lvStep);
+    S.look = computeLook();
+    openGates(true);
+    updateHud();
+    burst(S.player.x, S.player.y - 6, 12, S.look.color, 1.5);
+    floatText(S.player.x, S.player.y - 26, '+10 XP', '#fde68a');
+    if (S.level > prevLevel) {
+      Sound.sfx('levelup');
+      floatText(S.player.x, S.player.y - 44, 'LEVEL UP! Lv.' + S.level, '#a5f3fc', true);
+      burst(S.player.x, S.player.y - 10, 24, '#fde047', 2.3);
+    } else if (S.look.tierIdx !== prevLook) {
+      floatText(S.player.x, S.player.y - 44, S.look.emblem + ' ' + S.look.cls, S.look.color, true);
+    }
+  }
+
+  function answerEvent(oi) {
+    if (!S.modalOpen || S.answering || S.ending) return;
+    var opts = S.quest.scale;
+    if (!opts[oi]) return;
+    S.answering = true;
+    var btns = $('ev-options').querySelectorAll('.ev-opt');
+    for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+    if (btns[oi]) btns[oi].classList.add('selected');
+    Sound.sfx('confirm');
+    applyAnswer(opts[oi].value);
+    var last = S.idx >= S.total;
+    setTimeout(function () {
+      if (!S.modalOpen) return;
+      S.modalOpen = false; S.modalIndex = -1; S.answering = false;
+      $('event-modal').hidden = true;
+      if (last) {
+        S.ending = true;
+        Sound.sfx('clear');
+        burst(S.player.x, S.player.y, 48, S.look.color, 2.5);
+        floatText(S.player.x, S.player.y - 30, '던전 클리어!', '#fde68a', true);
+        setTimeout(function () { finishQuest(); }, 850);
+      } else if (S.quick) {
+        openEvent(S.idx, true);
+      } else {
+        showHint('다음 빛나는 사건을 향해 걸어가세요! (' + S.idx + ' / ' + S.total + ')', 2600);
+      }
+    }, 300);
+  }
+
+  function setQuick(on) {
+    if (S.screen !== 'play' || S.ending) return;
+    on = !!on;
+    if (S.quick === on) return;
+    S.quick = on; S.path = [];
+    $('screen-play').classList.toggle('quick-mode', on);
+    var b = $('btn-quick');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    resetStick();
+    if (on) {
+      showHint('⚡ 빠른 설문 모드 — 이동 없이 연속으로 문항을 풀어요', 4200);
+      if (!S.modalOpen && S.idx < S.total) openEvent(S.idx, true);
+      if (S.modalOpen) { $('ev-quick-exit').hidden = false; $('ev-quick-exit').textContent = '⚡ 빠른 설문 끄기'; $('ev-foot-text').textContent = '빠른 설문 모드 · 답하면 다음 문항으로'; }
+    } else {
+      if (S.modalOpen) { S.modalOpen = false; S.modalIndex = -1; S.answering = false; $('event-modal').hidden = true; }
+      showHint('탐험 모드 — 걸어 다니며 빛나는 사건을 찾아요', 3200);
+    }
+  }
+
+  function finishQuest() {
+    var testId = S.quest.testId, questions = S.quest.questions, answers = S.answers;
+    var out;
+    if (testId === 'test0') out = endingTest0(calcTest0(questions, answers));
+    else if (testId === 'test1') out = endingTest1(calcTest1(questions, answers));
+    else if (testId === 'test2') out = endingTest2(calcTest2(questions, answers));
+    else out = endingTest3(calcTest3(questions, answers));
+    $('ending-root').innerHTML = out.html;
+    showScreen('ending');
+    var saved = saveResult(out.record);
+    var btnSummary = $('btn-summary');
+    if (btnSummary) btnSummary.addEventListener('click', function () { openBanner(out.summaryText); });
+    var btnOther = $('btn-other-dungeon');
+    if (btnOther) btnOther.addEventListener('click', function () { exitToLauncher(false); });
+    var btnRetry = $('btn-retry');
+    if (btnRetry) btnRetry.addEventListener('click', function () { startQuest(testId); });
+    showToast(saved ? '🏅 모험 기록에 저장됐어요' : '결과를 저장하지 못했어요.');
+    S.ending = true;
+    S.modalOpen = false;
+  }
+
+  var hintTimer = null;
+  function showHint(text, ms) {
+    var el = $('hint-line');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () { el.classList.remove('show'); }, ms || 2500);
+  }
+  function flashBoss(text) {
+    var el = $('boss-flash');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(S.bossFlashTimer);
+    S.bossFlashTimer = setTimeout(function () { el.classList.remove('show'); }, 1700);
+  }
+
+  function exitToLauncher(fromPop) {
+    S.modalOpen = false; S.modalIndex = -1; S.answering = false; S.ending = false;
+    $('event-modal').hidden = true;
+    closeSoundPanel();
+    resetStick();
+    showScreen('launcher');
+    if (!fromPop) {
+      try { if (window.history && history.state && history.state.tdDungeon2d && history.back) history.back(); } catch (e) {}
+    }
+  }
+
+  /* ============================================================
+   * I. 조작 · 이동 · 충돌 · BFS 목적지 이동
+   * ============================================================ */
+  var keys = {};
+  var stick = { active: false, id: null, dx: 0, dy: 0 };
+  var joyEl = $('joystick'), stickEl = $('stick');
+  var cv = $('game'), ctx2d = cv.getContext('2d');
+  var mm = $('minimap'), mmx = mm.getContext('2d');
+  var dpr = 1, viewW = 390, viewH = 800;
+
+  function resetStick() {
+    stick.active = false; stick.id = null; stick.dx = 0; stick.dy = 0;
+    if (stickEl) stickEl.style.transform = 'translate(0px,0px)';
+  }
+  function blockedAt(px, py) {
+    var pts = [[px - PLAYER_HALF, py - PLAYER_HALF], [px + PLAYER_HALF, py - PLAYER_HALF], [px - PLAYER_HALF, py + PLAYER_HALF], [px + PLAYER_HALF, py + PLAYER_HALF]];
+    for (var i = 0; i < 4; i++) {
+      if (!walkable(Math.floor(pts[i][0] / TILE), Math.floor(pts[i][1] / TILE))) return true;
+    }
+    return false;
+  }
+  function movePlayer(dx, dy) {
+    var nx = S.player.x + dx;
+    if (!blockedAt(nx, S.player.y)) S.player.x = nx;
+    var ny = S.player.y + dy;
+    if (!blockedAt(S.player.x, ny)) S.player.y = ny;
+  }
+  function findPath(sx, sy, gx, gy) {
+    var map = S.map, w = map.w, h = map.h;
+    if (!walkable(gx, gy)) return null;
+    var prev = new Int32Array(w * h).fill(-1);
+    var q = new Int32Array(w * h), qh = 0, qt = 0;
+    var s = sy * w + sx, t = gy * w + gx;
+    if (s === t) return [];
+    prev[s] = s; q[qt++] = s;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (qh < qt) {
+      var cur = q[qh++];
+      if (cur === t) break;
+      var cx = cur % w, cy = (cur - cx) / w;
+      for (var d = 0; d < 4; d++) {
+        var nx = cx + dirs[d][0], ny = cy + dirs[d][1];
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        var ni = ny * w + nx;
+        if (prev[ni] !== -1 || !walkable(nx, ny)) continue;
+        prev[ni] = cur; q[qt++] = ni;
+      }
+    }
+    if (prev[t] === -1) return null;
+    var path = [], c = t;
+    while (c !== s) { var px = c % w, py = (c - px) / w; path.push({ x: px, y: py }); c = prev[c]; }
+    path.reverse();
+    return path;
+  }
+  function tapToMove(sx, sy) {
+    var map = S.map;
+    if (!map) return;
+    var wx = sx + S.cam.x, wy = sy + S.cam.y;
+    var gx = Math.floor(wx / TILE), gy = Math.floor(wy / TILE);
+    if (!walkable(gx, gy)) {
+      var found = null;
+      for (var rad = 1; rad <= 3 && !found; rad++) {
+        for (var dy = -rad; dy <= rad && !found; dy++) {
+          for (var dx = -rad; dx <= rad && !found; dx++) {
+            if (Math.abs(dx) !== rad && Math.abs(dy) !== rad) continue;
+            if (walkable(gx + dx, gy + dy)) found = { x: gx + dx, y: gy + dy };
+          }
+        }
+      }
+      if (!found) return;
+      gx = found.x; gy = found.y;
+    }
+    var stx = Math.floor(S.player.x / TILE), sty = Math.floor(S.player.y / TILE);
+    var p = findPath(stx, sty, gx, gy);
+    if (!p) { Sound.sfx('deny'); return; }
+    S.path = p.map(function (t) { return { x: t.x * TILE + 16, y: t.y * TILE + 16 }; });
+    addFx({ x: gx * TILE + 16, y: gy * TILE + 16, vx: 0, vy: 0, life: 0, max: 0.55, color: '#7dd3fc', ring: true });
+  }
+  function actionPress() {
+    if (S.screen !== 'play' || S.quick || S.modalOpen || S.ending) return;
+    if (S.idx >= S.total) return;
+    var ev = S.map.events[S.idx];
+    var dx = ev.x - S.player.x, dy = ev.y - S.player.y;
+    if (dx * dx + dy * dy < 70 * 70) { S.path = []; openEvent(S.idx, false); }
+    else showHint('빛나는 사건에 더 가까이 다가가세요', 2000);
+  }
+
+  /* ---------- 입력 이벤트 연결 ---------- */
+  window.addEventListener('keydown', function (e) {
+    if (S.screen !== 'play') return;
+    var k = String(e.key || '').toLowerCase();
+    if (k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright' || k === 'w' || k === 'a' || k === 's' || k === 'd') {
+      keys[k] = true;
+      e.preventDefault();
+    } else if (k === ' ' || k === 'enter') {
+      if (!S.modalOpen) { e.preventDefault(); actionPress(); }
+    } else if (k === 'escape') {
+      closeSoundPanel();
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    var k = String(e.key || '').toLowerCase();
+    keys[k] = false;
+  });
+  window.addEventListener('blur', function () {
+    for (var k in keys) keys[k] = false;
+    resetStick();
+  });
+
+  joyEl.addEventListener('pointerdown', function (e) {
+    if (S.screen !== 'play' || S.quick || S.modalOpen || S.ending) return;
+    e.preventDefault();
+    Sound.ensure();
+    stick.active = true; stick.id = e.pointerId;
+    try { joyEl.setPointerCapture(e.pointerId); } catch (err) {}
+    setStickFromEvent(e);
+  });
+  joyEl.addEventListener('pointermove', function (e) {
+    if (!stick.active || e.pointerId !== stick.id) return;
+    e.preventDefault();
+    setStickFromEvent(e);
+  });
+  function endStick(e) {
+    if (!stick.active) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== stick.id) return;
+    resetStick();
+  }
+  joyEl.addEventListener('pointerup', endStick);
+  joyEl.addEventListener('pointercancel', endStick);
+  joyEl.addEventListener('lostpointercapture', endStick);
+  function setStickFromEvent(e) {
+    var r = joyEl.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var dx = e.clientX - cx, dy = e.clientY - cy;
+    var max = r.width / 2 - 14;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    stick.dx = dx / max; stick.dy = dy / max;
+    stickEl.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    if (S.screen !== 'play' || S.quick || S.modalOpen || S.ending) return;
+    e.preventDefault();
+    Sound.ensure();
+    var r = cv.getBoundingClientRect();
+    tapToMove(e.clientX - r.left, e.clientY - r.top);
+  });
+  $('btn-action').addEventListener('click', function () { Sound.ensure(); actionPress(); });
+  $('btn-quick').addEventListener('click', function () { Sound.ensure(); setQuick(!S.quick); });
+  $('ev-quick-exit').addEventListener('click', function () {
+    if (S.quick) setQuick(false);
+    else { Sound.ensure(); setQuick(true); }
+  });
+  $('btn-back-map').addEventListener('click', function () { exitToLauncher(false); });
+  $('btn-sound').addEventListener('click', function () {
+    var p = $('sound-panel');
+    if (p.hidden) { p.hidden = false; $('btn-sound').setAttribute('aria-expanded', 'true'); updateSoundUI(); }
+    else closeSoundPanel();
+  });
+  $('sound-close').addEventListener('click', closeSoundPanel);
+  $('toggle-bgm').addEventListener('click', function () {
+    Sound.bgmOn = !Sound.bgmOn; Sound.save(); applyBgm(); updateSoundUI();
+  });
+  $('toggle-sfx').addEventListener('click', function () {
+    Sound.sfxOn = !Sound.sfxOn; Sound.save(); updateSoundUI();
+    if (Sound.sfxOn) Sound.sfx('confirm');
+  });
+  elConfirmCancel.addEventListener('click', closeConfirm);
+  elConfirmOk.addEventListener('click', function () { var cb = pendingConfirm; closeConfirm(); if (cb) cb(); });
+  elBackdrop.addEventListener('click', function (e) { if (e.target === elBackdrop) closeConfirm(); });
+  elRecordsClear.addEventListener('click', function () {
+    var count = loadRecords().length;
+    if (!count) return;
+    openConfirm({
+      title: '모험 기록을 모두 지울까요?',
+      desc: '저장된 기록 ' + count + '건이 모두 삭제되며 되돌릴 수 없어요.',
+      okLabel: '전체 삭제',
+      onOk: function () { clearRecords(); }
+    });
+  });
+  elBannerClose.addEventListener('click', function () { elBanner.hidden = true; });
+  elBanner.addEventListener('click', function (e) { if (e.target === elBanner) elBanner.hidden = true; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!elBackdrop.hidden) closeConfirm();
+      else if (!elBanner.hidden) elBanner.hidden = true;
+    }
+  });
+  window.addEventListener('popstate', function () {
+    if (S.screen !== 'launcher') exitToLauncher(true);
+  });
+
+  /* ============================================================
+   * J. 업데이트 루프
+   * ============================================================ */
+  function update(dt, t) {
+    if (S.screen !== 'play') return;
+    if (!S.modalOpen && !S.ending) {
+      var vx = 0, vy = 0;
+      if (keys['arrowleft'] || keys['a']) vx -= 1;
+      if (keys['arrowright'] || keys['d']) vx += 1;
+      if (keys['arrowup'] || keys['w']) vy -= 1;
+      if (keys['arrowdown'] || keys['s']) vy += 1;
+      if (stick.active && (Math.abs(stick.dx) > 0.18 || Math.abs(stick.dy) > 0.18)) { vx = stick.dx; vy = stick.dy; S.path = []; }
+      var len = Math.sqrt(vx * vx + vy * vy);
+      if (len > 0.01) {
+        S.path = [];
+        if (len > 1) { vx /= len; vy /= len; }
+        movePlayer(vx * PLAYER_SPEED * dt, vy * PLAYER_SPEED * dt);
+        S.player.moving = true;
+        if (Math.abs(vx) > Math.abs(vy)) S.player.dir = vx > 0 ? 'right' : 'left';
+        else S.player.dir = vy > 0 ? 'down' : 'up';
+      } else if (S.path.length) {
+        var wp = S.path[0];
+        var dx = wp.x - S.player.x, dy = wp.y - S.player.y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 2.2) {
+          S.path.shift();
+          if (!S.path.length) S.player.moving = false;
+        } else {
+          var step = Math.min(d, PLAYER_SPEED * dt);
+          movePlayer(dx / d * step, dy / d * step);
+          S.player.moving = true;
+          if (Math.abs(dx) > Math.abs(dy)) S.player.dir = dx > 0 ? 'right' : 'left';
+          else S.player.dir = dy > 0 ? 'down' : 'up';
+        }
+      } else {
+        S.player.moving = false;
+      }
+      if (S.player.moving) {
+        S.player.stepT -= dt;
+        if (S.player.stepT <= 0) {
+          S.player.stepT = 0.28;
+          Sound.sfx('step');
+          addFx({ x: S.player.x + (vrand() - 0.5) * 10, y: S.player.y + 11, vx: (vrand() - 0.5) * 16, vy: -8, life: 0, max: 0.32, color: shade(S.look.color, 0.35), size: 2, text: null });
+        }
+        S.player.trailT -= dt;
+        if (S.player.trailT <= 0) {
+          S.player.trailT = 0.07;
+          addFx({ x: S.player.x + (vrand() - 0.5) * 8, y: S.player.y - 2 + (vrand() - 0.5) * 8, vx: 0, vy: -12, life: 0, max: 0.42, color: S.look.color, size: 2.2, text: null });
+        }
+      } else {
+        S.player.stepT = 0;
+      }
+      /* 활성 사건 근접 → 문답 카드 자동 등장 */
+      if (S.idx < S.total) {
+        var ev = S.map.events[S.idx];
+        var adx = ev.x - S.player.x, ady = ev.y - S.player.y;
+        if (adx * adx + ady * ady < 26 * 26) {
+          S.path = [];
+          openEvent(S.idx, false);
+        }
+      }
+      /* 보스 방 첫 진입 */
+      if (!S.bossSeen && !S.modalOpen) {
+        if (roomOfPlayer() === S.total - 1) {
+          S.bossSeen = true;
+          Sound.sfx('boss');
+          flashBoss('⚠️ 수호자의 방에 들어섰다!');
+        }
+      }
+    }
+    updateFx(dt);
+  }
+
+  /* ============================================================
+   * K. 2D 타일 렌더링 (Canvas)
+   * ============================================================ */
+  function resizeGame() {
+    if ($('screen-play').hidden) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (w < 10 || h < 10) return;
+    viewW = w; viewH = h;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx2d.imageSmoothingEnabled = false;
+  }
+
+  function drawTile(tx, ty, t, camx, camy, dv) {
+    var X = tx * TILE - camx, Y = ty * TILE - camy;
+    var map = S.map;
+    if (t === 1 || t === 3 || t === 4) {
+      var h = thash(tx, ty);
+      var col = ((tx + ty) & 1) ? dv.floorA : dv.floorB;
+      if (h % 11 === 0) col = dv.floorC;
+      ctx2d.fillStyle = col;
+      ctx2d.fillRect(X, Y, TILE, TILE);
+      ctx2d.fillStyle = 'rgba(2,6,23,0.18)';
+      ctx2d.fillRect(X, Y + TILE - 2, TILE, 2);
+      ctx2d.fillRect(X + TILE - 2, Y, 2, TILE);
+      if (h % 7 === 0) {
+        ctx2d.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx2d.fillRect(X + 5 + (h % 9), Y + 7 + (h % 12), 9, 2);
+      }
+      if (t === 3) {
+        var lr = walkable(tx - 1, ty) && walkable(tx + 1, ty);
+        ctx2d.fillStyle = '#8a5a2b';
+        if (lr) {
+          ctx2d.fillRect(X, Y, TILE, 4); ctx2d.fillRect(X, Y + TILE - 4, TILE, 4);
+          ctx2d.fillStyle = '#fbbf24'; ctx2d.fillRect(X + 2, Y + 1, TILE - 4, 1); ctx2d.fillRect(X + 2, Y + TILE - 2, TILE - 4, 1);
+        } else {
+          ctx2d.fillRect(X, Y, 4, TILE); ctx2d.fillRect(X + TILE - 4, Y, 4, TILE);
+          ctx2d.fillStyle = '#fbbf24'; ctx2d.fillRect(X + 1, Y + 2, 1, TILE - 4); ctx2d.fillRect(X + TILE - 2, Y + 2, 1, TILE - 4);
+        }
+      } else if (t === 4) {
+        ctx2d.fillStyle = '#1e293b'; ctx2d.fillRect(X, Y, TILE, TILE);
+        ctx2d.fillStyle = '#64748b';
+        for (var b = 4; b < TILE; b += 8) ctx2d.fillRect(X + b, Y + 2, 3, TILE - 4);
+        ctx2d.fillStyle = dv.gate; ctx2d.fillRect(X + TILE / 2 - 5, Y + TILE / 2 - 5, 10, 10);
+        ctx2d.fillStyle = '#0f172a'; ctx2d.fillRect(X + TILE / 2 - 1, Y + TILE / 2 - 2, 2, 4);
+      }
+    } else if (t === 2) {
+      ctx2d.fillStyle = dv.wall;
+      ctx2d.fillRect(X, Y, TILE, TILE);
+      ctx2d.fillStyle = dv.wallEdge;
+      ctx2d.fillRect(X, Y + 10, TILE, 2); ctx2d.fillRect(X, Y + 21, TILE, 2);
+      ctx2d.fillRect(X + ((ty & 1) ? 10 : 22), Y + 1, 2, 9);
+      ctx2d.fillRect(X + ((ty & 1) ? 22 : 10), Y + 12, 2, 9);
+      ctx2d.fillRect(X + ((ty & 1) ? 14 : 6), Y + 23, 2, 9);
+      var below = (ty + 1 < map.h) ? map.tiles[(ty + 1) * map.w + tx] : 0;
+      if (below === 1 || below === 3) {
+        ctx2d.fillStyle = dv.wallTop;
+        ctx2d.fillRect(X, Y + TILE - 6, TILE, 3);
+      }
+      ctx2d.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx2d.fillRect(X, Y, TILE, 2);
+    }
+  }
+
+  function drawTorch(tr, camx, camy, dv, t) {
+    var x = tr.x - camx, y = tr.y - camy;
+    if (x < -50 || x > viewW + 50 || y < -50 || y > viewH + 50) return;
+    var fl = 0.72 + 0.28 * Math.sin(t * 9 + tr.phase) * Math.sin(t * 5.3 + tr.phase * 1.7);
+    ctx2d.save();
+    ctx2d.globalCompositeOperation = 'lighter';
+    var R = 44 + 6 * fl;
+    var g = ctx2d.createRadialGradient(x, y - 4, 2, x, y - 4, R);
+    g.addColorStop(0, 'rgba(253, 224, 71, ' + (0.34 * fl).toFixed(3) + ')');
+    g.addColorStop(0.45, 'rgba(251, 146, 60, ' + (0.12 * fl).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx2d.fillStyle = g;
+    ctx2d.beginPath(); ctx2d.arc(x, y - 4, R, 0, Math.PI * 2); ctx2d.fill();
+    ctx2d.restore();
+    ctx2d.fillStyle = '#5b3a1a'; ctx2d.fillRect(x - 2, y, 4, 9);
+    ctx2d.fillStyle = '#f59e0b'; ctx2d.beginPath(); ctx2d.ellipse(x, y - 3, 4, 6 + fl, 0, 0, Math.PI * 2); ctx2d.fill();
+    ctx2d.fillStyle = '#fef08a'; ctx2d.beginPath(); ctx2d.ellipse(x, y - 2, 2, 3.2 + fl * 0.6, 0, 0, Math.PI * 2); ctx2d.fill();
+  }
+
+  function drawSprite(kind, state, dv, t) {
+    if (kind === 'npc') {
+      ctx2d.fillStyle = dv.npc;
+      roundRectPath(ctx2d, -8, -18, 16, 22, 5); ctx2d.fill();
+      ctx2d.fillStyle = shade(dv.npc, -0.4);
+      ctx2d.beginPath(); ctx2d.arc(0, -21, 7, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.fillStyle = '#f6d3a8';
+      ctx2d.beginPath(); ctx2d.arc(0, -20, 4.4, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.fillStyle = '#1e293b';
+      ctx2d.fillRect(-2.4, -21, 1.5, 1.5); ctx2d.fillRect(1, -21, 1.5, 1.5);
+      ctx2d.fillStyle = '#8b5a2b'; ctx2d.fillRect(10, -22, 2, 30);
+      ctx2d.fillStyle = dv.accent; ctx2d.beginPath(); ctx2d.arc(11, -24, 3.2, 0, Math.PI * 2); ctx2d.fill();
+    } else if (kind === 'sign') {
+      ctx2d.fillStyle = '#6b4423'; ctx2d.fillRect(-2, -14, 4, 26);
+      ctx2d.fillStyle = '#a16207';
+      roundRectPath(ctx2d, -13, -30, 26, 15, 3); ctx2d.fill();
+      ctx2d.fillStyle = '#fde68a';
+      ctx2d.fillRect(-9, -26, 16, 2); ctx2d.fillRect(-9, -22, 11, 2); ctx2d.fillRect(-9, -18, 14, 2);
+    } else if (kind === 'chest') {
+      ctx2d.fillStyle = '#92400e';
+      roundRectPath(ctx2d, -12, -12, 24, 20, 3); ctx2d.fill();
+      ctx2d.fillStyle = '#fbbf24';
+      ctx2d.fillRect(-2, -12, 4, 20);
+      ctx2d.fillRect(-12, -3, 24, 2);
+      if (state === 'done') {
+        ctx2d.fillStyle = '#1c1917'; ctx2d.fillRect(-11, -18, 22, 7);
+        ctx2d.fillStyle = '#b45309'; roundRectPath(ctx2d, -13, -30, 26, 8, 3); ctx2d.fill();
+        ctx2d.fillStyle = '#fbbf24'; ctx2d.fillRect(-2, -30, 4, 8);
+      } else {
+        ctx2d.fillStyle = '#b45309'; roundRectPath(ctx2d, -13, -19, 26, 9, 3); ctx2d.fill();
+        ctx2d.fillStyle = '#fbbf24'; ctx2d.fillRect(-2, -19, 4, 9);
+        ctx2d.fillRect(-4, -11, 8, 6);
+        ctx2d.fillStyle = '#78350f'; ctx2d.fillRect(-1, -9, 2, 3);
+      }
+    } else if (kind === 'boss') {
+      var pulse = 0.5 + 0.5 * Math.sin(t * 4);
+      ctx2d.save();
+      ctx2d.globalCompositeOperation = 'lighter';
+      var g = ctx2d.createRadialGradient(0, -18, 3, 0, -18, 40 + pulse * 8);
+      g.addColorStop(0, 'rgba(248, 113, 113, ' + (0.34 + 0.14 * pulse).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(248, 113, 113, 0)');
+      ctx2d.fillStyle = g;
+      ctx2d.beginPath(); ctx2d.arc(0, -18, 44 + pulse * 8, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.restore();
+      ctx2d.fillStyle = shade(dv.boss1, -0.3);
+      roundRectPath(ctx2d, -15, -34, 30, 38, 8); ctx2d.fill();
+      ctx2d.fillStyle = dv.boss1;
+      roundRectPath(ctx2d, -11, -30, 22, 30, 6); ctx2d.fill();
+      ctx2d.fillStyle = dv.boss2;
+      ctx2d.fillRect(-11, -14, 22, 4);
+      ctx2d.fillStyle = dv.bossHorn;
+      ctx2d.beginPath(); ctx2d.moveTo(-10, -32); ctx2d.lineTo(-16, -44); ctx2d.lineTo(-5, -35); ctx2d.closePath(); ctx2d.fill();
+      ctx2d.beginPath(); ctx2d.moveTo(10, -32); ctx2d.lineTo(16, -44); ctx2d.lineTo(5, -35); ctx2d.closePath(); ctx2d.fill();
+      ctx2d.fillStyle = '#0f172a';
+      roundRectPath(ctx2d, -8, -27, 16, 12, 4); ctx2d.fill();
+      ctx2d.fillStyle = 'rgba(248, 113, 113, ' + (0.7 + 0.3 * pulse).toFixed(3) + ')';
+      ctx2d.beginPath(); ctx2d.arc(-4, -21, 2.2, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.beginPath(); ctx2d.arc(4, -21, 2.2, 0, Math.PI * 2); ctx2d.fill();
+    }
+  }
+
+  function drawEvent(ev, camx, camy, dv, t) {
+    var sx = ev.x - camx, sy = ev.y - camy;
+    if (sx < -60 || sx > viewW + 60 || sy < -70 || sy > viewH + 70) return;
+    var state = ev.idx < S.idx ? 'done' : (ev.idx === S.idx ? 'active' : 'sealed');
+    var bob = state === 'active' ? Math.sin(t * 3 + ev.idx) * 2 : 0;
+    var isBoss = ev.kind === 'boss';
+    ctx2d.fillStyle = 'rgba(2,6,23,0.42)';
+    ctx2d.beginPath(); ctx2d.ellipse(sx, sy + 12, isBoss ? 18 : 13, isBoss ? 6.5 : 5, 0, 0, Math.PI * 2); ctx2d.fill();
+    if (state === 'active') {
+      var pulse = 0.5 + 0.5 * Math.sin(t * 4 + ev.idx);
+      ctx2d.save();
+      ctx2d.globalCompositeOperation = 'lighter';
+      var rad = isBoss ? 46 : 30;
+      var g = ctx2d.createRadialGradient(sx, sy + bob, 2, sx, sy + bob, rad + pulse * 6);
+      g.addColorStop(0, 'rgba(253, 224, 71, ' + (0.44 + 0.18 * pulse).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx2d.fillStyle = g;
+      ctx2d.beginPath(); ctx2d.arc(sx, sy + bob, rad + pulse * 6, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.restore();
+      ctx2d.strokeStyle = 'rgba(253, 224, 71, ' + (0.5 + 0.4 * pulse).toFixed(3) + ')';
+      ctx2d.lineWidth = 2;
+      ctx2d.beginPath(); ctx2d.ellipse(sx, sy + 12, (isBoss ? 21 : 15) + pulse * 3, (isBoss ? 8 : 6) + pulse, 0, 0, Math.PI * 2); ctx2d.stroke();
+    }
+    ctx2d.save();
+    ctx2d.translate(sx, sy + bob);
+    if (state === 'sealed') ctx2d.globalAlpha = 0.48;
+    else if (state === 'done') ctx2d.globalAlpha = 0.66;
+    drawSprite(ev.kind, state, dv, t);
+    ctx2d.restore();
+    if (state === 'sealed') {
+      var ly = sy - 22 + bob;
+      ctx2d.fillStyle = 'rgba(203,213,225,0.9)';
+      roundRectPath(ctx2d, sx - 5, ly - 3, 10, 9, 2); ctx2d.fill();
+      ctx2d.strokeStyle = 'rgba(203,213,225,0.9)'; ctx2d.lineWidth = 2;
+      ctx2d.beginPath(); ctx2d.arc(sx, ly - 3, 3.4, Math.PI, Math.PI * 2); ctx2d.stroke();
+    } else if (state === 'done') {
+      ctx2d.fillStyle = '#10b981';
+      ctx2d.beginPath(); ctx2d.arc(sx + 12, sy - 14 + bob, 7, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.strokeStyle = '#ecfdf5'; ctx2d.lineWidth = 2;
+      ctx2d.beginPath();
+      ctx2d.moveTo(sx + 8.5, sy - 14 + bob); ctx2d.lineTo(sx + 11.2, sy - 11.2 + bob); ctx2d.lineTo(sx + 15.5, sy - 16.6 + bob);
+      ctx2d.stroke();
+    } else {
+      var iy = sy - (isBoss ? 58 : 32) + Math.sin(t * 5) * 2.5 + bob;
+      ctx2d.fillStyle = '#fbbf24';
+      roundRectPath(ctx2d, sx - 8, iy - 11, 16, 20, 5); ctx2d.fill();
+      ctx2d.fillStyle = '#231600';
+      ctx2d.font = '900 15px sans-serif'; ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
+      ctx2d.fillText('!', sx, iy);
+    }
+  }
+
+  function drawHeroOn(g, sx, sy, look, t, scale, moving, dir) {
+    g.save();
+    g.translate(sx, sy);
+    g.scale(scale, scale);
+    var bob = moving ? Math.abs(Math.sin(t * 11)) * 2 : Math.sin(t * 2) * 0.6;
+    g.fillStyle = 'rgba(2,6,23,0.45)';
+    g.beginPath(); g.ellipse(0, 12, 11, 4.5, 0, 0, Math.PI * 2); g.fill();
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var ar = 20 + look.tierIdx * 2.4 + Math.sin(t * 3.2) * 2;
+    var ga = g.createRadialGradient(0, -2, 2, 0, -2, ar);
+    ga.addColorStop(0, rgba(look.color, 0.5));
+    ga.addColorStop(0.55, rgba(look.color, 0.18));
+    ga.addColorStop(1, rgba(look.color, 0));
+    g.fillStyle = ga;
+    g.beginPath(); g.arc(0, -2, ar, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.strokeStyle = rgba(look.color, 0.85); g.lineWidth = 1.5;
+    g.beginPath(); g.ellipse(0, 12, 13, 5, 0, 0, Math.PI * 2); g.stroke();
+    /* 망토 */
+    g.fillStyle = shade(look.color, -0.42);
+    roundRectPath(g, -9, -10 - bob, 18, 24, 6); g.fill();
+    /* 갑옷(성향 컬러) */
+    g.fillStyle = look.color;
+    roundRectPath(g, -7, -7 - bob, 14, 17, 4); g.fill();
+    /* 장식 트림 */
+    g.fillStyle = shade(look.color, 0.5);
+    g.fillRect(-7, -7 - bob, 14, 3);
+    g.fillRect(-7, 7 - bob, 14, 3);
+    /* 머리 */
+    g.fillStyle = '#f6d3a8';
+    g.beginPath(); g.arc(0, -13 - bob, 6.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = shade(look.color, -0.18);
+    g.beginPath(); g.arc(0, -15 - bob, 6.6, Math.PI, Math.PI * 2); g.fill();
+    g.fillRect(-6.6, -15 - bob, 13.2, 2.2);
+    var ex = dir === 'left' ? -1.6 : (dir === 'right' ? 1.6 : 0);
+    g.fillStyle = '#1e293b';
+    g.beginPath(); g.arc(-2.3 + ex, -12.5 - bob, 1.1, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(2.3 + ex, -12.5 - bob, 1.1, 0, Math.PI * 2); g.fill();
+    /* 직업 배지 (가슴 엠블럼) */
+    g.fillStyle = 'rgba(15,23,42,0.88)';
+    g.beginPath(); g.arc(0, -1 - bob, 5.6, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = shade(look.color, 0.65); g.lineWidth = 1.3; g.stroke();
+    g.font = '8px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#ffffff';
+    g.fillText(look.emblem, 0, -0.5 - bob);
+    g.restore();
+  }
+
+  function drawFx(camx, camy, t) {
+    var i, f;
+    for (i = 0; i < S.fx.length; i++) {
+      f = S.fx[i];
+      if (f.text) continue;
+      var a = 1 - f.life / f.max;
+      var sx = f.x - camx, sy = f.y - camy;
+      if (f.ring) {
+        ctx2d.globalAlpha = Math.max(0, a) * 0.9;
+        ctx2d.strokeStyle = f.color;
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath();
+        ctx2d.arc(sx, sy, 6 + (f.life / f.max) * 24, 0, Math.PI * 2);
+        ctx2d.stroke();
+        ctx2d.globalAlpha = 1;
+      } else {
+        ctx2d.globalAlpha = Math.max(0, a);
+        ctx2d.fillStyle = f.color;
+        ctx2d.fillRect(sx - f.size / 2, sy - f.size / 2, f.size, f.size);
+        ctx2d.globalAlpha = 1;
+      }
+    }
+  }
+  function drawFxTexts(camx, camy) {
+    for (var i = 0; i < S.fx.length; i++) {
+      var f = S.fx[i];
+      if (!f.text) continue;
+      var a = 1 - f.life / f.max;
+      if (a < 0.25) a = a / 0.25;
+      var sx = f.x - camx, sy = f.y - camy;
+      ctx2d.globalAlpha = Math.max(0, Math.min(1, a));
+      ctx2d.font = '900 ' + f.size + 'px ' + 'Pretendard, "Noto Sans KR", system-ui, sans-serif';
+      ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
+      ctx2d.lineWidth = 3; ctx2d.strokeStyle = 'rgba(2,6,23,0.85)';
+      ctx2d.strokeText(f.text, sx, sy);
+      ctx2d.fillStyle = f.color;
+      ctx2d.fillText(f.text, sx, sy);
+      ctx2d.globalAlpha = 1;
+    }
+  }
+
+  function drawMinimap(t) {
+    var W = 192, H = 256;
+    if (!S.map) return;
+    mmx.clearRect(0, 0, W, H);
+    mmx.fillStyle = '#0b1226';
+    mmx.fillRect(0, 0, W, H);
+    var map = S.map, mw = map.w * TILE, mh = map.h * TILE;
+    var s = Math.min((W - 8) / mw, (H - 8) / mh);
+    var ox = (W - mw * s) / 2, oy = (H - mh * s) / 2;
+    var rw = Math.max(2, FOOT_W * TILE * s - 1), rh = Math.max(2, FOOT_H * TILE * s - 1);
+    var i, rm, rx, ry;
+    for (i = 0; i < map.rooms.length; i++) {
+      rm = map.rooms[i];
+      rx = ox + rm.col * FOOT_W * TILE * s;
+      ry = oy + rm.row * FOOT_H * TILE * s;
+      if (i < S.idx) mmx.fillStyle = 'rgba(52, 211, 153, 0.55)';
+      else if (i === S.idx) mmx.fillStyle = 'rgba(251, 191, 36, 0.95)';
+      else if (i === map.rooms.length - 1) mmx.fillStyle = 'rgba(248, 113, 113, 0.8)';
+      else mmx.fillStyle = 'rgba(100, 116, 139, 0.45)';
+      mmx.fillRect(rx, ry, rw, rh);
+    }
+    /* 게이트 */
+    for (i = 0; i < map.gates.length; i++) {
+      var g = map.gates[i];
+      var gx = ox + (g.t1.x + 0.5) * TILE * s, gy = oy + (g.t1.y + 0.5) * TILE * s;
+      mmx.fillStyle = g.open ? '#34d399' : '#f87171';
+      mmx.fillRect(gx - 2.5, gy - 2.5, 5, 5);
+    }
+    /* 이벤트 점 */
+    for (i = 0; i < map.events.length; i++) {
+      var ev = map.events[i];
+      var ex = ox + ev.x * s, ey = oy + ev.y * s;
+      if (i < S.idx) {
+        mmx.fillStyle = '#10b981';
+        mmx.beginPath(); mmx.arc(ex, ey, 1.8, 0, Math.PI * 2); mmx.fill();
+      } else if (i === S.idx) {
+        var pr = 3.2 + 1.2 * Math.sin(t * 6);
+        mmx.fillStyle = '#fde047';
+        mmx.beginPath(); mmx.arc(ex, ey, pr, 0, Math.PI * 2); mmx.fill();
+        mmx.strokeStyle = '#ffffff'; mmx.lineWidth = 1;
+        mmx.beginPath(); mmx.arc(ex, ey, pr + 1.6, 0, Math.PI * 2); mmx.stroke();
+      } else if (ev.kind === 'boss') {
+        mmx.fillStyle = '#f87171';
+        mmx.beginPath(); mmx.arc(ex, ey, 2.6, 0, Math.PI * 2); mmx.fill();
+      } else {
+        mmx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+        mmx.beginPath(); mmx.arc(ex, ey, 1.4, 0, Math.PI * 2); mmx.fill();
+      }
+    }
+    /* 플레이어 */
+    var px = ox + S.player.x * s, py = oy + S.player.y * s;
+    mmx.fillStyle = '#ffffff';
+    mmx.beginPath(); mmx.arc(px, py, 3.6, 0, Math.PI * 2); mmx.fill();
+    mmx.strokeStyle = '#38bdf8'; mmx.lineWidth = 2;
+    mmx.beginPath(); mmx.arc(px, py, 4.6, 0, Math.PI * 2); mmx.stroke();
+  }
+
+  function drawGame(t) {
+    if (!S.map) return;
+    var map = S.map, dv = dvisFor(S.dungeonId);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx2d.fillStyle = dv.void;
+    ctx2d.fillRect(0, 0, viewW, viewH);
+    /* 카메라가 플레이어를 항상 화면 중앙에 둔다 — 상단 HUD/조이스틱에 캐릭터가 가리지 않게 */
+    var tcx = S.player.x - viewW / 2;
+    var tcy = S.player.y - viewH / 2;
+    if (!S.camInit) { S.cam.x = tcx; S.cam.y = tcy; S.camInit = true; }
+    else { S.cam.x = lerp(S.cam.x, tcx, 0.16); S.cam.y = lerp(S.cam.y, tcy, 0.16); }
+    var camx = Math.round(S.cam.x), camy = Math.round(S.cam.y);
+    var x0 = Math.max(0, Math.floor(camx / TILE)), y0 = Math.max(0, Math.floor(camy / TILE));
+    var x1 = Math.min(map.w - 1, Math.floor((camx + viewW) / TILE)), y1 = Math.min(map.h - 1, Math.floor((camy + viewH) / TILE));
+    var tx, ty, i;
+    for (ty = y0; ty <= y1; ty++) {
+      for (tx = x0; tx <= x1; tx++) {
+        var tt = map.tiles[ty * map.w + tx];
+        if (tt) drawTile(tx, ty, tt, camx, camy, dv);
+      }
+    }
+    for (i = 0; i < map.torches.length; i++) drawTorch(map.torches[i], camx, camy, dv, t);
+    for (i = 0; i < map.events.length; i++) drawEvent(map.events[i], camx, camy, dv, t);
+    drawFx(camx, camy, t);
+    drawHeroOn(ctx2d, S.player.x - camx, S.player.y - camy, S.look, t, 1, S.player.moving, S.player.dir);
+    drawFxTexts(camx, camy);
+    drawMinimap(t);
+  }
+
+  /* ============================================================
+   * L. 런처(캠프) 2D 캔버스 · 던전 카드
+   * ============================================================ */
+  var hubCv = $('hub-canvas'), hubCtx = hubCv.getContext('2d');
+  var hubW = 0, hubH = 0, hubDpr = 1;
+  function resizeHub() {
+    if ($('screen-launcher').hidden) return;
+    var r = hubCv.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    hubDpr = Math.min(2, window.devicePixelRatio || 1);
+    hubW = r.width; hubH = r.height;
+    hubCv.width = Math.round(hubW * hubDpr);
+    hubCv.height = Math.round(hubH * hubDpr);
+  }
+  function drawHub(t) {
+    if (hubW < 10) resizeHub();
+    if (hubW < 10) return;
+    var g = hubCtx;
+    g.setTransform(hubDpr, 0, 0, hubDpr, 0, 0);
+    var sky = g.createLinearGradient(0, 0, 0, hubH);
+    sky.addColorStop(0, '#0b1030'); sky.addColorStop(0.55, '#1e1b4b'); sky.addColorStop(1, '#2a1f5c');
+    g.fillStyle = sky; g.fillRect(0, 0, hubW, hubH);
+    var i;
+    for (i = 0; i < 48; i++) {
+      var hx = thash(i, 7) / 4294967296, hy = thash(i, 13) / 4294967296;
+      var tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + i));
+      g.fillStyle = 'rgba(226,232,240,' + (0.22 + 0.5 * tw).toFixed(2) + ')';
+      g.fillRect(hx * hubW, hy * hubH * 0.6, 1.6, 1.6);
+    }
+    var mx = hubW * 0.86, my = hubH * 0.22, mr = Math.min(hubW, hubH) * 0.085;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var mg = g.createRadialGradient(mx, my, 1, mx, my, mr * 3.4);
+    mg.addColorStop(0, 'rgba(253,224,71,0.5)'); mg.addColorStop(1, 'rgba(253,224,71,0)');
+    g.fillStyle = mg; g.beginPath(); g.arc(mx, my, mr * 3.4, 0, 6.3); g.fill();
+    g.restore();
+    g.fillStyle = '#fde047'; g.beginPath(); g.arc(mx, my, mr, 0, 6.3); g.fill();
+    /* 능선 */
+    g.fillStyle = '#151038';
+    g.beginPath();
+    g.moveTo(0, hubH * 0.72);
+    g.lineTo(hubW * 0.16, hubH * 0.44);
+    g.lineTo(hubW * 0.34, hubH * 0.68);
+    g.lineTo(hubW * 0.5, hubH * 0.5);
+    g.lineTo(hubW * 0.7, hubH * 0.7);
+    g.lineTo(hubW, hubH * 0.52);
+    g.lineTo(hubW, hubH); g.lineTo(0, hubH); g.closePath(); g.fill();
+    /* 바닥 타일 */
+    var gy = hubH * 0.66;
+    for (var ry = gy; ry < hubH; ry += 12) {
+      for (var rx = 0; rx < hubW; rx += 24) {
+        g.fillStyle = ((Math.floor(rx / 24) + Math.floor((ry - gy) / 12)) & 1) ? '#2c2348' : '#251d3e';
+        g.fillRect(rx, ry, 24, 12);
+      }
+    }
+    /* 4개 던전 포탈 */
+    var keys = ['test0', 'test1', 'test2', 'test3'];
+    var pxs = [0.14, 0.38, 0.62, 0.86];
+    var labels = ['통합 60', '가치관', '정치', '정당'];
+    for (i = 0; i < 4; i++) {
+      var dv = dvisFor(keys[i]);
+      var pcx = hubW * pxs[i];
+      var base = gy + 12;
+      var aw = Math.max(30, Math.min(44, hubW * 0.095));
+      var ah = Math.max(34, Math.min(48, hubH * 0.26));
+      var pulse = 0.55 + 0.45 * Math.sin(t * 2 + i * 1.3);
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      var pg = g.createRadialGradient(pcx, base - ah * 0.5, 2, pcx, base - ah * 0.5, aw * 1.5);
+      pg.addColorStop(0, rgba(dv.accent, 0.42 + 0.2 * pulse));
+      pg.addColorStop(1, rgba(dv.accent, 0));
+      g.fillStyle = pg;
+      g.beginPath(); g.arc(pcx, base - ah * 0.5, aw * 1.5, 0, 6.3); g.fill();
+      g.restore();
+      g.fillStyle = dv.wall;
+      g.beginPath();
+      g.moveTo(pcx - aw / 2, base);
+      g.lineTo(pcx - aw / 2, base - ah * 0.55);
+      g.quadraticCurveTo(pcx - aw / 2, base - ah, pcx, base - ah);
+      g.quadraticCurveTo(pcx + aw / 2, base - ah, pcx + aw / 2, base - ah * 0.55);
+      g.lineTo(pcx + aw / 2, base);
+      g.lineTo(pcx + aw / 2 - 6, base);
+      g.lineTo(pcx + aw / 2 - 6, base - ah * 0.55);
+      g.quadraticCurveTo(pcx + aw / 2 - 6, base - ah + 6, pcx, base - ah + 6);
+      g.quadraticCurveTo(pcx - aw / 2 + 6, base - ah + 6, pcx - aw / 2 + 6, base - ah * 0.55);
+      g.lineTo(pcx - aw / 2 + 6, base);
+      g.closePath(); g.fill();
+      g.fillStyle = rgba(dv.accent, 0.32 + 0.2 * pulse);
+      g.beginPath();
+      g.moveTo(pcx - aw / 2 + 6, base);
+      g.lineTo(pcx - aw / 2 + 6, base - ah * 0.55);
+      g.quadraticCurveTo(pcx - aw / 2 + 6, base - ah + 6, pcx, base - ah + 6);
+      g.quadraticCurveTo(pcx + aw / 2 - 6, base - ah + 6, pcx + aw / 2 - 6, base - ah * 0.55);
+      g.lineTo(pcx + aw / 2 - 6, base);
+      g.closePath(); g.fill();
+      g.fillStyle = '#fde68a';
+      g.font = '800 10px Pretendard, system-ui, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(labels[i], pcx, base + 10);
+    }
+    /* 모닥불 대신 좌우 횃불 */
+    var fb = hubH - 20;
+    for (i = 0; i < 2; i++) {
+      var fx = i === 0 ? hubW * 0.3 : hubW * 0.7;
+      var fl = 0.7 + 0.3 * Math.sin(t * 9 + i * 2);
+      g.fillStyle = '#5b3a1a'; g.fillRect(fx - 2, fb - 2, 4, 12);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      var fg = g.createRadialGradient(fx, fb - 8, 1, fx, fb - 8, 34 + fl * 6);
+      fg.addColorStop(0, 'rgba(253,224,71,' + (0.42 * fl).toFixed(3) + ')');
+      fg.addColorStop(1, 'rgba(251,146,60,0)');
+      g.fillStyle = fg; g.beginPath(); g.arc(fx, fb - 8, 36, 0, 6.3); g.fill();
+      g.restore();
+      g.fillStyle = '#f59e0b'; g.beginPath(); g.ellipse(fx, fb - 9, 4, 6 + fl, 0, 0, 6.3); g.fill();
+      g.fillStyle = '#fef08a'; g.beginPath(); g.ellipse(fx, fb - 8, 2, 3 + fl * 0.6, 0, 0, 6.3); g.fill();
+    }
+    /* 영웅 */
+    var heroLook = { tierIdx: 3, color: '#38bdf8', emblem: '🧭' };
+    drawHeroOn(g, hubW * 0.5, hubH - 12, heroLook, t, 1.15, false, 'down');
+  }
+
+  function renderDungeons() {
+    var html = '';
+    DUNGEONS.forEach(function (d) {
+      var chips = d.chips.map(function (c) { return '<span class="d-chip">' + esc(c) + '</span>'; }).join('');
+      html +=
+        '<button type="button" class="dungeon" data-test="' + d.id + '">' +
+          '<span class="d-icon" aria-hidden="true">' + d.emoji + '</span>' +
+          '<span class="d-body">' +
+            '<span class="d-name">' + esc(d.name) + '</span>' +
+            '<span class="d-sub">' + esc(d.sub) + '</span>' +
+            '<span class="d-desc">' + esc(d.desc) + '</span>' +
+            '<span class="d-meta">' + chips + '</span>' +
+          '</span>' +
+          '<span class="d-arrow" aria-hidden="true">›</span>' +
+        '</button>';
+    });
+    elDungeons.innerHTML = html;
+    var btns = elDungeons.querySelectorAll('.dungeon');
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () { Sound.ensure(); Sound.resume(); startQuest(b.getAttribute('data-test')); });
+      })(btns[i]);
+    }
+  }
+
+  /* ============================================================
+   * M. 화면 전환 · 메인 루프 · 초기화
+   * ============================================================ */
+  function showScreen(name) {
+    S.screen = name;
+    $('screen-launcher').hidden = name !== 'launcher';
+    $('screen-play').hidden = name !== 'play';
+    $('screen-ending').hidden = name !== 'ending';
+    document.body.classList.toggle('mode-play', name === 'play');
+    document.body.classList.toggle('mode-ending', name === 'ending');
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (name === 'launcher') { renderRecords(); requestAnimationFrame(function () { resizeHub(); }); }
+  }
+
+  var loopLast = 0;
+  function loop(ts) {
+    var t = ts / 1000;
+    if (!loopLast) loopLast = t;
+    var dt = Math.min(0.05, Math.max(0.001, t - loopLast));
+    loopLast = t;
+    if (S.screen === 'play') { update(dt, t); drawGame(t); S.frames++; }
+    else if (S.screen === 'launcher') { drawHub(t); }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', function () {
+    if (S.screen === 'play') resizeGame();
+    if (S.screen === 'launcher') resizeHub();
+  });
+
+  window.__tdState = function () {
+    var look = S.look || { tierIdx: 3, cls: '', emblem: '', color: '' };
+    var stored = null;
+    try { stored = JSON.parse(localStorage.getItem(SOUND_KEY) || 'null'); } catch (e) { stored = null; }
+    var modalVisible = !$('event-modal').hidden;
+    return {
+      screen: S.screen, dungeon: S.dungeonId, answered: S.idx, total: S.total || 0,
+      mode: S.quick ? 'quick' : 'explore', modalOpen: !!S.modalOpen, modalIndex: S.modalIndex,
+      modalBoss: $('ev-card').classList.contains('boss'),
+      player: { x: Math.round(S.player.x * 10) / 10, y: Math.round(S.player.y * 10) / 10, dir: S.player.dir, moving: !!S.player.moving },
+      cam: { x: S.cam.x, y: S.cam.y },
+      look: { tierIdx: look.tierIdx, cls: look.cls, emblem: look.emblem, color: look.color },
+      xp: S.xp, level: S.level, pct: S.total ? Math.round(S.idx / S.total * 100) : 0,
+      qText: modalVisible ? $('ev-q-text').textContent : '',
+      answers: S.answers ? S.answers.slice() : [],
+      questionTexts: S.quest ? S.quest.questions.map(function (q) { return q.text; }) : null,
+      frames: S.frames, canvas: { w: cv.width, h: cv.height },
+      bgm: { paused: bgmEl.paused, src: bgmEl.currentSrc || bgmEl.src, readyState: bgmEl.readyState, time: Math.round((bgmEl.currentTime || 0) * 100) / 100 },
+      sound: { bgm: Sound.bgmOn, sfx: Sound.sfxOn, stored: stored },
+      gatesOpen: S.map ? S.map.gates.filter(function (g) { return g.open; }).length : 0,
+      gateCount: S.map ? S.map.gates.length : 0,
+      events: S.map ? S.map.events.map(function (e) { return { x: e.x, y: e.y, kind: e.kind }; }) : null,
+      gateTiles: S.map ? S.map.gates.map(function (g) { return { z: g.z, open: g.open, v1: S.map.tiles[g.t1.y * S.map.w + g.t1.x], v2: S.map.tiles[g.t2.y * S.map.w + g.t2.x], t1: [g.t1.x, g.t1.y], t2: [g.t2.x, g.t2.y] }; }) : null,
+      view: { w: viewW, h: viewH },
+      bossSeen: !!S.bossSeen
+    };
+  };
+
+  Sound.load();
+  updateSoundUI();
+  renderDungeons();
+  renderRecords();
+  showScreen('launcher');
+  requestAnimationFrame(loop);
+
+})();
+</script>
+<!-- PWA_HOME_BEGIN -->
+<style id="pwa-home-style">
+#pwa-home-tab{position:fixed !important;left:0 !important;top:50% !important;transform:translateY(-50%) !important;z-index:2147483646 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;width:46px !important;min-width:46px !important;height:54px !important;min-height:54px !important;padding:4px 0 !important;margin:0 !important;box-sizing:border-box !important;background:rgba(15,23,42,.72) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.45) !important;border-left:0 !important;border-radius:0 14px 14px 0 !important;text-decoration:none !important;font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif !important;font-size:12px !important;font-weight:700 !important;line-height:1 !important;text-align:center !important;box-shadow:0 2px 10px rgba(0,0,0,.35) !important;touch-action:manipulation !important;-webkit-tap-highlight-color:transparent !important;opacity:.82 !important;transition:opacity .15s ease,background .15s ease !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;}
+#pwa-home-tab:hover,#pwa-home-tab:focus-visible,#pwa-home-tab:active{opacity:1 !important;background:rgba(15,23,42,.94) !important;}
+#pwa-home-tab:focus-visible{outline:2px solid #ffb020 !important;outline-offset:1px !important;}
+#pwa-home-tab .pwa-home-ico{font-size:20px !important;line-height:1 !important;display:block !important;}
+#pwa-home-tab .pwa-home-lbl{font-size:12px !important;line-height:1 !important;letter-spacing:.2px !important;display:block !important;}
+</style>
+<a id="pwa-home-tab" href="../../index.html" aria-label="미니앱 허브 홈으로 돌아가기" title="홈으로 돌아가기" onclick="event.stopPropagation();"><span class="pwa-home-ico" aria-hidden="true">🏠</span><span class="pwa-home-lbl">홈</span></a>
+<!-- PWA_HOME_END -->
+</body>
+</html>
