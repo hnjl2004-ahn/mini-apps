@@ -1200,6 +1200,83 @@ mark.hl-mark { background: #fde047; color: #1c1917; padding: 0 .12em; border-rad
   overflow-wrap: anywhere;
 }
 .helper-tools-note button { text-decoration: underline; font-weight: 800; color: #1d4ed8; min-height: 44px; }
+/* ═══════════ 🧺 내 재료 관리 (보유 수량 · 3단계 상태 · 장보기 자동 연동) ═══════════ */
+#stock-view .stock-head { display: flex; flex-direction: column; gap: .6rem; padding-bottom: 1.1rem; border-bottom: 1px solid #e7e5e4; }
+#stock-view .stock-title { margin: 0; font-size: 29px; line-height: 1.25; font-weight: 800; color: #1c1917; word-break: keep-all; }
+#stock-view .stock-sub { margin: .35rem 0 0; font-size: 19px; line-height: 1.5; color: #57534e; word-break: keep-all; }
+.stock-top-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .4rem; }
+.stock-top-btn { min-height: 48px; padding: .5rem 1rem; border-radius: .85rem; font-size: 19px; font-weight: 800; border: 2px solid #d6d3d1; background: #fff; color: #1c1917; touch-action: manipulation; }
+.stock-top-btn:active { transform: translateY(1px); }
+.stock-top-btn.primary { background: #b45309; border-color: #b45309; color: #fff; }
+.stock-top-btn.shop { background: #1c1917; border-color: #1c1917; color: #fff; }
+.stock-summary { margin-top: .8rem; padding: .75rem .85rem; border-radius: 1.1rem; background: #fff; border: 2px solid #e7e5e4; }
+.stock-summary-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.stock-badge { display: inline-flex; align-items: center; gap: .35rem; min-height: 46px; padding: .3rem .8rem; border-radius: .85rem; font-size: 20px; font-weight: 800; border: 2px solid transparent; white-space: nowrap; }
+.stock-badge .num { font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 900; }
+.stock-badge.enough { background: #dcfce7; color: #14532d; border-color: #16a34a; }
+.stock-badge.need { background: #ffedd5; color: #7c2d12; border-color: #ea580c; }
+.stock-badge.none { background: #fee2e2; color: #7f1d1d; border-color: #dc2626; }
+.stock-summary-total { margin-top: .35rem; font-size: 17px; font-weight: 700; color: #57534e; line-height: 1.4; }
+.stock-filter-row { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .65rem; }
+.stock-filter-chip { min-height: 46px; padding: .35rem .9rem; border-radius: 999px; border: 2px solid #d6d3d1; background: #fafaf9; color: #292524; font-size: 18px; font-weight: 800; touch-action: manipulation; }
+.stock-filter-chip .cnt { margin-left: .15rem; font-weight: 900; }
+.stock-filter-chip.active { background: #1c1917; border-color: #1c1917; color: #fff; }
+.stock-filter-chip.f-enough.active { background: #166534; border-color: #166534; }
+.stock-filter-chip.f-need.active { background: #c2410c; border-color: #c2410c; }
+.stock-filter-chip.f-none.active { background: #b91c1c; border-color: #b91c1c; }
+.stock-add-card { margin-top: 1rem; padding: .95rem; border-radius: 1.1rem; background: #fffbeb; border: 2px solid #f59e0b; }
+.stock-add-title { font-size: 22px; font-weight: 800; color: #78350f; margin: 0; }
+.stock-field { margin-top: .65rem; }
+.stock-field label { display: block; font-size: 18px; font-weight: 800; color: #44403c; margin-bottom: .25rem; }
+.stock-input, .stock-select { width: 100%; min-height: 48px; padding: .45rem .6rem; border-radius: .75rem; border: 2px solid #d6d3d1; background: #fff; color: #1c1917; font-size: 20px; font-weight: 700; font-family: inherit; }
+.stock-input:focus, .stock-select:focus { outline: none; border-color: #b45309; box-shadow: 0 0 0 3px rgba(180, 83, 9, .15); }
+.stock-qty-new-row { display: flex; gap: .5rem; align-items: flex-end; }
+.stock-qty-new-row .qty-part { flex: 1 1 45%; min-width: 0; margin-top: .65rem; }
+.stock-qty-new-row .unit-part { flex: 1 1 45%; min-width: 0; margin-top: .65rem; }
+.stock-new-status-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .3rem; }
+.stock-new-status-btn { flex: 1 1 auto; min-height: 48px; padding: .4rem .6rem; border-radius: .8rem; border: 2px solid #d6d3d1; background: #fff; font-size: 18px; font-weight: 800; color: #292524; touch-action: manipulation; }
+.stock-new-status-btn.active[data-new-status="enough"] { background: #166534; border-color: #166534; color: #fff; }
+.stock-new-status-btn.active[data-new-status="need"] { background: #c2410c; border-color: #c2410c; color: #fff; }
+.stock-new-status-btn.active[data-new-status="none"] { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.stock-add-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .85rem; }
+.stock-add-save { flex: 1 1 46%; min-height: 50px; border-radius: .85rem; background: #b45309; border: 2px solid #b45309; color: #fff; font-size: 20px; font-weight: 800; touch-action: manipulation; }
+.stock-add-cancel { flex: 1 1 46%; min-height: 50px; border-radius: .85rem; background: #fff; border: 2px solid #d6d3d1; color: #292524; font-size: 20px; font-weight: 800; touch-action: manipulation; }
+.stock-add-save:active, .stock-add-cancel:active { transform: translateY(1px); }
+.stock-form-msg { margin-top: .55rem; padding: .45rem .6rem; border-radius: .65rem; background: #fee2e2; border: 1px solid #fca5a5; font-size: 18px; font-weight: 800; color: #991b1b; line-height: 1.4; }
+.stock-group { margin-top: 1rem; }
+.stock-group-title { margin: 0 0 .4rem; font-size: 20px; font-weight: 800; color: #57534e; letter-spacing: -.2px; }
+.stock-group-count { font-weight: 800; color: #a8a29e; }
+.stock-list { display: flex; flex-direction: column; gap: .7rem; }
+.stock-item { padding: .7rem .8rem .75rem; border-radius: 1.05rem; background: #fff; border: 2px solid #e7e5e4; border-left-width: 8px; }
+.stock-item[data-stock-state="enough"] { border-left-color: #16a34a; }
+.stock-item[data-stock-state="need"] { border-left-color: #ea580c; }
+.stock-item[data-stock-state="none"] { border-left-color: #dc2626; }
+.stock-item-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .6rem; }
+.stock-item-name { font-size: 22px; font-weight: 800; color: #1c1917; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; }
+.stock-item-custom-tag { display: inline-block; margin-left: .35rem; padding: .05rem .45rem; border-radius: .5rem; background: #fef3c7; color: #78350f; font-size: 16px; font-weight: 800; vertical-align: middle; }
+.stock-item-state { display: inline-flex; align-items: center; padding: .15rem .6rem; border-radius: .7rem; font-size: 18px; font-weight: 800; white-space: nowrap; border: 1.5px solid transparent; }
+.stock-item-state.enough { background: #dcfce7; color: #14532d; border-color: #16a34a; }
+.stock-item-state.need { background: #ffedd5; color: #7c2d12; border-color: #ea580c; }
+.stock-item-state.none { background: #fee2e2; color: #7f1d1d; border-color: #dc2626; }
+.stock-qty-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .45rem; }
+.stock-step-btn { flex: 0 0 auto; width: 46px; height: 48px; border-radius: .8rem; border: 2px solid #a8a29e; background: #f5f5f4; color: #1c1917; font-size: 28px; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.stock-step-btn:active { transform: translateY(1px); background: #e7e5e4; }
+.stock-qty-input { flex: 0 0 auto; width: 64px; height: 48px; text-align: center; border-radius: .8rem; border: 2px solid #a8a29e; background: #fff; color: #1c1917; font-size: 23px; font-weight: 900; font-variant-numeric: tabular-nums; padding: 0 .15rem; }
+.stock-qty-input:focus { outline: none; border-color: #b45309; box-shadow: 0 0 0 3px rgba(180, 83, 9, .15); }
+.stock-unit-select { flex: 0 1 auto; height: 48px; min-width: 70px; border-radius: .8rem; border: 2px solid #a8a29e; background: #fff; color: #1c1917; font-size: 20px; font-weight: 800; padding: 0 .3rem; font-family: inherit; }
+.stock-qty-preview { flex: 1 1 auto; min-width: 2.2em; text-align: right; font-size: 20px; font-weight: 900; color: #1c1917; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stock-status-row { display: flex; gap: .45rem; margin-top: .45rem; }
+.stock-status-btn { flex: 1 1 0; min-width: 0; min-height: 50px; padding: .3rem .25rem; border-radius: .8rem; border: 2px solid #d6d3d1; background: #fafaf9; color: #292524; font-size: 17.5px; font-weight: 800; line-height: 1.2; touch-action: manipulation; word-break: keep-all; -webkit-tap-highlight-color: transparent; }
+.stock-status-btn:active { transform: translateY(1px); }
+.stock-status-btn[data-stock-status="enough"].active { background: #166534; border-color: #166534; color: #fff; }
+.stock-status-btn[data-stock-status="need"].active { background: #c2410c; border-color: #c2410c; color: #fff; }
+.stock-status-btn[data-stock-status="none"].active { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.stock-item-del { margin-top: .4rem; min-height: 44px; padding: .3rem .85rem; border-radius: .75rem; border: 2px solid #fca5a5; background: #fef2f2; color: #991b1b; font-size: 18px; font-weight: 800; touch-action: manipulation; }
+.stock-empty { margin-top: 1rem; padding: 1.1rem; border-radius: 1rem; background: #fafaf9; border: 1px dashed #d6d3d1; text-align: center; font-size: 19px; font-weight: 700; color: #57534e; line-height: 1.5; }
+.shop-enough-btn { flex: 0 0 auto; min-height: 44px; padding: .2rem .55rem; border-radius: .65rem; border: 2px solid #16a34a; background: #dcfce7; color: #14532d; font-size: 16px; font-weight: 800; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.shop-enough-btn:active { transform: translateY(1px); }
+
+#top-nav .nav-btn[data-view="stock"] { white-space: nowrap; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1220,6 +1297,7 @@ mark.hl-mark { background: #fde047; color: #1c1917; padding: 0 .12em; border-rad
         <button data-view="toc" type="button" class="nav-btn px-3 py-1.5 rounded-lg transition">목차</button>
         <button data-view="helper" type="button" class="nav-btn px-3 py-1.5 rounded-lg transition">💬 도우미</button>
         <button data-view="picker" type="button" class="nav-btn px-3 py-1.5 rounded-lg transition">재료로 찾기</button>
+        <button data-view="stock" type="button" class="nav-btn px-3 py-1.5 rounded-lg transition" aria-label="내 재료 관리">🧺 재료 관리</button>
         <button data-view="storage" type="button" class="nav-btn px-3 py-1.5 rounded-lg transition">🧊 보관법</button>
         <button data-view="basics" type="button" class="nav-btn px-3 py-1.5 rounded-lg transition">초보 교과서</button>
         <button data-view="tools" type="button" class="nav-btn nav-tools-btn px-3 py-1.5 rounded-lg transition" aria-label="내 조리기구 등록">🧰 내 기구</button>
@@ -2300,6 +2378,9 @@ const state = {
   toolsCustom: [],
   toolsFilter: false,
   toolsAddOpen: false,
+  // 🧺 내 재료 관리
+  stockFilter: 'all',    // 'all' | 'enough' | 'need' | 'none'
+  stockNewStatus: 'enough',
 };
 
 try {
@@ -3429,6 +3510,479 @@ function shopFabHtml() {
   return `<button id="shop-fab-btn" type="button" data-shop-fab class="shop-fab ${n ? '' : 'hidden'}" aria-label="없는 재료 장보기">🛒 <span data-shop-count>${n}</span></button>`;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   🧺 내 재료 관리 — 보유 수량·단위 · 3단계 상태(충분/추가 구매 필요/없음)
+   + 신규 재료 추가 · 상단 현황 요약/필터 · 장보기 자동 연동 · 영구 저장(recipe_stock_v1)
+   ══════════════════════════════════════════════════════════════════ */
+const STOCK_KEY = 'recipe_stock_v1';
+const STOCK_STATUSES = ['enough', 'need', 'none'];
+const STOCK_STATUS_LABEL = { enough: '충분', need: '추가 구매 필요', none: '없음' };
+const STOCK_UNITS = ['개', '봉', '병', '통', '캔', '단', '장', '팩', '모', '컵', 'g', 'kg', 'ml', 'L'];
+const STOCK_CUSTOM_GROUP = '내가 추가한 재료';
+const STOCK_DEFAULT_UNITS = {
+  '우리쌀 떡국떡': '봉', '밀떡볶이떡': '봉', '치즈 떡볶이떡': '봉', '칼국수 사리': '봉', '사누끼 우동면': '봉',
+  '감자 수제비': '봉', '소면사리': '봉', '중화면': '봉', '라면사리 굵은면': '봉', '사리곰탕면': '봉',
+  '식빵': '봉', '냉동 유티아오': '봉', '각종 라면': '봉',
+  '사세 냉동 닭다리살': '봉', '순살 닭다리살 조각정육': '봉', '붉은대게살/홍게살': '봉', '바지락살 (냉동)': '봉',
+  '국탕종합 어묵': '봉', '삼호 부산어묵': '봉', '국산콩 순두부': '개', '스팸 (통조림 햄)': '캔', '참치캔': '캔',
+  '샌드위치 햄': '봉', '냉동 고향만두': '봉', '체다치즈 슬라이스': '봉', '자연산 방어회 필렛': '팩',
+  '혼합야채 4종 (냉동)': '봉', '찌개용 채소 (냉동)': '봉', '카레&짜장용 야채믹스': '봉', '냉동 대파': '봉',
+  '국내산 깐감자(햇)': '봉', '곰곰 감자전분': '봉', '양배추채': '봉', '냉동 감자·당근 혼합': '봉', '김치': '통',
+  '마늘': '통', '양파': '단',
+  '사골 1분링': '봉', '바지락멸치 1분링': '봉', '멸치디포리 1분링': '봉', '만능 멸치육수': '병',
+  '갈비탕 육수 농축액': '병', '떡국 만둣국스프': '봉', '다담 순두부찌개 양념': '봉', '닭볶음탕 양념분말': '봉',
+  '오뚜기 카레 과립형': '봉', '오뚜기 짜장 과립형': '봉', '국내산 정성 마늘 가루': '봉',
+  '토스트소스': '병', '연유버터 스프레드': '통', '옥수수 마가린': '통', '튀만전 찍먹소스': '병', '연와사비': '통',
+  '식용유': '병', '간장': '병', '고춧가루': '봉', '고추장': '통', '설탕': '봉', '소금': '봉', '후추': '통',
+  '참기름': '병', '식초': '병', '마요네즈': '통', '머스타드': '통', '케첩': '병'
+};
+
+let stockMem = null;
+function stockBaseNames() {
+  const out = [];
+  (APP_DATA.ingredientGroups || []).forEach(g => (g.items || []).forEach(n => out.push(n)));
+  return out;
+}
+function stockDefaultUnit(name) {
+  if (STOCK_DEFAULT_UNITS[name]) return STOCK_DEFAULT_UNITS[name];
+  const s = String(name || '');
+  if (/g$|kg$|그램/.test(s)) return 'g';
+  return '개';
+}
+function stockQtyText(q) {
+  const n = Number(q);
+  if (!isFinite(n)) return '1';
+  return String(Math.round(n * 100) / 100);
+}
+function stockNormalizeEntry(e) {
+  if (!e || typeof e !== 'object') return null;
+  const qtyRaw = Number(e.qty);
+  const qty = isFinite(qtyRaw) ? Math.max(0, Math.min(9999, Math.round(qtyRaw * 100) / 100)) : 1;
+  const unit = (typeof e.unit === 'string' && e.unit.trim()) ? e.unit.trim().slice(0, 6) : '개';
+  const status = STOCK_STATUSES.indexOf(e.status) >= 0 ? e.status : 'enough';
+  return { qty: qty, unit: unit, status: status, custom: !!e.custom };
+}
+/* localStorage(recipe_stock_v1) 읽기 — 손상된 값이면 빈 상태로 안전하게 폴백 */
+function stockLoad() {
+  if (stockMem) return stockMem;
+  let data = { v: 1, items: {}, custom: [] };
+  try {
+    const raw = localStorage.getItem(STOCK_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const items = {};
+        const src = (parsed.items && typeof parsed.items === 'object' && !Array.isArray(parsed.items)) ? parsed.items : {};
+        Object.keys(src).forEach(k => {
+          const name = String(k == null ? '' : k).trim().replace(/\s+/g, ' ').slice(0, 24);
+          const norm = name ? stockNormalizeEntry(src[k]) : null;
+          if (norm) items[name] = norm;
+        });
+        const customs = [];
+        (Array.isArray(parsed.custom) ? parsed.custom : []).forEach(n => {
+          const nm = String(n == null ? '' : n).trim().replace(/\s+/g, ' ').slice(0, 24);
+          if (nm && items[nm] && customs.indexOf(nm) < 0) { items[nm].custom = true; customs.push(nm); }
+        });
+        data = { v: 1, items: items, custom: customs };
+      }
+    }
+  } catch (e) {
+    data = { v: 1, items: {}, custom: [] };
+  }
+  stockMem = data;
+  return stockMem;
+}
+function stockSave() {
+  try { localStorage.setItem(STOCK_KEY, JSON.stringify(stockLoad())); return true; } catch (e) { return false; }
+}
+function stockIsBase(name) { return stockBaseNames().indexOf(name) >= 0; }
+function stockHas(name) {
+  return stockIsBase(name) || stockLoad().custom.indexOf(name) >= 0;
+}
+function stockGet(name) {
+  const st = stockLoad();
+  if (st.items[name]) return st.items[name];
+  if (stockIsBase(name)) return { qty: 1, unit: stockDefaultUnit(name), status: 'enough', custom: false, isDefault: true };
+  return null;
+}
+/* 상태가 '추가 구매 필요'/'없음'이면 장보기(cookbook_shop_v1:<이름>)에 자동으로 담고, '충분'이면 뺀다 */
+function stockSyncShop(name, status) {
+  try {
+    if (status === 'need' || status === 'none') {
+      if (shopValue(name) !== 'todo') shopWrite(name, 'todo');
+    } else if (status === 'enough') {
+      if (shopValue(name) !== null) shopDrop(name);
+    }
+    refreshShopBadges();
+  } catch (e) {}
+}
+function stockUpdate(name, patch, opts) {
+  const st = stockLoad();
+  const cur = stockGet(name);
+  if (!cur) return null;
+  const next = Object.assign({}, cur, patch);
+  delete next.isDefault;
+  const norm = stockNormalizeEntry(next);
+  if (!norm) return null;
+  norm.custom = !!(cur.custom || st.custom.indexOf(name) >= 0);
+  st.items[name] = norm;
+  stockSave();
+  if (!opts || opts.syncShop !== false) stockSyncShop(name, norm.status);
+  return norm;
+}
+function stockSetStatus(name, status) {
+  if (STOCK_STATUSES.indexOf(status) < 0) return null;
+  return stockUpdate(name, { status: status });
+}
+function stockSetQty(name, value) {
+  const cur = stockGet(name);
+  if (!cur) return null;
+  const s = String(value == null ? '' : value).trim();
+  if (!s) return cur;
+  let q = Number(s.replace(',', '.'));
+  if (!isFinite(q)) return cur;
+  q = Math.max(0, Math.min(9999, Math.round(q * 100) / 100));
+  const patch = { qty: q };
+  if (q === 0 && cur.status !== 'none') patch.status = 'none';
+  else if (q > 0 && cur.status === 'none') patch.status = 'enough';
+  return stockUpdate(name, patch);
+}
+function stockStepQty(name, dir) {
+  const cur = stockGet(name);
+  if (!cur) return null;
+  const step = (cur.qty > 0 && cur.qty < 1) ? 0.5 : 1;
+  const q = Math.max(0, Math.min(9999, Math.round((cur.qty + dir * step) * 100) / 100));
+  return stockSetQty(name, q);
+}
+function stockSetUnit(name, unit) {
+  const u = String(unit == null ? '' : unit).trim().slice(0, 6);
+  if (!u) return null;
+  return stockUpdate(name, { unit: u });
+}
+function stockAddCustom(name, qty, unit, status) {
+  const nm = String(name == null ? '' : name).trim().replace(/\s+/g, ' ').slice(0, 24);
+  if (!nm) return { ok: false, msg: '재료 이름을 입력해 주세요.' };
+  if (stockHas(nm)) return { ok: false, msg: '이미 목록에 있는 재료예요. 아래 목록에서 수량·상태를 바꿔 주세요.' };
+  const st = stockLoad();
+  const qRaw = Number(qty);
+  const q = isFinite(qRaw) ? Math.max(0, Math.min(9999, Math.round(qRaw * 100) / 100)) : 1;
+  const u = String(unit == null ? '' : unit).trim().slice(0, 6) || '개';
+  const s = STOCK_STATUSES.indexOf(status) >= 0 ? status : 'enough';
+  st.items[nm] = { qty: q, unit: u, status: s, custom: true };
+  st.custom.push(nm);
+  stockSave();
+  stockSyncShop(nm, s);
+  return { ok: true, name: nm };
+}
+function stockRemoveCustom(name) {
+  const st = stockLoad();
+  if (st.custom.indexOf(name) < 0) return false;
+  delete st.items[name];
+  st.custom = st.custom.filter(n => n !== name);
+  stockSave();
+  try { if (shopValue(name) !== null) { shopDrop(name); refreshShopBadges(); } } catch (e) {}
+  return true;
+}
+function stockAllItems() {
+  const st = stockLoad();
+  const out = [];
+  st.custom.forEach(name => {
+    const e = st.items[name];
+    if (!e) return;
+    out.push({ name: name, qty: e.qty, unit: e.unit, status: e.status, custom: true, group: STOCK_CUSTOM_GROUP });
+  });
+  (APP_DATA.ingredientGroups || []).forEach(g => (g.items || []).forEach(name => {
+    const e = stockGet(name);
+    if (!e) return;
+    out.push({ name: name, qty: e.qty, unit: e.unit, status: e.status, custom: false, group: g.group });
+  }));
+  return out;
+}
+function stockSummary() {
+  const sum = { enough: 0, need: 0, none: 0, total: 0 };
+  stockAllItems().forEach(it => { sum[it.status] += 1; sum.total += 1; });
+  return sum;
+}
+
+function stockUnitOptionsHtml(cur) {
+  const units = STOCK_UNITS.slice();
+  if (cur && units.indexOf(cur) < 0) units.push(cur);
+  return units.map(u => `<option value="${escapeHtml(u)}"${u === cur ? ' selected' : ''}>${escapeHtml(u)}</option>`).join('');
+}
+function stockItemCardHtml(it) {
+  const nm = escapeHtml(it.name);
+  const label = STOCK_STATUS_LABEL[it.status] || STOCK_STATUS_LABEL.enough;
+  const qtyText = stockQtyText(it.qty);
+  return `
+    <div class="stock-item" data-stock-item="${nm}" data-stock-state="${it.status}">
+      <div class="stock-item-head">
+        <span class="stock-item-name">${nm}${it.custom ? '<span class="stock-item-custom-tag">내가 추가</span>' : ''}</span>
+        <span class="stock-item-state ${it.status}" data-stock-state-label>${label}</span>
+      </div>
+      <div class="stock-qty-row">
+        <button type="button" class="stock-step-btn" data-stock-dec aria-label="${nm} 수량 줄이기">−</button>
+        <input class="stock-qty-input" data-stock-qty type="text" inputmode="decimal" autocomplete="off" value="${qtyText}" aria-label="${nm} 수량">
+        <select class="stock-unit-select" data-stock-unit aria-label="${nm} 단위">${stockUnitOptionsHtml(it.unit)}</select>
+        <button type="button" class="stock-step-btn" data-stock-inc aria-label="${nm} 수량 늘리기">+</button>
+        <span class="stock-qty-preview" data-stock-preview aria-label="현재 ${nm} ${qtyText}${escapeHtml(it.unit)}">${qtyText}${escapeHtml(it.unit)}</span>
+      </div>
+      <div class="stock-status-row" role="group" aria-label="${nm} 상태 선택">
+        ${STOCK_STATUSES.map(k => `<button type="button" class="stock-status-btn${it.status === k ? ' active' : ''}" data-stock-status="${k}" aria-pressed="${it.status === k ? 'true' : 'false'}">${STOCK_STATUS_LABEL[k]}</button>`).join('')}
+      </div>
+      ${it.custom ? `<button type="button" class="stock-item-del" data-stock-del aria-label="${nm} 재료 삭제">🗑 이 재료 삭제</button>` : ''}
+    </div>`;
+}
+function refreshStockSummary() {
+  const sum = stockSummary();
+  const box = document.getElementById('stock-summary');
+  if (box) {
+    box.setAttribute('aria-label', `충분 ${sum.enough} · 추가 구매 ${sum.need} · 없음 ${sum.none}`);
+    box.innerHTML = `
+      <div class="stock-summary-row">
+        <span class="stock-badge enough" data-stock-badge="enough">충분 <span class="num" data-stock-count="enough">${sum.enough}</span></span>
+        <span class="stock-badge need" data-stock-badge="need">추가 구매 필요 <span class="num" data-stock-count="need">${sum.need}</span></span>
+        <span class="stock-badge none" data-stock-badge="none">없음 <span class="num" data-stock-count="none">${sum.none}</span></span>
+      </div>
+      <div class="stock-summary-total">전체 ${sum.total}종 · ‘추가 구매 필요·없음’으로 바꾼 재료는 장보기 목록에 자동으로 담겨요.</div>`;
+  }
+  const fr = document.getElementById('stock-filter-row');
+  if (fr) {
+    const cur = state.stockFilter || 'all';
+    const defs = [['all', '전체', sum.total], ['enough', '충분', sum.enough], ['need', '추가 구매 필요', sum.need], ['none', '없음', sum.none]];
+    fr.innerHTML = defs.map(d => {
+      const k = d[0], lab = d[1], n = d[2];
+      const active = cur === k;
+      return `<button type="button" class="stock-filter-chip f-${k}${active ? ' active' : ''}" data-stock-filter="${k}" aria-pressed="${active ? 'true' : 'false'}">${lab} <span class="cnt" data-stock-filter-count="${k}">${n}</span></button>`;
+    }).join('');
+  }
+  document.querySelectorAll('#stock-view [data-shop-count], [data-shop-count]').forEach(el => { el.textContent = shopCount(); });
+}
+function refreshStockList() {
+  const box = document.getElementById('stock-list');
+  if (!box) return;
+  const filter = state.stockFilter || 'all';
+  const all = stockAllItems();
+  const shown = filter === 'all' ? all : all.filter(x => x.status === filter);
+  if (!shown.length) {
+    box.innerHTML = `<div class="stock-empty">${filter === 'all' ? '재료 목록이 비어 있어요. 위의 <strong>+ 신규 재료 추가</strong>로 시작해 보세요.' : `‘${STOCK_STATUS_LABEL[filter] || filter}’ 상태인 재료가 없어요.<br>재료 카드의 상태 버튼을 눌러 바꿀 수 있어요.`}</div>`;
+    return;
+  }
+  const order = [STOCK_CUSTOM_GROUP].concat((APP_DATA.ingredientGroups || []).map(g => g.group));
+  const groups = {};
+  shown.forEach(it => { (groups[it.group] = groups[it.group] || []).push(it); });
+  box.innerHTML = order.filter(g => groups[g] && groups[g].length).map(g => `
+    <section class="stock-group" data-stock-group="${escapeHtml(g)}">
+      <h3 class="stock-group-title">${escapeHtml(g)} <span class="stock-group-count">${groups[g].length}종</span></h3>
+      <div class="stock-list">${groups[g].map(stockItemCardHtml).join('')}</div>
+    </section>`).join('');
+}
+function syncStockNewStatusButtons() {
+  document.querySelectorAll('#stock-add-form [data-new-status]').forEach(btn => {
+    const on = btn.dataset.newStatus === (state.stockNewStatus || 'enough');
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function openStockAddForm() {
+  const form = document.getElementById('stock-add-form');
+  if (!form) return;
+  form.hidden = false;
+  state.stockNewStatus = state.stockNewStatus || 'enough';
+  syncStockNewStatusButtons();
+  const msg = document.getElementById('stock-form-msg');
+  if (msg) { msg.hidden = true; msg.textContent = ''; }
+  const nameEl = document.getElementById('stock-new-name');
+  if (nameEl) { try { nameEl.focus({ preventScroll: true }); } catch (e) {} }
+  try { form.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+}
+function closeStockAddForm() {
+  const form = document.getElementById('stock-add-form');
+  if (!form) return;
+  form.hidden = true;
+  const nameEl = document.getElementById('stock-new-name');
+  const qtyEl = document.getElementById('stock-new-qty');
+  const msg = document.getElementById('stock-form-msg');
+  if (nameEl) nameEl.value = '';
+  if (qtyEl) qtyEl.value = '1';
+  if (msg) { msg.hidden = true; msg.textContent = ''; }
+  state.stockNewStatus = 'enough';
+  syncStockNewStatusButtons();
+}
+function saveStockAddForm() {
+  const nameEl = document.getElementById('stock-new-name');
+  const qtyEl = document.getElementById('stock-new-qty');
+  const unitEl = document.getElementById('stock-new-unit');
+  const msgEl = document.getElementById('stock-form-msg');
+  if (!nameEl || !qtyEl || !unitEl) return;
+  const name = String(nameEl.value || '').trim().replace(/\s+/g, ' ');
+  const fail = (m) => {
+    if (msgEl) { msgEl.textContent = m; msgEl.hidden = false; }
+    try { nameEl.focus({ preventScroll: true }); } catch (e) {}
+  };
+  if (!name) { fail('재료 이름을 입력해 주세요.'); return; }
+  if (stockHas(name)) { fail('이미 목록에 있는 재료예요. 아래 목록에서 수량·상태를 바꿔 주세요.'); return; }
+  const qs = String(qtyEl.value || '').trim();
+  const qty = qs === '' ? 1 : Number(qs.replace(',', '.'));
+  if (!isFinite(qty) || qty < 0) { fail('수량은 0 이상의 숫자로 입력해 주세요.'); return; }
+  const status = STOCK_STATUSES.indexOf(state.stockNewStatus) >= 0 ? state.stockNewStatus : 'enough';
+  const res = stockAddCustom(name, qty, unitEl.value || '개', status);
+  if (!res || !res.ok) { fail((res && res.msg) || '재료를 추가하지 못했어요.'); return; }
+  if (state.stockFilter !== 'all' && state.stockFilter !== status) state.stockFilter = 'all';
+  closeStockAddForm();
+  refreshStockSummary();
+  refreshStockList();
+  showToast(`‘${name}’ 재료를 추가했어요` + (status !== 'enough' ? ' · 장보기에 담았어요' : ''));
+  const card = Array.from(document.querySelectorAll('#stock-list [data-stock-item]')).find(el => el.dataset.stockItem === name);
+  if (card) { try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+}
+function renderStock(root) {
+  root.innerHTML = `
+    <div id="stock-view" class="max-w-5xl mx-auto px-4 py-8 fade-in">
+      <div class="stock-head">
+        <div class="min-w-0">
+          <h2 class="stock-title">🧺 내 재료 관리</h2>
+          <p class="stock-sub">보유 재료의 <strong>수량·단위</strong>와 <strong>상태(충분 / 추가 구매 필요 / 없음)</strong>를 기록해 두면, 부족한 재료는 장보기 목록에 자동으로 담겨요.</p>
+        </div>
+        <div class="stock-top-actions">
+          <button id="stock-add-btn" type="button" class="stock-top-btn primary">+ 신규 재료 추가</button>
+          <button id="stock-open-shop-btn" type="button" class="stock-top-btn shop">🛒 장보기 <span data-shop-count>${shopCount()}</span></button>
+          <button id="stock-open-picker-btn" type="button" class="stock-top-btn">🔍 재료로 레시피 찾기</button>
+        </div>
+      </div>
+
+      <div id="stock-summary" class="stock-summary" aria-live="polite"></div>
+      <div id="stock-filter-row" class="stock-filter-row" role="group" aria-label="재료 상태 필터"></div>
+
+      <div id="stock-add-form" class="stock-add-card" hidden>
+        <h3 class="stock-add-title">+ 신규 재료 추가</h3>
+        <div class="stock-field">
+          <label for="stock-new-name">재료 이름</label>
+          <input id="stock-new-name" class="stock-input" type="text" maxlength="24" autocomplete="off" placeholder="예) 굴소스, 파마산 치즈가루">
+        </div>
+        <div class="stock-qty-new-row">
+          <div class="stock-field qty-part">
+            <label for="stock-new-qty">수량</label>
+            <input id="stock-new-qty" class="stock-input" type="text" inputmode="decimal" autocomplete="off" value="1">
+          </div>
+          <div class="stock-field unit-part">
+            <label for="stock-new-unit">단위</label>
+            <select id="stock-new-unit" class="stock-select">${STOCK_UNITS.map(u => `<option value="${u}">${u}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="stock-field">
+          <label>상태</label>
+          <div class="stock-new-status-row" role="group" aria-label="신규 재료 상태">
+            ${STOCK_STATUSES.map(st => `<button type="button" class="stock-new-status-btn" data-new-status="${st}" aria-pressed="false">${STOCK_STATUS_LABEL[st]}</button>`).join('')}
+          </div>
+        </div>
+        <div id="stock-form-msg" class="stock-form-msg" hidden></div>
+        <div class="stock-add-actions">
+          <button id="stock-new-save" type="button" class="stock-add-save">추가하기</button>
+          <button id="stock-new-cancel" type="button" class="stock-add-cancel">취소</button>
+        </div>
+      </div>
+
+      <div id="stock-list"></div>
+    </div>`;
+
+  const view = document.getElementById('stock-view');
+  if (!view) return;
+  view.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const stepBtn = t.closest('[data-stock-inc],[data-stock-dec]');
+    if (stepBtn) {
+      const card = stepBtn.closest('[data-stock-item]');
+      if (!card) return;
+      const name = card.dataset.stockItem;
+      const dir = stepBtn.hasAttribute('data-stock-inc') ? 1 : -1;
+      const after = stockStepQty(name, dir);
+      refreshStockSummary();
+      refreshStockList();
+      if (after && after.qty === 0 && dir < 0) showToast(`‘${name}’ 수량 0 · 없음 → 장보기에 담았어요`);
+      return;
+    }
+    const statusBtn = t.closest('button[data-stock-status]');
+    if (statusBtn) {
+      const card = statusBtn.closest('[data-stock-item]');
+      if (!card) return;
+      const name = card.dataset.stockItem;
+      const status = statusBtn.dataset.stockStatus;
+      const before = stockGet(name);
+      if (!before || before.status === status) return;
+      stockSetStatus(name, status);
+      refreshStockSummary();
+      refreshStockList();
+      showToast(status === 'enough' ? `‘${name}’ → 충분 (장보기에서 뺐어요)` : `‘${name}’ → ${STOCK_STATUS_LABEL[status]} · 장보기에 담았어요`);
+      return;
+    }
+    const delBtn = t.closest('[data-stock-del]');
+    if (delBtn) {
+      const card = delBtn.closest('[data-stock-item]');
+      if (!card) return;
+      const name = card.dataset.stockItem;
+      if (stockRemoveCustom(name)) {
+        refreshStockSummary();
+        refreshStockList();
+        showToast(`‘${name}’ 재료를 삭제했어요`);
+      }
+      return;
+    }
+    const filterBtn = t.closest('[data-stock-filter]');
+    if (filterBtn) {
+      state.stockFilter = filterBtn.dataset.stockFilter || 'all';
+      refreshStockSummary();
+      refreshStockList();
+      return;
+    }
+    const newStatusBtn = t.closest('#stock-add-form [data-new-status]');
+    if (newStatusBtn) {
+      state.stockNewStatus = newStatusBtn.dataset.newStatus;
+      syncStockNewStatusButtons();
+      return;
+    }
+    if (t.closest('#stock-add-btn')) { openStockAddForm(); return; }
+    if (t.closest('#stock-new-cancel')) { closeStockAddForm(); return; }
+    if (t.closest('#stock-new-save')) { saveStockAddForm(); return; }
+    if (t.closest('#stock-open-shop-btn')) { openShopSheet(); return; }
+    if (t.closest('#stock-open-picker-btn')) { navigate('picker'); return; }
+  });
+  view.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el || !el.closest) return;
+    const qtyInput = el.closest('[data-stock-qty]');
+    if (qtyInput) {
+      const card = qtyInput.closest('[data-stock-item]');
+      if (!card) return;
+      const name = card.dataset.stockItem;
+      const after = stockSetQty(name, qtyInput.value);
+      refreshStockSummary();
+      refreshStockList();
+      if (after && after.qty === 0) showToast(`‘${name}’ 수량 0 · 없음 → 장보기에 담았어요`);
+      return;
+    }
+    const unitSel = el.closest('[data-stock-unit]');
+    if (unitSel) {
+      const card = unitSel.closest('[data-stock-item]');
+      if (!card) return;
+      stockSetUnit(card.dataset.stockItem, unitSel.value);
+      refreshStockSummary();
+      refreshStockList();
+      return;
+    }
+  });
+  view.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('[data-stock-qty]')) {
+      e.preventDefault();
+      try { e.target.blur(); } catch (err) {}
+    }
+  });
+
+  syncStockNewStatusButtons();
+  refreshStockSummary();
+  refreshStockList();
+}
+
 /* ─────────── 토스트 알림 ─────────── */
 let toastTimer = null;
 function showToast(msg) {
@@ -3674,6 +4228,10 @@ function hideShopSheet() {
   state.shopConfirm = false;
   const el = document.getElementById('shop-sheet');
   if (el) el.remove();
+  /* 장보기에서 '구매 완료'로 상태를 바꾼 뒤 돌아오면 재료 관리 화면을 새로 그린다 */
+  if (state.view === 'stock' && document.getElementById('stock-view')) {
+    try { refreshStockSummary(); refreshStockList(); } catch (e) {}
+  }
 }
 function closeShopSheet() {
   if (navArmed && isOursState(history.state) && history.state.v === 'sheet') {
@@ -3688,6 +4246,7 @@ function shopRowHtml(it) {
         <span class="shop-check">✓</span>
         <span class="text-sm ${it.done ? 'line-through text-stone-400' : 'text-stone-900 font-medium'}">${escapeHtml(it.name)}</span>
       </button>
+      <button type="button" data-shop-enough="${escapeHtml(it.name)}" class="shop-enough-btn" aria-label="${escapeHtml(it.name)} 구매 완료, 충분으로 되돌리기" title="구매 완료 → 내 재료 관리에서 충분으로">구매 완료</button>
       <button type="button" data-shop-del="${escapeHtml(it.name)}" class="w-8 shrink-0 text-stone-400 font-bold text-sm" aria-label="${escapeHtml(it.name)} 삭제">✕</button>
     </div>`;
 }
@@ -3744,9 +4303,27 @@ function renderShopSheet() {
   wrap.querySelectorAll('[data-shop-toggle]').forEach(btn => {
     btn.addEventListener('click', () => {
       const name = btn.dataset.shopToggle;
-      shopWrite(name, shopValue(name) === 'done' ? 'todo' : 'done');
+      const nextShopVal = shopValue(name) === 'done' ? 'todo' : 'done';
+      shopWrite(name, nextShopVal);
+      /* 장보기에서 구매 완료(✓)하면 내 재료 관리의 상태도 '충분'으로 되돌린다 (목록에는 완료 표시로 남김) */
+      if (nextShopVal === 'done' && typeof stockHas === 'function' && stockHas(name)) {
+        stockUpdate(name, { status: 'enough' }, { syncShop: false });
+      }
       renderShopSheet();
       refreshShopBadges();
+    });
+  });
+  wrap.querySelectorAll('[data-shop-enough]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.shopEnough;
+      if (typeof stockHas === 'function' && stockHas(name)) {
+        stockUpdate(name, { status: 'enough' }, { syncShop: true });
+      } else {
+        shopDrop(name);
+      }
+      refreshShopBadges();
+      renderShopSheet();
+      showToast(`‘${name}’ 구매 완료! 충분으로 되돌렸어요`);
     });
   });
   wrap.querySelectorAll('[data-shop-del]').forEach(btn => {
@@ -3814,6 +4391,7 @@ function render() {
   else if (state.view === 'favorites') renderFavorites(root);
   else if (state.view === 'storage') renderStorage(root);
   else if (state.view === 'tools') renderTools(root);
+  else if (state.view === 'stock') renderStock(root);
 
   saveSession();
 }
@@ -4607,7 +5185,10 @@ function renderPicker(root) {
 
       <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p class="text-xs text-stone-500 leading-relaxed">재료를 골라 두면 카드마다 <strong>일치율</strong>과 <strong>부족한 재료</strong>를 계산해 드려요.</p>
-        <button id="open-shop-btn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-bold">🛒 장보기 <span data-shop-count>${shopCount()}</span></button>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="picker-stock-btn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold" aria-label="내 재료 관리로 이동">🧺 재료 관리</button>
+          <button id="open-shop-btn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-bold">🛒 장보기 <span data-shop-count>${shopCount()}</span></button>
+        </div>
       </div>
 
       <!-- Ingredient Chips -->
@@ -4664,6 +5245,8 @@ function renderPicker(root) {
   if (pickerToolsBtn) pickerToolsBtn.addEventListener('click', () => navigate('tools'));
   const pickerEmptyTools = document.getElementById('picker-empty-tools-btn');
   if (pickerEmptyTools) pickerEmptyTools.addEventListener('click', () => navigate('tools'));
+  const pickerStockBtn = document.getElementById('picker-stock-btn');
+  if (pickerStockBtn) pickerStockBtn.addEventListener('click', () => navigate('stock'));
   bindRecipeCardClicks(root);
 }
 
@@ -5624,7 +6207,7 @@ const HELPER_MSG_LIMIT = 30;                 // 대화 기록 상한(메시지 3
 
 function sessionView(v) {
   if (v === 'cook') return 'recipe';   // 요리 모드는 단계·타이머가 메모리에만 있어 복원하지 않음
-  return ['cover', 'toc', 'chapter', 'picker', 'recipe', 'quick', 'basics', 'favorites', 'helper', 'storage', 'tools'].indexOf(v) >= 0 ? v : 'cover';
+  return ['cover', 'toc', 'chapter', 'picker', 'recipe', 'quick', 'basics', 'favorites', 'helper', 'storage', 'tools', 'stock'].indexOf(v) >= 0 ? v : 'cover';
 }
 
 function trimHelperMsgs(list, limit) {
